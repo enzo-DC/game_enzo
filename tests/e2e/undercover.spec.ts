@@ -48,6 +48,25 @@ function rolesOf(cards: Record<string, string | null>) {
   };
 }
 
+/** La sauvegarde finit un instant après l'appui : l'attendre avant de recharger la page. */
+function lastSavedEvent(page: Page) {
+  return page.evaluate(
+    () =>
+      new Promise((resolve, reject) => {
+        const open = indexedDB.open("jeux-soiree");
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const get = open.result.transaction("kv").objectStore("kv").get("game:undercover");
+          get.onerror = () => reject(get.error);
+          get.onsuccess = () => {
+            open.result.close();
+            resolve(get.result?.events.at(-1)?.type);
+          };
+        };
+      }),
+  );
+}
+
 async function eliminate(page: Page, name: string) {
   await button(page, "Passer au vote").click();
   await page.getByRole("group", { name: "Joueurs" }).getByRole("button", { name }).click();
@@ -72,6 +91,7 @@ test("partie normale : Mister White rate, l'Undercover tombe, puis on rejoue", a
   await button(page, "Continuer").click();
 
   // La partie survit à la fermeture de l'app.
+  await expect.poll(() => lastSavedEvent(page)).toBe("accept");
   await page.reload();
   await button(page, "Reprendre la partie").click();
   await button(page, "Manche suivante").click();

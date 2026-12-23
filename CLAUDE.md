@@ -39,8 +39,10 @@ App web en français pour jouer à l'Undercover et au Loup-Garou avec un seul t�
 
 ## Loup-Garou
 
-- `src/engine/werewolf/` : moteur, sans écran. Même principe d'événements ; `currentStep()` dit quoi afficher, l'écran renvoie un événement `answer`.
-- Ajouter un rôle : une fiche dans `roles/`, son identifiant dans `types.ts`, une ligne dans `roles/index.ts`, son poids dans `weights.ts`.
+- `src/engine/werewolf/` : règles. Une partie est une liste d'événements ; `currentStep()` dit quoi afficher, l'écran renvoie un événement `answer`.
+- `src/ui/werewolf/` : écrans. `StepView` découpe chaque étape en écrans à une seule action ; aucune règle n'y est recalculée.
+- `Ready` bloque les boutons 350 ms à l'affichage, contre les doubles appuis : l'utiliser pour tout bouton qui change d'écran.
+- Ajouter un rôle : une fiche dans `roles/`, son identifiant dans `types.ts`, une ligne dans `roles/index.ts`, son poids dans `weights.ts`, son dessin dans `ui/werewolf/art/` (planche : `/demo-roles/`), et ses textes dans `labels.ts` s'il agit.
 
 ## Undercover
 

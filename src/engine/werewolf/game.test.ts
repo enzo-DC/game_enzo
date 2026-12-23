@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { randomInt } from "@/lib/random";
 import { compositionProblem } from "./composition";
 import { currentStep, createGame, replay, undo, type WolfEvent } from "./game";
+import { journal } from "./journal";
 import { neighbours } from "./state";
 import { TestGame } from "./testing";
 import { resolveDawn } from "./dawn";
@@ -134,6 +135,8 @@ describe("matin", () => {
     expect(game.step!.choice).toMatchObject({ from: ["f"], min: 0, max: 1 });
     const calm = new TestGame(classic);
     calm.do("voyante", "a").do("vision").do("loups");
+    expect(game.step!.notes.join()).toContain("du doigt");
+    expect(calm.step!.notes.join()).toContain("Aucune victime");
     expect(calm.step!.choice).toMatchObject({ from: [], min: 0 });
   });
   it("la potion de mort tue même le joueur sauvé des loups", () => {
@@ -330,6 +333,23 @@ describe("annuler et corriger", () => {
     expect(() => replay([...game.events, { type: "captain", id: "f" }])).toThrow();
     expect(undo(game.events)).toHaveLength(game.events.length - 1);
   });
+});
+
+it("le journal raconte chaque choix, avec son moment et son auteur", () => {
+  const game = new TestGame(classic);
+  game.do("voyante", "a").do("vision").do("loups", "f").do("potion-vie").do("potion-mort", "b");
+  game.do("matin");
+  game.events = [...game.events, { type: "correct", id: "b", alive: true }, { type: "captain", id: "c" }];
+  game.do("vote", "a");
+  expect(journal(game.events)).toEqual([
+    { when: "nuit 1", key: "voyante", actors: ["c"], picked: ["a"] },
+    { when: "nuit 1", key: "loups", actors: ["a", "b"], picked: ["f"] },
+    { when: "nuit 1", key: "potion-vie", actors: ["d"], picked: [] },
+    { when: "nuit 1", key: "potion-mort", actors: ["d"], picked: ["b"] },
+    { when: "jour 1", key: "en-vie", actors: [], picked: ["b"] },
+    { when: "jour 1", key: "capitaine", actors: [], picked: ["c"] },
+    { when: "jour 1", key: "vote", actors: [], picked: ["a"] },
+  ]);
 });
 
 it("cas 12 : les voisins sautent les morts et le dernier touche le premier", () => {

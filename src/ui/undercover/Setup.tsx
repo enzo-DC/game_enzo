@@ -7,7 +7,7 @@ import { presentPlayers, type Player } from "@/lib/players";
 import { loadOwnPairs, loadPlayers, loadSettings, saveSettings } from "@/storage";
 import { Avatar } from "@/ui/shared/players/Avatar";
 import { readSettings, type Settings } from "./settings";
-import { Stepper } from "./Stepper";
+import { Stepper } from "@/ui/shared/Stepper";
 import styles from "./undercover.module.css";
 
 const problemText: Record<ConfigProblem, string> = {

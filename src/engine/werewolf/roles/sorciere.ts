@@ -21,6 +21,10 @@ export const sorciere: RoleSheet = {
       order: 180,
       mode: (state, [id]) => (!hasUsed(state, id, LIFE) ? "act" : hasUsed(state, id, DEATH) ? "bluff" : "skip"),
       say: "La Sorcière se réveille. Voici la victime de cette nuit : veux-tu la sauver ?",
+      notes: (state) =>
+        state.night.attacks.length
+          ? ["Montre la victime du doigt, sans dire son nom."]
+          : ["Aucune victime cette nuit : fais non de la tête."],
       sleep: (state, [id]) => (!id || hasUsed(state, id, DEATH) ? SLEEP : undefined),
       choice: (state) => {
         const victims = [...new Set(state.night.attacks)];

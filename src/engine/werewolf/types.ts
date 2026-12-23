@@ -125,6 +125,8 @@ export type NightAction = {
   /** Quand quelqu'un peut agir. « bluff » si le pouvoir est épuisé sans que la table le sache. */
   mode?: (state: State, actors: readonly string[]) => "act" | "bluff" | "skip";
   say: string | ((state: State) => string);
+  /** Rappels pour le narrateur, à ne pas lire à voix haute. */
+  notes?: (state: State) => readonly string[];
   sleep?: string | ((state: State, actors: readonly string[]) => string | undefined);
   choice: (state: State, actors: readonly string[]) => Choice;
   show?: (state: State) => Step["show"];

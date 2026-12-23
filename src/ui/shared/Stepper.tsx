@@ -1,4 +1,4 @@
-import styles from "./undercover.module.css";
+import styles from "./Stepper.module.css";
 
 type Props = { label: string; value: number; max: number; onChange: (value: number) => void };
 

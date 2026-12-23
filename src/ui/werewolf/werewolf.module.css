@@ -1,0 +1,336 @@
+/* Styles communs aux deux jeux. */
+.block { composes: block from "../shared/game.module.css"; }
+.dock { composes: dock from "../shared/game.module.css"; }
+.guests { composes: guests from "../shared/game.module.css"; }
+.toggle { composes: toggle from "../shared/game.module.css"; }
+.problem { composes: problem from "../shared/game.module.css"; }
+.center { composes: center from "../shared/game.module.css"; }
+.targets { composes: targets from "../shared/game.module.css"; }
+.target { composes: target from "../shared/game.module.css"; }
+.results { composes: results from "../shared/game.module.css"; }
+.won { composes: won from "../shared/game.module.css"; }
+
+fieldset.dock,
+.ready {
+  min-inline-size: 0;
+  margin-inline: 0;
+  border: 0;
+  padding-inline: 0;
+}
+
+.ready {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+}
+
+/* Blocage anti double appui : trop court pour être montré. */
+[data-waiting] button:disabled {
+  opacity: 1;
+}
+
+/* Phrase à lire à voix haute, dans le noir, à bout de bras. */
+.say {
+  font-size: 1.6rem;
+  font-weight: 650;
+  line-height: 1.25;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+.call {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.call:has(.callArt) {
+  grid-template-columns: 5rem minmax(0, 1fr);
+  align-items: center;
+}
+
+.note {
+  padding-inline-start: 0.8rem;
+  border-inline-start: 4px solid var(--line);
+  color: var(--muted);
+}
+
+.subtitle {
+  font-size: 1.6rem;
+}
+
+.center .roleTitle,
+.center .winner {
+  font-family: var(--font-gothic);
+  font-weight: 600;
+  font-size: 3rem;
+}
+
+.shown {
+  inline-size: min(75vw, 45dvh, 20rem);
+}
+
+.summary,
+.dead,
+.table,
+.journal {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.summary li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.dead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.25rem;
+}
+
+.dead li {
+  display: grid;
+  justify-items: center;
+  gap: 0.3rem;
+  inline-size: 8.5rem;
+  overflow-wrap: anywhere;
+}
+
+.dead strong {
+  font-size: 1.35rem;
+}
+
+.deadArt {
+  inline-size: 8rem;
+}
+
+.offers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 10rem));
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.offer {
+  display: grid;
+  align-content: start;
+  gap: 0.4rem;
+  padding: 0.75rem;
+  border: 3px solid var(--line);
+  border-radius: 1rem;
+  background: var(--surface);
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+.offer[aria-pressed="true"] {
+  border-color: var(--accent);
+}
+
+.timer {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.6rem;
+}
+
+.running {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+}
+
+.clock {
+  font-size: 3.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.seat {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+  inline-size: 100%;
+  min-block-size: 4rem;
+  padding: 0.5rem 0.75rem;
+  border: 2px solid var(--line);
+  border-radius: 1rem;
+  background: var(--surface);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.out {
+  background: none;
+  border-style: dashed;
+}
+
+.out .seatArt {
+  opacity: 0.45;
+}
+
+.out strong {
+  text-decoration: line-through;
+}
+
+.seatArt {
+  display: block;
+  inline-size: 3rem;
+}
+
+.seatRole {
+  display: block;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+.fate {
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.3;
+  text-align: end;
+  max-inline-size: 8rem;
+}
+
+.moment {
+  margin: 0 0 0.35rem;
+  font-size: 1.1rem;
+}
+
+.moment::first-letter {
+  text-transform: uppercase;
+}
+
+.journal {
+  gap: 0.2rem;
+  color: var(--muted);
+}
+
+.styles,
+.cards {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.style {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+  min-block-size: 3.5rem;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.style input {
+  inline-size: 1.6rem;
+  block-size: 1.6rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.style span {
+  color: var(--muted);
+}
+
+.style strong {
+  display: block;
+  color: var(--text);
+}
+
+.balance {
+  justify-self: start;
+  padding: 0.3rem 0.9rem;
+  border: 2px solid var(--line);
+  border-radius: 2rem;
+  font-weight: 650;
+}
+
+.balance:not([data-verdict="equilibre"]) {
+  border-color: #f7a83e;
+  color: #f7a83e;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.fill {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 9.5rem;
+  align-items: center;
+}
+
+.fill small {
+  display: block;
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+.fill strong {
+  font-size: 1.5rem;
+  text-align: center;
+}
+
+/* Carte secrète : hauteurs fixes, les mêmes pour tous les rôles. */
+.card {
+  display: grid;
+  grid-template-rows: auto auto auto auto minmax(4.05em, auto) auto minmax(2.7em, auto);
+  justify-items: center;
+  gap: 0.3rem;
+  inline-size: 100%;
+  font-size: 0.95rem;
+  line-height: 1.35;
+  text-align: center;
+}
+
+/* Petits téléphones : même carte, plus serrée. */
+@media (max-height: 640px) {
+  .card {
+    gap: 0.1rem;
+    font-size: 0.85rem;
+    line-height: 1.25;
+  }
+
+  .card .cardArt {
+    inline-size: 4.5rem;
+  }
+
+  .card .cardName {
+    font-size: 1.7rem;
+  }
+}
+
+.cardArt {
+  inline-size: min(7.5rem, 17dvh);
+}
+
+.cardOwner,
+.cardCamp,
+.cardTip {
+  color: var(--muted);
+}
+
+.cardName {
+  font-family: var(--font-gothic);
+  font-size: 2.1rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.cardWhen {
+  font-weight: 650;
+}

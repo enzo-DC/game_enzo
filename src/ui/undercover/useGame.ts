@@ -1,12 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef } from "react";
 import { themeIds, themePairs, type ThemeId } from "@/data/words";
 import { beginRound, createGame, replay, type State, type UndercoverEvent } from "@/engine/undercover/game";
 import { drawPair, type DealtWords } from "@/engine/undercover/words";
 import type { Player } from "@/lib/players";
 import { randomInt } from "@/lib/random";
-import { clearGame, loadGame, loadOwnPairs, loadPlayedPairs, saveGame, savePlayedPairs } from "@/storage";
+import { loadOwnPairs, loadPlayedPairs, savePlayedPairs } from "@/storage";
+import { useSavedGame } from "@/ui/shared/useSavedGame";
 import type { Settings } from "./settings";
 
 type Game = { players: Player[]; events: UndercoverEvent[]; themes: ThemeId[]; own: boolean };
@@ -30,31 +31,9 @@ function readGame(saved: unknown): Game | null {
 }
 
 export function useGame() {
-  const [game, setGame] = useState<Game | null>(null);
-  const [loaded, setLoaded] = useState(false);
-  const [unsaved, setUnsaved] = useState(false);
+  const { game, loaded, unsaved, store, abandon } = useSavedGame("undercover", readGame);
   const busy = useRef(false);
-
-  useEffect(() => {
-    let active = true;
-    loadGame("undercover")
-      .catch(() => undefined)
-      .then((saved) => {
-        if (!active) return;
-        setGame(readGame(saved));
-        setLoaded(true);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-
   const state = useMemo<State | null>(() => (game ? replay(game.events) : null), [game]);
-
-  const store = useCallback((next: Game) => {
-    setGame(next);
-    saveGame("undercover", next).then(() => setUnsaved(false), () => setUnsaved(true));
-  }, []);
 
   function send(...events: UndercoverEvent[]) {
     if (game) store({ ...game, events: [...game.events, ...events] });
@@ -102,9 +81,6 @@ export function useGame() {
     replayGame: async () => {
       if (game && state) await start(game.players, state.config, game.themes, game.own);
     },
-    abandon() {
-      setGame(null);
-      void clearGame("undercover").catch(() => {});
-    },
+    abandon,
   };
 }

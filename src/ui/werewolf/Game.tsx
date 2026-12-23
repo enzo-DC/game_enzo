@@ -1,0 +1,151 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { currentStep } from "@/engine/werewolf/game";
+import type { State } from "@/engine/werewolf/types";
+import type { Player } from "@/lib/players";
+import { Deal } from "@/ui/shared/Deal";
+import { KeepAwake } from "@/ui/shared/KeepAwake";
+import { Modal } from "@/ui/shared/Modal";
+import { PassPhone } from "@/ui/shared/PassPhone";
+import { Screen } from "@/ui/shared/Screen";
+import { SecretCard } from "@/ui/shared/SecretCard";
+import { End } from "./End";
+import { Ready } from "./Ready";
+import { RoleCard } from "./RoleCard";
+import { phasesOf, StepView } from "./StepView";
+import { TableView } from "./TableView";
+import type { WolfGame } from "./useWolfGame";
+import styles from "./werewolf.module.css";
+
+type Props = { game: WolfGame; state: State; onSetup: () => void };
+
+/** Où en est le narrateur dans l'étape en cours. Oublié dès que l'étape change. */
+type Flow = { key: string; index: number; picked: readonly string[] };
+
+export function Game({ game, state, onSetup }: Props) {
+  const [narrator, setNarrator] = useState(false);
+  const [table, setTable] = useState(false);
+  const [reviewing, setReviewing] = useState<string | null>(null);
+  const [quitting, setQuitting] = useState(false);
+  const [saved, setFlow] = useState<Flow | null>(null);
+
+  const player = (id: string): Player => game.players.find((p) => p.id === id)!;
+  const step = currentStep(state);
+  const key = `${game.events.length}-${step?.id}`;
+  const flow = saved?.key === key ? saved : { key, index: 0, picked: [] };
+  const { stage } = state;
+  const playing = (stage === "nuit" || stage === "jour") && narrator && !reviewing;
+
+  function next(picked: readonly string[]) {
+    if (!step) return;
+    if (flow.index < phasesOf(step).length - 1) setFlow({ key, index: flow.index + 1, picked });
+    else {
+      setFlow(null);
+      game.send({ type: "answer", step: step.id, picked });
+    }
+  }
+  function undo() {
+    if (flow.index > 0) setFlow({ ...flow, index: flow.index - 1 });
+    else game.undo();
+  }
+
+  function content() {
+    if (stage === "cartes") {
+      return (
+        <Deal
+          players={game.players}
+          cardCount={state.deck.length}
+          deal={state.deal}
+          onPick={(id, card) => game.send({ type: "pick", id, card })}
+          onSeen={(id) => game.send({ type: "seen", id })}
+          renderCard={(card, p) => <RoleCard role={state.deck[card]} name={p.name} />}
+        />
+      );
+    }
+    if (stage === "fin") {
+      return <End state={state} player={player} onReplay={() => { setNarrator(false); game.start(game.players, state.deck, state.options); }} onSetup={onSetup} />;
+    }
+    if (reviewing) {
+      return <Review player={player(reviewing)} state={state} onDone={() => { setReviewing(null); setNarrator(false); }} />;
+    }
+    if (!narrator) {
+      return (
+        <>
+          <section className={styles.center}>
+            <h2>Rends le téléphone au narrateur</h2>
+            <p>La suite montre le rôle de tout le monde.</p>
+          </section>
+          <Ready dock key="narrateur">
+            <button type="button" className="btn btn-wide" onClick={() => setNarrator(true)}>Je suis le narrateur</button>
+          </Ready>
+        </>
+      );
+    }
+    if (table) {
+      return (
+        <TableView
+          state={state}
+          events={game.events}
+          player={player}
+          onSend={game.send}
+          onReview={(id) => { setTable(false); setReviewing(id); }}
+          onClose={() => setTable(false)}
+        />
+      );
+    }
+    return (
+      <StepView
+        key={`${key}-${flow.index}`}
+        state={state}
+        step={step!}
+        phase={phasesOf(step!)[flow.index]}
+        picked={flow.picked}
+        player={player}
+        onNext={next}
+      />
+    );
+  }
+
+  const title = table && playing ? "La table" : stage === "cartes" ? "Les cartes" : stage === "fin" ? "Fin" : `${stage === "nuit" ? "Nuit" : "Jour"} ${state.night.number}`;
+  const actions = (playing && !table) || stage === "fin" ? (
+    <>
+      {(game.canUndo || flow.index > 0) && <button type="button" onClick={undo}>Annuler</button>}
+      {stage !== "fin" && <button type="button" onClick={() => setTable(true)}>Table</button>}
+    </>
+  ) : undefined;
+
+  return (
+    <Screen
+      title={title}
+      world="loup-garou"
+      day={stage === "jour"}
+      actions={actions}
+      onBack={() => (table && playing ? setTable(false) : reviewing ? (setReviewing(null), setNarrator(false)) : setQuitting(true))}
+    >
+      {game.unsaved && <p role="alert" className={styles.problem}>Le téléphone n’arrive pas à sauvegarder. Ne ferme pas l’app avant la fin.</p>}
+      {content()}
+      {stage !== "fin" && <KeepAwake quiet={playing} />}
+      {quitting && (
+        <Modal title="Quitter la partie ?" onClose={() => setQuitting(false)}>
+          {stage !== "fin" && <p>Si tu reviens à l’accueil, tu pourras la reprendre plus tard.</p>}
+          <button type="button" className="btn btn-wide" onClick={() => setQuitting(false)}>Continuer à jouer</button>
+          <Link href="/" className="btn btn-wide btn-quiet">Revenir à l’accueil</Link>
+          <button type="button" className="btn btn-wide btn-danger" onClick={onSetup}>Abandonner la partie</button>
+        </Modal>
+      )}
+    </Screen>
+  );
+}
+
+function Review({ player, state, onDone }: { player: Player; state: State; onDone: () => void }) {
+  const [ready, setReady] = useState(false);
+  if (!ready) return <PassPhone player={player} onReady={() => setReady(true)} />;
+  return (
+    <>
+      <SecretCard onSeen={() => {}}><RoleCard role={state.roles[player.id]} camp={state.camps[player.id]} name={player.name} /></SecretCard>
+      <button type="button" className="btn btn-wide" onClick={onDone}>C’est bon</button>
+    </>
+  );
+}

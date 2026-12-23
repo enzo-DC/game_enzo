@@ -2,7 +2,7 @@
 
 App web pour jouer à l'Undercover et au Loup-Garou avec un seul téléphone. En français, sans compte, et hors ligne après la première visite.
 
-L'Undercover est jouable. Le Loup-Garou est en construction.
+L'Undercover et le Loup-Garou (8 rôles de base) sont jouables. Les rôles d'extension viendront ensuite.
 
 ## Lancer le projet
 

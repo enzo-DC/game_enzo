@@ -47,7 +47,10 @@ export function nightStep(state: State): Step {
     sleep: typeof action.sleep === "function" ? action.sleep(state, actors) : action.sleep,
   };
   if (bluff) return { ...base, notes: ["Fais semblant : attends quelques secondes."], choice: { type: "ack" } };
-  const notes = action.key === "loups" ? state.alive.flatMap((id) => roleOf(state.roles[id]).duringWolves ?? []) : [];
+  const notes = [
+    ...(action.notes?.(state) ?? []),
+    ...(action.key === "loups" ? state.alive.flatMap((id) => roleOf(state.roles[id]).duringWolves ?? []) : []),
+  ];
   return { ...base, notes, choice: action.choice(state, actors), show: action.show?.(state) };
 }
 

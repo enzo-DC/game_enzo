@@ -33,6 +33,16 @@
   --on-accent: #10222b;
 }
 
+[data-world="loup-garou"][data-time="jour"] {
+  --bg: #35231c;
+  --surface: #4b332a;
+  --line: #8a6651;
+  --text: #fbf0e0;
+  --muted: #dcc2aa;
+  --accent: #f7a83e;
+  --on-accent: #2a1704;
+}
+
 *,
 *::before,
 *::after {

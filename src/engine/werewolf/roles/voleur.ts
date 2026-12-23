@@ -15,7 +15,8 @@ export const voleur: RoleSheet = {
       key: "voleur",
       order: 10,
       nights: (night) => night === 1,
-      say: "Le Voleur se réveille. Montre-lui les deux cartes : il peut en prendre une.",
+      say: "Le Voleur se réveille. Veux-tu échanger ta carte ?",
+      notes: () => ["Montre-lui l’écran : il désigne une carte, ou fait non de la tête."],
       sleep: "Le Voleur se rendort.",
       choice: (state) => ({ type: "roles", from: state.center, min: 0, max: 1 }),
       apply: (state, picked, [id]) => {

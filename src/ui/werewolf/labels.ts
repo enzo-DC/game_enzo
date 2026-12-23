@@ -1,5 +1,5 @@
 import { roleOf, roles } from "@/engine/werewolf/roles";
-import type { Camp, Cause, News, Outcome, RoleCategory, RoleId, Side, State } from "@/engine/werewolf/types";
+import type { Camp, Cause, News, Outcome, RoleCategory, RoleId, Side, State, Step } from "@/engine/werewolf/types";
 
 export const campName: Record<Camp, string> = { village: "Camp du village", loups: "Camp des loups", solitaire: "Joue en solitaire" };
 
@@ -147,6 +147,25 @@ export const list = (names: readonly string[]) => new Intl.ListFormat("fr").form
 /** Rôle à illustrer pour une étape, s'il y en a un. */
 export const roleForStep = (key: string): RoleId | undefined =>
   roles.find((r) => r.id === key || r.night?.some((a) => a.key === key))?.id;
+
+/** Qui agit pendant l'étape, à afficher à côté des noms. */
+export function callerName(state: State, step: Step): string {
+  const [first] = step.actors;
+  if (step.key === "amoureux") return "Les Amoureux";
+  if (step.key === "charmes") return "Joueurs charmés";
+  if (step.key === "succession") return "Le Capitaine";
+  if (step.key === "loups") return "Les loups";
+  // Le Comédien joue sous le nom d'un autre rôle.
+  if (first && state.roles[first] === "comedien") return "Le Comédien";
+  const role = roleForStep(step.key) ?? (first && state.roles[first]);
+  return role ? roleOf(role).name : "";
+}
+
+/** Titre des joueurs à toucher, pour ne pas les confondre avec ceux qui agissent. */
+export function targetsTitle(step: Step, max: number, count: number): string {
+  if (step.key === "potion-vie") return count > 1 ? "Victimes des loups" : "Victime des loups";
+  return max > 1 ? "Joueurs désignés" : "Joueur désigné";
+}
 
 const powerNames: Record<string, string> = {
   "potion-vie": "Potion de vie utilisée",

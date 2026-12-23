@@ -5,7 +5,14 @@ import { checkName, type NameProblem, type Player } from "@/lib/players";
 import { nameProblemText } from "./nameProblems";
 import styles from "./players.module.css";
 
-export function AddPlayer({ players, onAdd }: { players: readonly Player[]; onAdd: (name: string) => void }) {
+type Props = {
+  players: readonly Player[];
+  onAdd: (name: string) => void;
+  /** Laisse la vedette à un autre bouton de l'écran. */
+  quiet?: boolean;
+};
+
+export function AddPlayer({ players, onAdd, quiet = false }: Props) {
   const [name, setName] = useState("");
   const [problem, setProblem] = useState<NameProblem | null>(null);
 
@@ -33,7 +40,7 @@ export function AddPlayer({ players, onAdd }: { players: readonly Player[]; onAd
           aria-invalid={problem !== null}
           aria-describedby="new-player-problem"
         />
-        <button type="submit" className="btn">Ajouter</button>
+        <button type="submit" className={`btn ${quiet ? "btn-quiet" : ""}`}>Ajouter</button>
       </div>
       <p id="new-player-problem" role="alert" className={styles.problem}>{problem && nameProblemText[problem]}</p>
     </form>

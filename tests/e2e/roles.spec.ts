@@ -28,7 +28,7 @@ async function open(page: Page, roles: RoleId[], options: GameOptions, rng: Rng)
     events.push({ type: "pick", id: `p${i}`, card }, { type: "seen", id: `p${i}` });
   }
   await page.goto("/loup-garou/");
-  await expect(button(page, "Ajouter les joueurs")).toBeVisible();
+  await expect(page.getByLabel("Nom du joueur")).toBeVisible();
   await page.evaluate((game) => new Promise<void>((resolve, reject) => {
     const request = indexedDB.open("jeux-soiree");
     request.onerror = () => reject(request.error);
@@ -44,10 +44,9 @@ async function open(page: Page, roles: RoleId[], options: GameOptions, rng: Rng)
   await tap(page, "Je suis le narrateur");
 }
 
-async function choose(page: Page, name: string, action: string, sleep = true) {
+async function choose(page: Page, name: string, action: string) {
   await page.getByRole("group", { name: "Joueurs" }).getByRole("button", { name }).click();
   await tap(page, action);
-  if (sleep) await tap(page, "Suivant");
 }
 
 test("Renard, Ours, Corbeau, Juge et Servante dans la même partie", async ({ page }) => {
@@ -56,12 +55,10 @@ test("Renard, Ours, Corbeau, Juge et Servante dans la même partie", async ({ pa
 
   await says(page, "me montre son signe secret");
   await tap(page, "Continuer");
-  await tap(page, "Suivant");
-  await choose(page, "Ana", "Flairer Ana", false);
+  await choose(page, "Ana", "Flairer Ana");
   await says(page, "Lève le pouce");
   await expect(page.getByRole("list", { name: "Joueurs flairés" })).toHaveText("AAnaJJadeBBob");
   await tap(page, "Continuer");
-  await tap(page, "Suivant");
   await choose(page, "Inès", "Dévorer Inès");
   await choose(page, "Cléo", "Accuser Cléo");
   await tap(page, "Réveiller le village");
@@ -77,7 +74,7 @@ test("Renard, Ours, Corbeau, Juge et Servante dans la même partie", async ({ pa
   await tap(page, "Annuler");
   await tap(page, "Le Juge a fait son signe");
   await expect(button(page, "Le Juge a fait son signe")).toBeHidden();
-  await choose(page, "Bob", "Éliminer Bob", false);
+  await choose(page, "Bob", "Éliminer Bob");
 
   // La Servante prend la carte du Renard, qui n'est pas révélée.
   await tap(page, "La Servante prend la carte");
@@ -94,7 +91,7 @@ test("Renard, Ours, Corbeau, Juge et Servante dans la même partie", async ({ pa
 
   // Second vote, sans débat.
   await says(page, /Le Juge bègue exige un second vote/);
-  await choose(page, "Ana", "Éliminer Ana", false);
+  await choose(page, "Ana", "Éliminer Ana");
   await tap(page, "Continuer");
   await expect(page.getByRole("heading", { name: "Nuit 2" })).toBeVisible();
   await says(page, /Le Renard se réveille/);

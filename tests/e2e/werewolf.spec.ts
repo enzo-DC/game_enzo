@@ -7,16 +7,18 @@ const tap = (page: Page, name: string | RegExp) => button(page, name).click();
 
 async function setUp(page: Page, wanted: Record<string, number>) {
   await page.goto("/loup-garou/");
-  await tap(page, "Ajouter les joueurs");
+  await expect(page.getByText("Le narrateur ne joue pas")).toBeVisible();
   for (const name of table) {
     await page.getByLabel("Nom du joueur").fill(name);
     await page.getByLabel("Nom du joueur").press("Enter");
     await expect(button(page, `Modifier ${name}`)).toBeVisible();
   }
-  await tap(page, "C’est bon");
+  await tap(page, `Continuer avec ${table.length} joueurs`);
+  await page.getByText("Personnaliser", { exact: true }).click();
   // Le tirage du départ est au hasard : on remet chaque carte au nombre voulu.
-  await expect(page.locator("details > summary")).toHaveCount(4);
-  for (const group of await page.locator("details > summary").all()) await group.click();
+  const groups = page.locator("details details > summary");
+  await expect(groups).toHaveCount(4);
+  for (const group of await groups.all()) await group.click();
   const names = await page.locator("details [role=group]").evaluateAll((all) => all.map((e) => e.getAttribute("aria-label")!));
   expect(names).toHaveLength(30);
   for (const role of names) {
@@ -61,11 +63,10 @@ async function deal(page: Page) {
 const pick = (page: Page, name: string) => page.getByRole("group", { name: "Joueurs" }).getByRole("button", { name }).click();
 const heading = (page: Page, name: string | RegExp) => expect(page.getByRole("heading", { name })).toBeVisible();
 
-/** Choisit un joueur, valide, puis rendort si l'étape le demande. */
-async function choose(page: Page, name: string, action: string, sleep = true) {
+/** Choisit un joueur et valide. */
+async function choose(page: Page, name: string, action: string) {
   await pick(page, name);
   await tap(page, `${action} ${name}`);
-  if (sleep) await tap(page, "Suivant");
 }
 
 test("la Sorcière sauve la victime, avec une annulation et un rechargement en pleine nuit", async ({ page }) => {
@@ -76,10 +77,12 @@ test("la Sorcière sauve la victime, avec une annulation et un rechargement en p
   const [victim, other, third] = roles.Villageois;
 
   await heading(page, "Nuit 1");
-  await choose(page, wolf, "Voir la carte de", false);
+  await choose(page, wolf, "Voir la carte de");
   await tap(page, `Afficher la carte de ${wolf}`);
   await heading(page, "Loup-Garou");
   await tap(page, "C’est vu");
+  // La Voyante a l'écran sous les yeux : les loups ne s'affichent qu'après « Suivant ».
+  await expect(page.locator("main")).not.toContainText(wolf2);
   await tap(page, "Suivant");
 
   // Erreur du narrateur : il valide le mauvais joueur, annule, puis corrige.
@@ -96,16 +99,15 @@ test("la Sorcière sauve la victime, avec une annulation et un rechargement en p
   await tap(page, "Je suis le narrateur");
   await tap(page, `Sauver ${victim}`);
   await tap(page, "Ne rien faire");
-  await tap(page, "Suivant");
 
   await expect(page.getByText("sa potion de vie")).toBeVisible();
   await tap(page, "Réveiller le village");
   await heading(page, /Personne n’est mort/);
   await tap(page, "Continuer");
-  await choose(page, third, "Élire", false);
+  await choose(page, third, "Élire");
   await tap(page, "Passer au vote");
   await expect(page.getByText(`${third} est Capitaine`)).toBeVisible();
-  await choose(page, wolf, "Éliminer", false);
+  await choose(page, wolf, "Éliminer");
   await tap(page, "Continuer");
 
   // Le tableau garde la trace de tout.
@@ -118,12 +120,11 @@ test("la Sorcière sauve la victime, avec une annulation et un rechargement en p
   await tap(page, "Fermer");
   await tap(page, "Revenir à la partie");
 
-  await choose(page, other, "Voir la carte de", false);
+  await choose(page, other, "Voir la carte de");
   await tap(page, `Afficher la carte de ${other}`);
   await tap(page, "C’est vu");
   await tap(page, "Suivant");
   await tap(page, "Ne rien faire");
-  await tap(page, "Suivant");
   await choose(page, wolf2, "Empoisonner");
   await tap(page, "Réveiller le village");
   await tap(page, "Continuer");
@@ -146,7 +147,7 @@ test("le Chasseur Capitaine meurt au vote compté dans l'app, puis tire", async 
   await tap(page, "Réveiller le village");
   await expect(page.getByText("Villageois", { exact: true })).toBeVisible();
   await tap(page, "Continuer");
-  await choose(page, hunter, "Élire", false);
+  await choose(page, hunter, "Élire");
   await tap(page, "5 min");
   await expect(page.getByRole("timer")).toHaveText(/^[45]:\d\d$/);
   await tap(page, "Passer au vote");
@@ -163,13 +164,13 @@ test("le Chasseur Capitaine meurt au vote compté dans l'app, puis tire", async 
   }
   await tap(page, `Éliminer ${hunter}`);
   await tap(page, "Continuer");
-  await choose(page, wolf, "Tirer sur", false);
+  await choose(page, wolf, "Tirer sur");
   await tap(page, "Continuer");
-  await choose(page, heir, "Nommer", false);
+  await choose(page, heir, "Nommer");
 
   await heading(page, "Nuit 2");
   await tap(page, "Ne rien faire");
-  await tap(page, "Suivant");
+  await expect(page.getByText("Les Loups-Garous se rendorment.")).toBeVisible();
   await expect(page.getByText("Nuit calme")).toBeVisible();
   await tap(page, "Réveiller le village");
   await tap(page, "Continuer");
@@ -178,7 +179,7 @@ test("le Chasseur Capitaine meurt au vote compté dans l'app, puis tire", async 
   await pick(page, wolf2);
   await pick(page, heir);
   await tap(page, "Égalité, on revote");
-  await choose(page, wolf2, "Éliminer", false);
+  await choose(page, wolf2, "Éliminer");
   await tap(page, "Continuer");
   await heading(page, "Le village gagne");
 });
@@ -198,14 +199,12 @@ test("première nuit avec Voleur, Cupidon et rôles cachés, puis corrections à
   await expect(button(page, "Choisis 2 joueurs")).toBeDisabled();
   await pick(page, lover);
   await tap(page, `Unir ${wolf} et ${lover}`);
-  await tap(page, "Suivant");
+  await expect(page.getByText("Cupidon se rendort.")).toBeVisible();
   await tap(page, "Continuer");
-  await tap(page, "Suivant");
 
   // Le rôle laissé par le Voleur est appelé pour de faux, sauf s'il n'agit pas la nuit.
   if (await page.getByText("Fais semblant").isVisible()) {
     await tap(page, "Continuer");
-    await tap(page, "Suivant");
   }
   await expect(page.getByText("La Petite Fille a le droit d’espionner")).toBeVisible();
 
@@ -236,9 +235,16 @@ test("tout tient en 320 px, avec des boutons assez grands", async ({ page }) => 
     expect(small, label).toEqual([]);
   };
   await fits("réglages");
+  // Aucun nom de rôle coupé au milieu d'un mot.
+  const cut = await page.locator("details [role=group] > span:first-child").evaluateAll((all) =>
+    all.filter((e) => { const s = (e as HTMLElement).style; s.overflowWrap = "normal"; const over = e.scrollWidth > e.clientWidth; s.overflowWrap = ""; return over; }).map((e) => e.textContent));
+  expect(cut).toEqual([]);
+  await tap(page, "Règles");
+  await expect(page.getByText("Un narrateur garde le téléphone")).toBeInViewport({ ratio: 1 });
+  await tap(page, "Compris");
   const roles = await deal(page);
   await fits("nuit");
-  await choose(page, roles["Loup-Garou"][0], "Voir la carte de", false);
+  await choose(page, roles["Loup-Garou"][0], "Voir la carte de");
   await tap(page, "Table");
   await fits("table");
 });

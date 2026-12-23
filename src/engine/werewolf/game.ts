@@ -228,3 +228,14 @@ export function undo(events: readonly WolfEvent[]): WolfEvent[] | null {
   const last = events.at(-1);
   return last && ["answer", "judge", "correct", "captain"].includes(last.type) ? events.slice(0, -1) : null;
 }
+
+/**
+ * Phrase qui rendort le rôle précédent, à lire avant l'étape en cours.
+ * Absente si ce joueur vient de regarder l'écran : il se rendort alors sur un écran à part.
+ */
+export function pendingSleep(events: readonly WolfEvent[]): string | undefined {
+  const answered = events.findLastIndex((e) => e.type === "answer");
+  if (answered < 0) return undefined;
+  const step = currentStep(replay(events.slice(0, answered)));
+  return step?.screenShown ? undefined : step?.sleep;
+}

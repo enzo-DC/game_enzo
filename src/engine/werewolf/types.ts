@@ -179,6 +179,8 @@ export type Step = {
   /** Rappels pour le narrateur, à ne pas lire. */
   notes: readonly string[];
   choice: Choice;
+  /** Un joueur a regardé l'écran : ne pas afficher la suite, qui nomme d'autres rôles, tant qu'il est réveillé. */
+  screenShown?: boolean;
   /** Carte à montrer en secret aux joueurs concernés. */
   show?: { player: string; role: RoleId };
   /** Morts à annoncer. */
@@ -212,6 +214,8 @@ export type NightAction = {
   notes?: (state: State) => readonly string[];
   sleep?: string | ((state: State, actors: readonly string[]) => string | undefined);
   choice: (state: State, actors: readonly string[]) => Choice;
+  /** Le narrateur tourne l'écran vers le joueur pour qu'il choisisse. */
+  screenShown?: true;
   show?: (state: State) => Step["show"];
   flair?: (state: State) => Step["flair"];
   apply?: (state: State, picked: readonly string[], actors: readonly string[]) => State;

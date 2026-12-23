@@ -150,3 +150,101 @@
 .role {
   color: var(--muted);
 }
+
+.group {
+  border: 2px solid var(--line);
+  border-radius: 1rem;
+  background: var(--surface);
+}
+
+.group > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 0.75rem;
+  min-block-size: 3.5rem;
+  padding: 0.5rem 1rem;
+  font-weight: 650;
+  cursor: pointer;
+  list-style: none;
+}
+
+.group > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Une flèche qui tourne à l'ouverture. */
+.group > summary::before {
+  content: "";
+  inline-size: 0.55rem;
+  block-size: 0.55rem;
+  border: solid currentColor;
+  border-width: 0 3px 3px 0;
+  rotate: -45deg;
+}
+
+.group[open] > summary::before {
+  rotate: 45deg;
+}
+
+.group > summary span {
+  flex: 1;
+}
+
+.group > summary small {
+  color: var(--muted);
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.custom {
+  display: grid;
+  gap: 1.75rem;
+  padding: 0.5rem 0.9rem 1.25rem;
+}
+
+/* Volet dans un volet : un simple trait, sans perdre de largeur. */
+.custom .group {
+  border-width: 2px 0 0;
+  border-radius: 0;
+  background: none;
+}
+
+.custom .group > summary {
+  padding-inline: 0;
+}
+
+.tableSummary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.25rem 1rem;
+}
+
+.tableSummary h2 {
+  font-size: 1.35rem;
+}
+
+.tableSummary button {
+  min-block-size: 3rem;
+  padding-block: 0;
+}
+
+.tableSummary p {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.steps {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding-inline-start: 1.5rem;
+}
+
+.steps li::marker {
+  color: var(--accent);
+  font-weight: 700;
+}

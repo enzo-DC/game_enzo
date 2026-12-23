@@ -23,9 +23,19 @@ type Props = { game: ReturnType<typeof useGame>; state: State; onSetup: () => vo
 export function Game({ game, state, onSetup }: Props) {
   const [quitting, setQuitting] = useState(false);
   const [reviewing, setReviewing] = useState(false);
+  /** Moment où la table est passée au vote. Oublié dès qu'il se passe autre chose. */
+  const [votingAt, setVotingAt] = useState<number | null>(null);
+  const voting = state.phase === "talk" && votingAt === game.moves;
   const player = (id: string) => game.players.find((p) => p.id === id)!;
   const alive = state.alive.map(player);
   const title = state.phase === "end" ? "Fin de partie" : state.round === 0 || state.phase === "deal" ? "Les cartes" : `Manche ${state.round}`;
+
+  function undo() {
+    if (voting) return setVotingAt(null);
+    // Une élimination annulée ramène au vote, pas aux indices.
+    if (state.phase !== "missed") setVotingAt(game.moves - 1);
+    game.undo();
+  }
 
   function content() {
     if (reviewing) {
@@ -49,11 +59,13 @@ export function Game({ game, state, onSetup }: Props) {
       case "talk":
         return (
           <Vote
-            key={state.round}
+            key={game.moves}
             state={state}
             player={player}
-            onOut={(id) => game.send({ type: "eliminate", id })}
-            onNobody={() => game.send({ type: "nobody" })}
+            voting={voting}
+            onVote={() => setVotingAt(game.moves)}
+            onOut={(id) => { setVotingAt(null); game.send({ type: "eliminate", id }); }}
+            onNobody={() => { setVotingAt(null); game.send({ type: "nobody" }); }}
             onReview={() => setReviewing(true)}
           />
         );
@@ -77,7 +89,7 @@ export function Game({ game, state, onSetup }: Props) {
   }
 
   return (
-    <Screen title={title} world="undercover" onBack={() => (reviewing ? setReviewing(false) : setQuitting(true))}>
+    <Screen title={title} world="undercover" actions={(voting || game.canUndo) && !reviewing && <button type="button" onClick={undo}>Annuler</button>} onBack={() => (reviewing ? setReviewing(false) : setQuitting(true))}>
       {game.unsaved && <p role="alert" className={styles.problem}>Le téléphone n’arrive pas à sauvegarder. Ne ferme pas l’app avant la fin.</p>}
       {content()}
       {state.phase !== "end" && <KeepAwake />}

@@ -1,14 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { balance, compositionProblem, MAX_PLAYERS, MIN_PLAYERS, styles as drawStyles, type Style } from "@/engine/werewolf/composition";
+import { balance, compositionProblem, styles as drawStyles, type Style } from "@/engine/werewolf/composition";
 import { roles as sheets } from "@/engine/werewolf/roles";
 import type { RoleCategory, RoleId, RoleSheet } from "@/engine/werewolf/types";
-import { presentPlayers, type Player } from "@/lib/players";
+import type { Player } from "@/lib/players";
 import { randomInt } from "@/lib/random";
-import { loadPlayers, loadSettings, saveSettings } from "@/storage";
-import { Avatar } from "@/ui/shared/players/Avatar";
+import { loadSettings, saveSettings } from "@/storage";
+import { Customize } from "@/ui/shared/Customize";
+import { Rules } from "@/ui/shared/Rules";
+import { Screen } from "@/ui/shared/Screen";
 import { Stepper } from "@/ui/shared/Stepper";
+import { TableSummary } from "@/ui/shared/TableSummary";
 import { RoleArt } from "./art";
 import { categoryName } from "./labels";
 import { drawRoles, fullComposition, readSettings, type Settings } from "./settings";
@@ -16,45 +19,46 @@ import styles from "./werewolf.module.css";
 
 const styleText: Record<Style, [name: string, text: string]> = {
   decouverte: ["Découverte", "Les rôles de base, pour apprendre."],
-  equilibre: ["Équilibré", "Un peu de tout, avec quelques Villageois."],
-  chaos: ["Chaos", "Presque tout le monde peut avoir un pouvoir."],
+  equilibre: ["Équilibré", "Un peu de tout."],
+  chaos: ["Chaos", "Presque tout le monde a un pouvoir."],
 };
 const categories: readonly RoleCategory[] = ["loups", "village", "changeant", "solitaire"];
 
-const verdicts = { loups: "Avantage loups", equilibre: "Équilibré", village: "Avantage village" } as const;
+const verdicts = { loups: "Avantage loups", equilibre: "Forces égales", village: "Avantage village" } as const;
 
-type Props = { onPlayers: () => void; onStart: (players: Player[], settings: Settings, composition: RoleId[]) => void };
+export const rules = [
+  "Un narrateur garde le téléphone et ne joue pas. L’app lui dit quoi lire et quoi toucher.",
+  "La nuit, tout le monde ferme les yeux. Les loups choisissent une victime, et chaque rôle utilise son pouvoir.",
+  "Le jour, le village découvre les morts, débat, puis vote pour éliminer un suspect.",
+  "Le village gagne quand tous les loups sont morts. Les loups gagnent quand il ne reste qu’eux.",
+];
 
-export function Setup({ onPlayers, onStart }: Props) {
-  const [players, setPlayers] = useState<Player[] | null>(null);
+type Props = { /** Joueurs à table, en nombre suffisant. */ players: Player[]; onPlayers: () => void; onStart: (players: Player[], settings: Settings, composition: RoleId[]) => void };
+
+export function Setup({ players, onPlayers, onStart }: Props) {
+  const size = players.length;
+  const [custom, setCustom] = useState(false);
   const [settings, setSettings] = useState<Settings | null>(null);
 
   useEffect(() => {
     let active = true;
-    Promise.all([loadPlayers().catch(() => []), loadSettings("loup-garou").catch(() => undefined)]).then(([all, saved]) => {
-      if (!active) return;
-      const present = presentPlayers(all);
-      setPlayers(present);
-      setSettings(readSettings(saved, present.length, randomInt));
+    loadSettings("loup-garou").catch(() => undefined).then((saved) => {
+      if (active) setSettings(readSettings(saved, size, randomInt));
     });
     return () => {
       active = false;
     };
-  }, []);
+  }, [size]);
 
-  if (!players || !settings) return null;
+  if (!settings) return <Screen title="Loup-Garou" world="loup-garou">{null}</Screen>;
 
   const { roles, style } = settings;
-  const size = players.length;
   const composition = fullComposition(roles, size);
   const problem = compositionProblem(size, composition);
   const { verdict } = balance(composition);
-  const enough = size >= MIN_PLAYERS && size <= MAX_PLAYERS;
   const extra = roles.length - size;
   const problemText =
-    size < MIN_PLAYERS ? `Il faut au moins ${MIN_PLAYERS} joueurs, en plus du narrateur.`
-    : size > MAX_PLAYERS ? `Décoche des joueurs : ${MAX_PLAYERS} maximum.`
-    : problem === "count" ? `Retire ${extra} ${extra > 1 ? "cartes" : "carte"}.`
+    problem === "count" ? `Retire ${extra} ${extra > 1 ? "cartes" : "carte"}.`
     : problem === "no-wolf" ? "Il faut au moins un loup."
     : null;
 
@@ -81,72 +85,74 @@ export function Setup({ onPlayers, onStart }: Props) {
     </div>
   );
 
+  const help = (
+    <Rules steps={rules}>
+      <h3 className={styles.rolesTitle}>Les cartes de cette partie</h3>
+      <dl className={styles.powers}>
+        {chosen.map(({ id, name, power }) => <div key={id}><dt>{name}</dt><dd>{power}</dd></div>)}
+      </dl>
+    </Rules>
+  );
+
   return (
-    <>
-      <section className={styles.block} aria-labelledby="who">
-        <h2 id="who">Autour de la table</h2>
-        <p>Le narrateur ne joue pas : ne l’ajoute pas à la liste.</p>
-        {size > 0 && (
-          <ul className={styles.guests}>
-            {players.map((p) => <li key={p.id}><Avatar player={p} /><span>{p.name}</span></li>)}
-          </ul>
-        )}
-        <button type="button" className={`btn ${size < MIN_PLAYERS ? "" : "btn-quiet"}`} onClick={onPlayers}>
-          {size ? "Modifier les joueurs" : "Ajouter les joueurs"}
-        </button>
+    <Screen title="Loup-Garou" world="loup-garou" actions={help}>
+      <TableSummary players={players} note="Le narrateur ne joue pas." onEdit={onPlayers} />
+
+      <section className={styles.block} aria-labelledby="roles">
+        <h2 id="roles">Dans cette partie</h2>
+        <div className={styles.styles} role="radiogroup" aria-label="Style de partie">
+          {drawStyles.map((s) => (
+            <label key={s} className={styles.style}>
+              <input type="radio" name="style" className="visually-hidden" checked={style === s} onChange={() => draw(s)} />
+              {styleText[s][0]}
+            </label>
+          ))}
+        </div>
+        <p className={styles.styleText}>{styleText[style][1]}</p>
+        <ul className={styles.deck} aria-label="Cartes de la partie">
+          {chosen.map(({ id, name }) => (
+            <li key={id}><RoleArt role={id} /><span>{name}{countOf(id) > 1 && <strong>{`\u00a0×\u00a0${countOf(id)}`}</strong>}</span></li>
+          ))}
+        </ul>
+        <div className={styles.redraw}>
+          <p className={styles.balance} data-verdict={verdict} role="status">{verdicts[verdict]}</p>
+          <button type="button" className="btn btn-quiet" onClick={() => draw(style)}>Autres cartes</button>
+        </div>
       </section>
 
-      {enough && (
-        <>
-          <section className={styles.block} aria-labelledby="roles">
-            <h2 id="roles">Les cartes</h2>
-            <div className={styles.styles} role="radiogroup" aria-label="Style de partie">
-              {drawStyles.map((s) => (
-                <label key={s} className={styles.style}>
-                  <input type="radio" name="style" checked={style === s} onChange={() => draw(s)} />
-                  <span><strong>{styleText[s][0]}</strong>{styleText[s][1]}</span>
-                </label>
-              ))}
-            </div>
-            <button type="button" className="btn btn-quiet" onClick={() => draw(style)}>Tirer d’autres cartes</button>
-            <p className={styles.balance} data-verdict={verdict} role="status">{verdicts[verdict]}</p>
-            <ul className={styles.deck} aria-label="Cartes de la partie">
-              {chosen.map(({ id, name }) => (
-                <li key={id}><RoleArt role={id} /><span>{name}{countOf(id) > 1 && <strong>{`\u00a0×\u00a0${countOf(id)}`}</strong>}</span></li>
-              ))}
-            </ul>
-            <h3 className={styles.byHand}>Choisir les cartes à la main</h3>
-            <p>Les Villageois complètent la table.</p>
-            {categories.map((category) => {
-              const list = sheets.filter((r) => r.category === category && r.id !== "villageois");
-              const count = roles.filter((id) => list.some((r) => r.id === id)).length;
-              return (
-                <details key={category} className={styles.group}>
-                  <summary><span>{categoryName[category]}</span><small>{count ? `${count} ${count > 1 ? "cartes" : "carte"}` : "aucune carte"}</small></summary>
-                  <div className={styles.cards}>{list.map(row)}</div>
-                </details>
-              );
-            })}
-          </section>
+      <Customize summary="cartes, options" open={custom} onToggle={setCustom}>
+        <section className={styles.block} aria-labelledby="by-hand">
+          <h2 id="by-hand">Choisir les cartes</h2>
+          <p>Les Villageois complètent la table.</p>
+          {categories.map((category) => {
+            const list = sheets.filter((r) => r.category === category && r.id !== "villageois");
+            const count = roles.filter((id) => list.some((r) => r.id === id)).length;
+            return (
+              <details key={category} className={styles.group}>
+                <summary><span>{categoryName[category]}</span><small>{count ? `${count} ${count > 1 ? "cartes" : "carte"}` : "aucune carte"}</small></summary>
+                <div className={styles.cards}>{list.map(row)}</div>
+              </details>
+            );
+          })}
+        </section>
 
-          <section className={styles.block} aria-labelledby="options">
-            <h2 id="options">Les options</h2>
-            <label className={styles.toggle}>
-              <span>Élire un Capitaine<small>Le premier jour. Sa voix compte double.</small></span>
-              <input type="checkbox" checked={settings.captain} onChange={(e) => edit({ captain: e.target.checked })} />
-            </label>
-            <label className={styles.toggle}>
-              <span>Révéler le rôle des morts<small>Sinon, le narrateur continue de les appeler la nuit.</small></span>
-              <input type="checkbox" checked={settings.revealRoles} onChange={(e) => edit({ revealRoles: e.target.checked })} />
-            </label>
-          </section>
-        </>
-      )}
+        <section className={styles.block} aria-labelledby="options">
+          <h2 id="options">Les options</h2>
+          <label className={styles.toggle}>
+            <span>Élire un Capitaine<small>Le premier jour. Sa voix compte double.</small></span>
+            <input type="checkbox" checked={settings.captain} onChange={(e) => edit({ captain: e.target.checked })} />
+          </label>
+          <label className={styles.toggle}>
+            <span>Révéler le rôle des morts<small>Sinon, le narrateur continue de les appeler la nuit.</small></span>
+            <input type="checkbox" checked={settings.revealRoles} onChange={(e) => edit({ revealRoles: e.target.checked })} />
+          </label>
+        </section>
+      </Customize>
 
       <div className={styles.dock}>
         {problemText && <p role="alert">{problemText}</p>}
         <button type="button" className="btn btn-wide" disabled={problem !== null} onClick={() => onStart(players, settings, composition)}>Distribuer les cartes</button>
       </div>
-    </>
+    </Screen>
   );
 }

@@ -1,6 +1,6 @@
 .stepper {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 3.5rem 2.5rem 3.5rem;
+  grid-template-columns: minmax(0, 1fr) var(--button, 3.5rem) 2.5rem var(--button, 3.5rem);
   align-items: center;
   text-align: center;
 }
@@ -10,7 +10,7 @@
 }
 
 .stepper button {
-  block-size: 3.5rem;
+  block-size: var(--button, 3.5rem);
   padding: 0;
   border: 2px solid var(--line);
   border-radius: 0.9rem;

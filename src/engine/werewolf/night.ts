@@ -66,7 +66,8 @@ export function nightStep(state: State): Step {
     ...(action.notes?.(state) ?? []),
     ...(action.key === "loups" ? state.alive.flatMap((id) => roleOf(state.roles[id]).duringWolves ?? []) : []),
   ];
-  return { ...base, notes, choice: action.choice(state, actors), show: action.show?.(state), flair: action.flair?.(state) };
+  const show = action.show?.(state);
+  return { ...base, notes, choice: action.choice(state, actors), show, screenShown: action.screenShown || show !== undefined, flair: action.flair?.(state) };
 }
 
 export function answerNight(state: State, step: Step, picked: readonly string[]): State {

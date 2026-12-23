@@ -1,7 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { MAX_PLAYERS, MIN_PLAYERS } from "@/engine/undercover/setup";
+import { presentPlayers } from "@/lib/players";
 import { PlayersScreen } from "@/ui/shared/players/PlayersScreen";
+import { usePlayers } from "@/ui/shared/players/usePlayers";
+import { Resume } from "@/ui/shared/Resume";
+import { Rules } from "@/ui/shared/Rules";
 import { Screen } from "@/ui/shared/Screen";
 import { Game } from "./Game";
 import { OwnWords } from "./OwnWords";
@@ -10,22 +15,44 @@ import { useGame } from "./useGame";
 
 type View = "resume" | "setup" | "players" | "words" | "game";
 
+const rules = [
+  "Chacun regarde sa carte en secret. Les Civils ont tous le même mot, l’Undercover un mot presque pareil. Personne ne sait dans quel camp il est.",
+  "Chacun son tour, donnez un indice sur votre mot, sans le dire.",
+  "Discutez, puis votez pour éliminer un joueur. Et on recommence.",
+  "Les Civils gagnent quand tous les infiltrés sont éliminés. Les infiltrés gagnent s’il reste un seul Civil.",
+];
+
 export function UndercoverApp() {
   const game = useGame();
+  const roster = usePlayers();
   const [chosen, setView] = useState<View | null>(null);
-  if (!game.loaded) return <Screen title="Undercover" world="undercover">{null}</Screen>;
+  const [custom, setCustom] = useState(false);
+  if (!game.loaded || !roster.players) return <Screen title="Undercover" world="undercover">{null}</Screen>;
 
   const ongoing = game.state !== null && game.state.phase !== "end";
   const view = chosen ?? (ongoing ? "resume" : "setup");
+  const present = presentPlayers(roster.players);
+  const enough = present.length >= MIN_PLAYERS && present.length <= MAX_PLAYERS;
+  const leave = () => {
+    game.abandon();
+    setView("setup");
+  };
+  const help = (
+    <Rules steps={rules}>
+      <p><strong>Mister White</strong> n’a pas de mot : il écoute et fait semblant. S’il est éliminé, il gagne quand même en devinant le mot des Civils.</p>
+    </Rules>
+  );
 
-  if (view === "game" && game.state) {
-    return <Game game={game} state={game.state} onSetup={() => { game.abandon(); setView("setup"); }} />;
+  // Sans assez de joueurs, les réglages ne servent à rien : on commence par les noms.
+  if (view === "setup" && !enough) {
+    setView("players");
+    return null;
   }
+  if (view === "game" && game.state) return <Game game={game} state={game.state} onSetup={leave} />;
   if (view === "players") {
     return (
-      <Screen title="Joueurs" world="undercover" onBack={() => setView("setup")}>
-        <button type="button" className="btn btn-wide" onClick={() => setView("setup")}>C’est bon</button>
-        <PlayersScreen />
+      <Screen title="Joueurs" world="undercover" actions={help} onBack={enough ? () => setView("setup") : undefined}>
+        <PlayersScreen roster={roster} game={{ min: MIN_PLAYERS, max: MAX_PLAYERS, onDone: () => setView("setup") }} />
       </Screen>
     );
   }
@@ -39,17 +66,16 @@ export function UndercoverApp() {
   if (view === "resume") {
     return (
       <Screen title="Undercover" world="undercover">
-        <p>Une partie est en cours avec {game.players.map((p) => p.name).join(", ")}.</p>
-        <button type="button" className="btn btn-wide" onClick={() => setView("game")}>Reprendre la partie</button>
-        <button type="button" className="btn btn-wide btn-quiet" onClick={() => { game.abandon(); setView("setup"); }}>
-          Abandonner et en faire une autre
-        </button>
+        <Resume players={game.players} onResume={() => setView("game")} onAbandon={leave} />
       </Screen>
     );
   }
   return (
-    <Screen title="Undercover" world="undercover">
+    <Screen title="Undercover" world="undercover" actions={help}>
       <Setup
+        players={present}
+        custom={custom}
+        onCustom={setCustom}
         onPlayers={() => setView("players")}
         onWords={() => setView("words")}
         onStart={async (players, settings) => {

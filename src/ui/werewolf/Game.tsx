@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { currentStep } from "@/engine/werewolf/game";
+import { useMemo, useState } from "react";
+import { currentStep, pendingSleep } from "@/engine/werewolf/game";
 import type { State } from "@/engine/werewolf/types";
 import type { Player } from "@/lib/players";
 import { Deal } from "@/ui/shared/Deal";
@@ -33,6 +33,7 @@ export function Game({ game, state, onSetup }: Props) {
 
   const player = (id: string): Player => game.players.find((p) => p.id === id)!;
   const step = currentStep(state);
+  const before = useMemo(() => pendingSleep(game.events), [game.events]);
   const key = `${game.events.length}-${step?.id}`;
   const flow = saved?.key === key ? saved : { key, index: 0, picked: [] };
   const { stage } = state;
@@ -111,6 +112,7 @@ export function Game({ game, state, onSetup }: Props) {
         step={step!}
         phase={phasesOf(step!)[flow.index]}
         picked={flow.picked}
+        before={flow.index === 0 ? before : undefined}
         player={player}
         onNext={next}
         onJudge={judge}

@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { randomInt } from "@/lib/random";
 import { compositionProblem } from "./composition";
-import { currentStep, createGame, replay, undo, type WolfEvent } from "./game";
+import { currentStep, createGame, pendingSleep, replay, undo, type WolfEvent } from "./game";
 import { journal } from "./journal";
+import { roles as sheets } from "./roles";
 import { neighbours } from "./state";
 import { TestGame } from "./testing";
 import { resolveDawn } from "./dawn";
@@ -376,4 +377,38 @@ it("l'étape en cours est toujours jouable", () => {
   const game = new TestGame(classic);
   expect(compositionProblem(8, classic)).toBeNull();
   expect(currentStep(game.state)).toEqual(game.step);
+});
+
+describe("phrase pour rendormir", () => {
+  it("se lit au début de l'étape suivante, matin compris", () => {
+    const game = new TestGame([L, "cupidon", "salvateur", V, V, V, V, V]);
+    expect(pendingSleep(game.events)).toBeUndefined();
+    game.do("cupidon", "d", "e");
+    expect(pendingSleep(game.events)).toBe("Cupidon se rendort.");
+    game.do("amoureux").do("salvateur", "d");
+    expect(pendingSleep(game.events)).toBe("Le Salvateur se rendort.");
+    game.do("loups", "f");
+    expect(game.key).toBe("matin");
+    expect(pendingSleep(game.events)).toBe("Les Loups-Garous se rendorment.");
+    game.do("matin");
+    expect(pendingSleep(game.events)).toBeUndefined();
+  });
+  it("survit à une correction faite entre deux", () => {
+    const game = new TestGame([L, "salvateur", V, V, V, V, V, V]).do("salvateur", "d");
+    expect(pendingSleep([...game.events, { type: "captain", id: "c" }])).toBe("Le Salvateur se rendort.");
+  });
+  it("attend sur un écran à part si le joueur vient de regarder le téléphone", () => {
+    const game = new TestGame([L, "voyante", V, V, V, V, V, V]).do("voyante", "a");
+    expect(game.step).toMatchObject({ key: "vision", screenShown: true, sleep: "La Voyante se rendort." });
+    game.do("vision");
+    expect(game.key).toBe("loups");
+    expect(pendingSleep(game.events)).toBeUndefined();
+  });
+  it("concerne tous les rôles à qui le narrateur montre l'écran", () => {
+    const { state: start } = new TestGame(classic);
+    const state = { ...start, night: { ...start.night, answers: { renard: [] } } };
+    const told = sheets.flatMap((r) => r.night ?? []).filter((a) => a.notes?.(state).some((n) => n.includes("l’écran")));
+    expect(told.map((a) => a.key).sort()).toEqual(["comedien", "gitane", "voleur"]);
+    expect(told.every((a) => a.screenShown)).toBe(true);
+  });
 });

@@ -156,3 +156,11 @@
 .hint {
   color: var(--muted);
 }
+
+/* Même hauteur avec ou sans bouton : le champ ne saute pas pendant la saisie. */
+.status {
+  display: grid;
+  align-items: center;
+  min-block-size: 3.5rem;
+  font-weight: 650;
+}

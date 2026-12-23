@@ -22,3 +22,8 @@
 .title {
   font-size: 1.5rem;
 }
+
+/* Reçoit le focus pour la lecture, mais ne se touche pas. */
+.title:focus {
+  outline: none;
+}

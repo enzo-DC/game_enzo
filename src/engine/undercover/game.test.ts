@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { randomInt } from "@/lib/random";
-import { apply, beginRound, createGame, dealWords, replay, speakingOrder, type Config, type Role, type UndercoverEvent } from "./game";
+import { apply, beginRound, createGame, dealWords, replay, speakingOrder, undo, type Config, type Role, type UndercoverEvent } from "./game";
 import { recommended } from "./setup";
 
 const words = { id: "p", civil: "Café", undercover: "Thé" };
@@ -196,5 +196,31 @@ describe("ordre de passage du téléphone", () => {
 
   it("suit la table pour une partie sauvegardée avant ce tirage", () => {
     expect(replay([{ type: "start", players: ids(3), deck: ["civil", "civil", "undercover"], words, config: base }]).turns).toEqual(ids(3));
+  });
+});
+
+describe("annuler", () => {
+  const events = started(five);
+  const step = (list: UndercoverEvent[]) => list.at(-1)!.type;
+
+  it("revient au vote après une élimination, même si elle a fini la partie", () => {
+    expect(undo([...events, out("j0")])).toEqual(events);
+    const won: UndercoverEvent[] = [...events, out("j4"), { type: "guess", text: "x", correct: false }, { type: "accept" }, { type: "round", first: "j0", direction: 1 }, out("j3")];
+    expect(replay(won).phase).toBe("end");
+    expect(replay(undo(won)!).phase).toBe("talk");
+  });
+  it("remonte une étape à la fois, jusqu'au début de la première manche", () => {
+    let list: UndercoverEvent[] | null = [...events, out("j4"), { type: "guess", text: "x", correct: false }, { type: "accept" }, { type: "round", first: "j0", direction: 1 }];
+    const phases: string[] = [];
+    while ((list = undo(list!))) phases.push(replay(list).phase);
+    expect(phases).toEqual(["out", "missed", "guess", "talk"]);
+  });
+  it("n'annule jamais une carte déjà vue", () => {
+    expect(undo(events)).toBeNull();
+    expect(undo(events.slice(0, 3))).toBeNull();
+    const config = { newWordEachRound: true };
+    const dealt = [...started(five, config), out("j0"), { type: "words", words } as UndercoverEvent];
+    expect(step(dealt)).toBe("words");
+    expect(undo(dealt)).toBeNull();
   });
 });

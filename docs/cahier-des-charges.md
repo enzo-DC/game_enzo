@@ -79,7 +79,8 @@ Aucun indice ne doit trahir le rôle vu de loin : même fond, même durée d'ani
 
 ### Pendant la partie
 - « Revoir ma carte », protégé par le même écran de passage.
-- « Quitter » demande une confirmation.
+- « Quitter » et l'abandon d'une partie sauvegardée demandent une confirmation.
+- « Annuler » dans les deux jeux, sauf pour une carte déjà vue.
 - Au lancement : « Reprendre la partie » s'il y en a une en cours.
 - « Rejouer » garde les joueurs et les réglages, puis redistribue.
 
@@ -88,6 +89,11 @@ Aucun indice ne doit trahir le rôle vu de loin : même fond, même durée d'ani
 - **Undercover :** espion et néon.
 - **Loup-Garou :** nuit, forêt, lune ; teinte plus chaude le jour.
 - Gros boutons (48 px minimum), texte lisible à bout de bras et dans le noir, bon contraste, animations réduites si le téléphone le demande.
+
+### Avant la partie
+- Sans assez de joueurs, le jeu s'ouvre sur la saisie des noms.
+- Les réglages tiennent en un écran court : les joueurs, ce qu'il y a dans la partie, « Distribuer ». Tout le reste est replié dans « Personnaliser ».
+- « Règles » explique le jeu en quatre phrases, et les rôles de la partie au Loup-Garou.
 
 ## 4. Undercover
 
@@ -297,7 +303,7 @@ Les poids sont une estimation de départ, à ajuster après de vraies parties. I
 | 21 | Joueurs charmés | s'il y a de nouveaux charmés |
 | 22 | Corbeau | chaque nuit |
 
-Chaque étape affiche : la phrase à lire, les noms concernés, l'action à toucher, « Ne rien faire » quand c'est permis, puis la phrase pour rendormir.
+Chaque étape affiche : la phrase à lire, les noms concernés, l'action à toucher, « Ne rien faire » quand c'est permis. La phrase pour rendormir se lit en haut de l'étape suivante. Si un joueur vient de regarder l'écran (Voyante, Voleur, Comédien, Gitane), elle garde un écran à part, pour qu'il ne voie pas la suite.
 
 **Rôles cachés :** si l'option « Révéler les rôles » est désactivée, l'app continue d'appeler les rôles morts ou sans pouvoir, avec la mention « Fais semblant, attends quelques secondes ». Si l'option est activée, elle les saute. Exception dans les deux cas : un pouvoir perdu ou épuisé sans que la table le sache (Renard, Sorcière, Infect Père) est appelé en faisant semblant.
 

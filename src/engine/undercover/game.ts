@@ -193,6 +193,14 @@ export function replay(events: readonly UndercoverEvent[]): State {
   });
 }
 
+/** Retire la dernière action de la table. `null` s'il n'y a rien à annuler : une carte vue ne s'annule pas. */
+export function undo(events: readonly UndercoverEvent[]): UndercoverEvent[] | null {
+  const last = events.at(-1);
+  if (!last || !["round", "eliminate", "nobody", "guess", "contest", "accept"].includes(last.type)) return null;
+  // Début de manche juste après la distribution : il n'y a que des cartes derrière.
+  return events.at(-2)?.type === "seen" && last.type === "round" ? null : events.slice(0, -1);
+}
+
 /** Mot affiché sur la carte, ou `null` pour Mister White. */
 export function wordFor(state: State, id: string): string | null {
   const role = state.roles[id];

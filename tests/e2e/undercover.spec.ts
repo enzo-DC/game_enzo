@@ -6,15 +6,18 @@ const button = (page: Page, name: string | RegExp) => page.getByRole("button", {
 
 async function setUp(page: Page, names = table) {
   await page.goto("/undercover/");
-  await button(page, "Ajouter les joueurs").click();
+  // Sans joueurs, le jeu s'ouvre directement sur les noms.
+  await expect(page.getByText("Il faut au moins 3 joueurs")).toBeVisible();
   for (const name of names) {
     await page.getByLabel("Nom du joueur").fill(name);
     await page.getByLabel("Nom du joueur").press("Enter");
     await expect(button(page, `Modifier ${name}`)).toBeVisible();
   }
-  await button(page, "C’est bon").click();
+  await button(page, `Continuer avec ${names.length} joueurs`).click();
   await expect(button(page, "Distribuer les cartes")).toBeEnabled();
 }
+
+const customize = (page: Page) => page.getByText("Personnaliser", { exact: true }).click();
 
 /** L'ordre de passage est tiré au sort : on lit à qui est le tour. */
 async function nextPlayer(page: Page) {
@@ -116,6 +119,7 @@ test("partie normale : Mister White rate, l'Undercover tombe, puis on rejoue", a
 
 test("nouveau mot à chaque manche : les rôles restent jusqu'à la fin", async ({ page }) => {
   await setUp(page);
+  await customize(page);
   await page.getByLabel(/Nouveau mot à chaque manche/).check();
   await button(page, "Distribuer les cartes").click();
   const before = rolesOf(await readCards(page, table, true));
@@ -159,6 +163,7 @@ test("Mister White gagne en trouvant le mot, ou en contestant", async ({ page })
 
 test("rôles cachés, égalité, revoir une carte et abandon", async ({ page }) => {
   await setUp(page);
+  await customize(page);
   await page.getByLabel(/Révéler le rôle/).uncheck();
   await button(page, "Distribuer les cartes").click();
   const cards = await readCards(page, table, true);
@@ -187,6 +192,7 @@ test("rôles cachés, égalité, revoir une carte et abandon", async ({ page }) 
 
 test("réglages : bloque une répartition impossible et joue avec ses propres mots", async ({ page }) => {
   await setUp(page, ["Ana", "Bob", "Cléo"]);
+  await customize(page);
   await button(page, "Plus de Undercover").click();
   await expect(page.getByText("Il faut plus de Civils que d’infiltrés.")).toBeVisible();
   await expect(button(page, "Distribuer les cartes")).toBeDisabled();
@@ -214,4 +220,51 @@ test("réglages : bloque une répartition impossible et joue avec ses propres mo
   await button(page, "Distribuer les cartes").click();
   const cards = await readCards(page, ["Ana", "Bob", "Cléo"], true);
   expect([...new Set(Object.values(cards))].sort()).toEqual(["Dylan", "Kévin"]);
+});
+
+test("annuler : une élimination, une manche ou un vote, mais jamais une carte vue", async ({ page }) => {
+  await setUp(page);
+  await button(page, "Distribuer les cartes").click();
+  const { civils } = rolesOf(await readCards(page, table, true));
+  await expect(page.getByRole("heading", { name: "Manche 1" })).toBeVisible();
+  await expect(button(page, "Annuler")).toHaveCount(0);
+
+  await button(page, "Passer au vote").click();
+  await button(page, "Annuler").click();
+  await expect(button(page, "Passer au vote")).toBeVisible();
+
+  // Mauvais joueur touché : on revient au vote, et il est de nouveau en jeu.
+  await eliminate(page, civils[0]);
+  await expect(page.getByText("Son rôle : Civil")).toBeVisible();
+  await button(page, "Annuler").click();
+  await page.getByRole("group", { name: "Joueurs" }).getByRole("button", { name: civils[0] }).click();
+  await expect(button(page, `Éliminer ${civils[0]}`)).toBeEnabled();
+  await button(page, "Personne ne sort").click();
+  await expect(page.getByText("5 joueurs encore en jeu")).toBeVisible();
+});
+
+test("effacer une partie en cours demande une confirmation", async ({ page }) => {
+  await setUp(page);
+  await button(page, "Distribuer les cartes").click();
+  await expect.poll(() => lastSavedEvent(page)).toBe("start");
+  await page.reload();
+  await button(page, "Commencer une autre partie").click();
+  await expect(page.getByRole("dialog")).toContainText("Tu ne pourras plus la reprendre.");
+  await page.keyboard.press("Escape");
+  await expect(button(page, "Reprendre la partie")).toBeVisible();
+  await button(page, "Commencer une autre partie").click();
+  await button(page, "Effacer et recommencer").click();
+  await expect(button(page, "Distribuer les cartes")).toBeVisible();
+});
+
+test("réglages courts, règles à portée de main, et retour aux noms", async ({ page }) => {
+  await setUp(page);
+  // L'essentiel tient sans ouvrir « Personnaliser ».
+  await expect(button(page, "Plus de Undercover")).toBeHidden();
+  await button(page, "Règles").click();
+  await expect(page.getByRole("dialog")).toContainText("sans le dire");
+  await button(page, "Compris").click();
+  await button(page, "Modifier les joueurs").click();
+  await button(page, "Continuer avec 5 joueurs").click();
+  await expect(button(page, "Distribuer les cartes")).toBeVisible();
 });

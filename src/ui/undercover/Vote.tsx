@@ -9,14 +9,16 @@ import styles from "./undercover.module.css";
 type Props = {
   state: State;
   player: (id: string) => Player;
+  /** Le vote a commencé. Sinon : tour des indices. */
+  voting: boolean;
+  onVote: () => void;
   onOut: (id: string) => void;
   onNobody: () => void;
   onReview: () => void;
 };
 
 /** Ordre de parole, puis vote à main levée. */
-export function Vote({ state, player, onOut, onNobody, onReview }: Props) {
-  const [voting, setVoting] = useState(false);
+export function Vote({ state, player, voting, onVote, onOut, onNobody, onReview }: Props) {
   const [target, setTarget] = useState<string | null>(null);
 
   if (!voting) {
@@ -33,7 +35,7 @@ export function Vote({ state, player, onOut, onNobody, onReview }: Props) {
         </ol>
         <p>Chacun donne un indice sur son mot, sans le dire.</p>
         <div className={styles.dock}>
-          <button type="button" className="btn btn-wide" onClick={() => setVoting(true)}>Passer au vote</button>
+          <button type="button" className="btn btn-wide" onClick={onVote}>Passer au vote</button>
         </div>
         <button type="button" className="btn btn-wide btn-quiet" onClick={onReview}>Revoir une carte</button>
       </>
@@ -56,10 +58,7 @@ export function Vote({ state, player, onOut, onNobody, onReview }: Props) {
           {target ? `Éliminer ${player(target).name}` : "Choisis un joueur"}
         </button>
       </div>
-      <div className={styles.block}>
-        <button type="button" className="btn btn-wide btn-quiet" onClick={onNobody}>Personne ne sort</button>
-        <button type="button" className="btn btn-wide btn-quiet" onClick={() => setVoting(false)}>Revenir aux indices</button>
-      </div>
+      <button type="button" className="btn btn-wide btn-quiet" onClick={onNobody}>Personne ne sort</button>
     </>
   );
 }

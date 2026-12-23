@@ -9,7 +9,8 @@
   color: var(--text);
 }
 
-.screen > * {
+/* Une fenêtre garde sa propre largeur. */
+.screen > :where(:not(dialog)) {
   inline-size: 100%;
   max-inline-size: 34rem;
   margin-inline: auto;
@@ -42,7 +43,8 @@
   margin-inline-start: auto;
 }
 
-.actions button {
+/* Enfants directs seulement : une fenêtre ouverte depuis l'en-tête garde ses propres boutons. */
+.actions > button {
   min-block-size: 3rem;
   min-inline-size: 3rem;
   padding: 0 0.6rem;

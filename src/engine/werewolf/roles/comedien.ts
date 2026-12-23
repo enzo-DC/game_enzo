@@ -17,6 +17,7 @@ export const comedien: RoleSheet = {
       order: 100,
       mode: (state) => (state.troupe.length ? "act" : "bluff"),
       say: "Le Comédien se réveille. Quel rôle veux-tu jouer ?",
+      screenShown: true,
       notes: () => ["Montre-lui l’écran : il désigne une carte, ou fait non de la tête."],
       sleep: (state, actors) => (actors.length ? undefined : "Le Comédien se rendort."),
       choice: (state) => ({ type: "roles", from: state.troupe, min: 0, max: 1 }),

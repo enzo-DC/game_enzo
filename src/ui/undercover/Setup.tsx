@@ -2,57 +2,59 @@
 
 import { useEffect, useState } from "react";
 import { themeIds, themeLabel, type ThemeId } from "@/data/words";
-import { configProblem, MAX_PLAYERS, recommended, type ConfigProblem } from "@/engine/undercover/setup";
-import { presentPlayers, type Player } from "@/lib/players";
-import { loadOwnPairs, loadPlayers, loadSettings, saveSettings } from "@/storage";
-import { Avatar } from "@/ui/shared/players/Avatar";
-import { readSettings, type Settings } from "./settings";
+import { configProblem, MAX_PLAYERS, MIN_PLAYERS, recommended, type ConfigProblem } from "@/engine/undercover/setup";
+import type { Player } from "@/lib/players";
+import { loadOwnPairs, loadSettings, saveSettings } from "@/storage";
+import { Customize } from "@/ui/shared/Customize";
 import { Stepper } from "@/ui/shared/Stepper";
+import { TableSummary } from "@/ui/shared/TableSummary";
+import { readSettings, type Settings } from "./settings";
 import styles from "./undercover.module.css";
 
 const problemText: Record<ConfigProblem, string> = {
-  "few-players": "Il faut au moins 3 joueurs à table.",
+  "few-players": `Il faut au moins ${MIN_PLAYERS} joueurs à table.`,
   "many-players": `Décoche des joueurs : ${MAX_PLAYERS} maximum.`,
   "no-infiltrator": "Il faut au moins un Undercover ou un Mister White.",
   "few-civilians": "Il faut plus de Civils que d’infiltrés.",
 };
 
 type Props = {
+  /** Joueurs à table, en nombre suffisant. */
+  players: Player[];
+  custom: boolean;
+  onCustom: (open: boolean) => void;
   onPlayers: () => void;
   onWords: () => void;
   onStart: (players: Player[], settings: Settings) => void;
 };
 
-export function Setup({ onPlayers, onWords, onStart }: Props) {
-  const [players, setPlayers] = useState<Player[] | null>(null);
+export function Setup({ players, custom, onCustom, onPlayers, onWords, onStart }: Props) {
+  const size = players.length;
   const [settings, setSettings] = useState<Settings | null>(null);
   const [ownCount, setOwnCount] = useState(0);
 
   useEffect(() => {
     let active = true;
     Promise.all([
-      loadPlayers().catch(() => []),
       loadSettings("undercover").catch(() => undefined),
       loadOwnPairs().catch(() => []),
-    ]).then(([all, saved, own]) => {
+    ]).then(([saved, own]) => {
       if (!active) return;
-      const present = presentPlayers(all);
-      setPlayers(present);
-      setSettings(readSettings(saved, present.length));
+      setSettings(readSettings(saved, size));
       setOwnCount(own.length);
     });
     return () => {
       active = false;
     };
-  }, []);
+  }, [size]);
 
-  if (!players || !settings) return null;
+  if (!settings) return null;
 
   const { undercovers, whites, themes } = settings;
-  const problem = configProblem(players.length, settings);
+  const problem = configProblem(size, settings);
   const useOwn = settings.own && ownCount > 0;
   const noWords = themes.length === 0 && !useOwn;
-  const advice = recommended(players.length);
+  const advice = recommended(size);
   const isAdvice = advice.undercovers === undercovers && advice.whites === whites;
 
   function edit(change: Partial<Settings>) {
@@ -63,66 +65,66 @@ export function Setup({ onPlayers, onWords, onStart }: Props) {
   const toggleTheme = (id: ThemeId) =>
     edit({ themes: themes.includes(id) ? themes.filter((t) => t !== id) : [...themes, id] });
 
+  const roles = [
+    { name: undercovers > 1 ? "Undercovers" : "Undercover", count: undercovers, text: "un mot presque pareil" },
+    { name: "Mister White", count: whites, text: "pas de mot du tout" },
+  ];
+
   return (
     <>
-      <section className={styles.block} aria-labelledby="who">
-        <h2 id="who">Autour de la table</h2>
-        {players.length > 0 && (
-          <ul className={styles.guests}>
-            {players.map((p) => (
-              <li key={p.id}><Avatar player={p} /><span>{p.name}</span></li>
-            ))}
-          </ul>
-        )}
-        <button type="button" className={`btn ${players.length < 3 ? "" : "btn-quiet"}`} onClick={onPlayers}>
-          {players.length ? "Modifier les joueurs" : "Ajouter les joueurs"}
-        </button>
+      <TableSummary players={players} onEdit={onPlayers} />
+
+      <section className={styles.block} aria-labelledby="roles">
+        <h2 id="roles">Dans cette partie</h2>
+        <ul className={styles.roles}>
+          <li><strong>{Math.max(0, size - undercovers - whites)}</strong><span>Civils<small>tous le même mot</small></span></li>
+          {roles.filter((r) => r.count > 0).map((r) => (
+            <li key={r.name} className={styles.spy}><strong>{r.count}</strong><span>{r.name}<small>{r.text}</small></span></li>
+          ))}
+        </ul>
       </section>
 
-      {players.length >= 3 && (
-        <>
-          <section className={styles.block} aria-labelledby="roles">
-            <h2 id="roles">Les rôles</h2>
-            <p className={styles.civils}><strong>{Math.max(0, players.length - undercovers - whites)}</strong> Civils</p>
-            <Stepper label="Undercover" value={undercovers} max={players.length} onChange={(n) => edit({ undercovers: n })} />
-            <Stepper label="Mister White" value={whites} max={players.length} onChange={(n) => edit({ whites: n })} />
-            {!isAdvice && (
-              <button type="button" className="btn btn-quiet" onClick={() => edit(advice)}>Répartition conseillée</button>
+      <Customize summary="rôles, mots, options" open={custom} onToggle={onCustom}>
+        <section className={styles.block} aria-labelledby="counts">
+          <h2 id="counts">Les rôles</h2>
+          <Stepper label="Undercover" value={undercovers} max={size} onChange={(n) => edit({ undercovers: n })} />
+          <Stepper label="Mister White" value={whites} max={size} onChange={(n) => edit({ whites: n })} />
+          {!isAdvice && (
+            <button type="button" className="btn btn-quiet" onClick={() => edit(advice)}>Répartition conseillée</button>
+          )}
+        </section>
+
+        <section className={styles.block} aria-labelledby="themes">
+          <h2 id="themes">Les mots</h2>
+          <div className={styles.themes}>
+            {themeIds.map((id) => (
+              <label key={id} className={styles.theme}>
+                <input type="checkbox" checked={themes.includes(id)} onChange={() => toggleTheme(id)} />
+                {themeLabel(id)}
+              </label>
+            ))}
+            {ownCount > 0 && (
+              <label className={styles.theme}>
+                <input type="checkbox" checked={settings.own} onChange={(e) => edit({ own: e.target.checked })} />
+                Mes mots ({ownCount})
+              </label>
             )}
-          </section>
+          </div>
+          <button type="button" className="btn btn-quiet" onClick={onWords}>{ownCount ? "Modifier mes mots" : "Ajouter mes mots"}</button>
+        </section>
 
-          <section className={styles.block} aria-labelledby="options">
-            <h2 id="options">Les options</h2>
-            <label className={styles.toggle}>
-              <span>Nouveau mot à chaque manche<small>Les rôles restent, le téléphone refait un tour.</small></span>
-              <input type="checkbox" checked={settings.newWordEachRound} onChange={(e) => edit({ newWordEachRound: e.target.checked })} />
-            </label>
-            <label className={styles.toggle}>
-              <span>Révéler le rôle des éliminés<small>Mister White est toujours révélé.</small></span>
-              <input type="checkbox" checked={settings.revealRoles} onChange={(e) => edit({ revealRoles: e.target.checked })} />
-            </label>
-          </section>
-
-          <section className={styles.block} aria-labelledby="themes">
-            <h2 id="themes">Les mots</h2>
-            <div className={styles.themes}>
-              {themeIds.map((id) => (
-                <label key={id} className={styles.theme}>
-                  <input type="checkbox" checked={themes.includes(id)} onChange={() => toggleTheme(id)} />
-                  {themeLabel(id)}
-                </label>
-              ))}
-              {ownCount > 0 && (
-                <label className={styles.theme}>
-                  <input type="checkbox" checked={settings.own} onChange={(e) => edit({ own: e.target.checked })} />
-                  Mes mots ({ownCount})
-                </label>
-              )}
-            </div>
-            <button type="button" className="btn btn-quiet" onClick={onWords}>{ownCount ? "Modifier mes mots" : "Ajouter mes mots"}</button>
-          </section>
-        </>
-      )}
+        <section className={styles.block} aria-labelledby="options">
+          <h2 id="options">Les options</h2>
+          <label className={styles.toggle}>
+            <span>Nouveau mot à chaque manche<small>Les rôles restent, le téléphone refait un tour.</small></span>
+            <input type="checkbox" checked={settings.newWordEachRound} onChange={(e) => edit({ newWordEachRound: e.target.checked })} />
+          </label>
+          <label className={styles.toggle}>
+            <span>Révéler le rôle des éliminés<small>Mister White est toujours révélé.</small></span>
+            <input type="checkbox" checked={settings.revealRoles} onChange={(e) => edit({ revealRoles: e.target.checked })} />
+          </label>
+        </section>
+      </Customize>
 
       <div className={styles.dock}>
         {(problem || noWords) && <p role="alert">{problem ? problemText[problem] : "Choisis au moins un thème de mots."}</p>}

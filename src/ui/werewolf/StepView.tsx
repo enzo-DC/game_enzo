@@ -8,26 +8,32 @@ import type { Player } from "@/lib/players";
 import { Avatar } from "@/ui/shared/players/Avatar";
 import { RoleArt } from "./art";
 import { Count } from "./Count";
-import { actionLabel, causeName, list, newsText, optionLabel, outcomeText, roleForStep, spoken, tieLabel } from "./labels";
+import { actionLabel, callerName, causeName, list, newsText, optionLabel, outcomeText, roleForStep, spoken, targetsTitle, tieLabel } from "./labels";
 import { Ready } from "./Ready";
 import { Targets } from "./Targets";
 import { Timer } from "./Timer";
 import styles from "./werewolf.module.css";
 
-export type Phase = "resume" | "debat" | "agir" | "preparer" | "montrer" | "dormir";
+export type PhaseName = "resume" | "debat" | "agir" | "preparer" | "montrer" | "dormir";
 
-/** Écrans successifs d'une étape : une seule chose à faire sur chacun. */
-export function phasesOf(step: Step): Phase[] {
+/**
+ * Écrans successifs d'une étape : une seule chose à faire sur chacun.
+ * « dormir » a son écran seulement si un joueur regardait le téléphone : l'étape suivante lui montrerait d'autres rôles.
+ * Sinon, la phrase se lit au début de l'étape suivante (`before`).
+ */
+export function phasesOf(step: Step): PhaseName[] {
   if (step.key === "matin") return ["resume", "agir"];
   if (step.key === "vote" && !step.rushed) return ["debat", "agir"];
-  return [...(step.show ? (["preparer", "montrer"] as const) : (["agir"] as const)), ...(step.sleep ? (["dormir"] as const) : [])];
+  return [...(step.show ? (["preparer", "montrer"] as const) : (["agir"] as const)), ...(step.sleep && step.screenShown ? (["dormir"] as const) : [])];
 }
 
 type Props = {
   state: State;
   step: Step;
-  phase: Phase;
+  phase: PhaseName;
   picked: readonly string[];
+  /** Phrase qui rendort le rôle d'avant, à lire en premier. */
+  before?: string;
   player: (id: string) => Player;
   /** Passe à l'écran suivant, ou répond si c'était le dernier. */
   onNext: (picked: readonly string[]) => void;
@@ -38,6 +44,15 @@ type Props = {
 };
 
 export function StepView(props: Props) {
+  return (
+    <>
+      {props.before && <p className={styles.before}>{spoken(props.before)}</p>}
+      <Phase {...props} />
+    </>
+  );
+}
+
+function Phase(props: Props) {
   const { state, step, phase, picked, player, onNext } = props;
   // Accolades nécessaires : Chrome récent renvoie une promesse, que React prendrait pour un nettoyage.
   useEffect(() => {
@@ -183,15 +198,13 @@ function Act({ state, step, picked: initial, player, onNext, onJudge }: Props) {
 
   return (
     <>
-      <div className={styles.call}>
-        {art && <div className={styles.callArt}><RoleArt role={art} /></div>}
-        <h2 className={styles.say}>{spoken(step.say)}</h2>
-      </div>
-      {step.actors.length > 0 && !step.flair && (
-        <ul className={styles.guests} aria-label="Joueurs concernés">
-          {step.actors.map(player).map((p) => <li key={p.id}><Avatar player={p} /><span>{p.name}</span></li>)}
-        </ul>
+      {(art || step.actors.length > 0) && (
+        <div className={styles.caller}>
+          {art && <div className={styles.callArt}><RoleArt role={art} /></div>}
+          <p>{callerName(state, step)}{step.actors.length > 0 && <strong>{list(step.actors.map((id) => player(id).name))}</strong>}</p>
+        </div>
       )}
+      <h2 className={styles.say}>{spoken(step.say)}</h2>
       {step.flair && (
         <ul className={styles.guests} aria-label="Joueurs flairés">
           {step.flair.players.map(player).map((p) => <li key={p.id}><Avatar player={p} /><span>{p.name}</span></li>)}
@@ -200,7 +213,10 @@ function Act({ state, step, picked: initial, player, onNext, onJudge }: Props) {
       {notes.map((note) => <p key={note} className={styles.note}>{note}</p>)}
 
       {choice.type === "players" && choice.from.length > 0 && (
-        <Targets players={choice.from.map(player)} picked={picked} max={max} onChange={setPicked} />
+        <div className={styles.aim}>
+          {step.actors.length > 0 && <h3>{targetsTitle(step, max, choice.from.length)}</h3>}
+          <Targets players={choice.from.map(player)} picked={picked} max={max} onChange={setPicked} />
+        </div>
       )}
       {choice.type === "roles" && (
         <div className={styles.offers} role="group" aria-label="Cartes">

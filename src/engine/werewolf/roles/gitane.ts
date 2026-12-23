@@ -18,6 +18,7 @@ export const gitane: RoleSheet = {
       order: 190,
       mode: (state, [id]) => (openQuestions(state, id).length ? "act" : "bluff"),
       say: "La Gitane se réveille et choisit une question pour les esprits.",
+      screenShown: true,
       notes: () => ["Montre-lui l’écran. Tout le village aura la réponse demain matin."],
       sleep: "La Gitane se rendort.",
       choice: (state, [id]) => ({ type: "options", from: openQuestions(state, id), min: 0, max: 1 }),

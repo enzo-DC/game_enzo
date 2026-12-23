@@ -8,17 +8,23 @@ type Props = { title: string; onClose: () => void; children: React.ReactNode };
 /** À monter pour ouvrir, à démonter dans `onClose`. */
 export function Modal({ title, onClose, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
   const titleId = useId();
 
   useEffect(() => {
     const dialog = ref.current;
     dialog?.showModal();
+    // Fenêtre plus haute que l'écran : le navigateur descend jusqu'au premier bouton, on revient au début.
+    if (dialog && dialog.scrollHeight > dialog.clientHeight) {
+      heading.current?.focus();
+      dialog.scrollTop = 0;
+    }
     return () => dialog?.close();
   }, []);
 
   return (
     <dialog ref={ref} className={styles.modal} aria-labelledby={titleId} onCancel={(e) => { e.preventDefault(); onClose(); }}>
-      <h2 id={titleId} className={styles.title}>{title}</h2>
+      <h2 ref={heading} tabIndex={-1} id={titleId} className={styles.title}>{title}</h2>
       {children}
     </dialog>
   );

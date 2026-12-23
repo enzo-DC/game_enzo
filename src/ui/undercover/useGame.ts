@@ -2,7 +2,7 @@
 
 import { useMemo, useRef } from "react";
 import { themeIds, themePairs, type ThemeId } from "@/data/words";
-import { beginRound, createGame, dealWords, replay, type State, type UndercoverEvent } from "@/engine/undercover/game";
+import { beginRound, createGame, dealWords, replay, undo, type State, type UndercoverEvent } from "@/engine/undercover/game";
 import { drawPair, type DealtWords } from "@/engine/undercover/words";
 import type { Player } from "@/lib/players";
 import { randomInt } from "@/lib/random";
@@ -58,12 +58,20 @@ export function useGame() {
       store({ players, events, themes, own });
     });
 
+  const before = undo(game?.events ?? []);
+
   return {
     loaded,
     unsaved,
     players: game?.players ?? [],
     state,
+    /** Change à chaque action, annulation comprise. */
+    moves: game?.events.length ?? 0,
+    canUndo: before !== null,
     send,
+    undo() {
+      if (game && before) store({ ...game, events: before });
+    },
     start,
     seen(id: string) {
       if (!game) return;

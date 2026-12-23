@@ -14,6 +14,7 @@ App web en français pour jouer à l'Undercover et au Loup-Garou avec un seul t�
 - `npm run build` : export statique dans `out/`, puis génération de `out/sw.js`
 - `npm run e2e` : construit une version de test dans `out-e2e/` et lance Playwright (Chrome et Safari mobiles)
 - `npm run preview` : sert `out/` sur http://127.0.0.1:4173
+- `npm run audit` : captures et mesures de tous les écrans dans `test-results/audit/`, pour le skill `audit-app` ; bilans dans `docs/audits/`
 
 ## Organisation
 

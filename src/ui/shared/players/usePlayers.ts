@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { Player } from "@/lib/players";
 import { loadPlayers, requestPersistence, savePlayers } from "@/storage";
 
+export type Roster = ReturnType<typeof usePlayers>;
+
 /** `players` vaut `null` tant que la lecture n'est pas finie. */
 export function usePlayers() {
   const [players, setPlayers] = useState<Player[] | null>(null);

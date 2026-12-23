@@ -1,0 +1,298 @@
+.block,
+.guess {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.block h2 {
+  font-size: 1.35rem;
+}
+
+.block + .block {
+  margin-block-start: 0.75rem;
+}
+
+/* Bouton principal toujours sous le pouce, même avec 20 joueurs. */
+.dock {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 1;
+  display: grid;
+  gap: 0.5rem;
+  margin-block-start: auto;
+  padding-block: 0.75rem max(0.75rem, env(safe-area-inset-bottom));
+  background: var(--bg);
+}
+
+.dock button:disabled,
+.guess button:disabled {
+  opacity: 0.45;
+}
+
+.guests {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guests li,
+.order li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-inline-size: 0;
+}
+
+.guests span:last-child,
+.order span:last-child,
+.target span:last-child,
+.results span {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.civils strong {
+  font-size: 1.5rem;
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 3.5rem 2.5rem 3.5rem;
+  align-items: center;
+  text-align: center;
+}
+
+.stepper > span {
+  text-align: start;
+}
+
+.stepper button {
+  block-size: 3.5rem;
+  padding: 0;
+  border: 2px solid var(--line);
+  border-radius: 0.9rem;
+  background: var(--surface);
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+.stepper button:disabled {
+  opacity: 0.35;
+}
+
+.stepper output {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.toggle {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  min-block-size: 3.5rem;
+  cursor: pointer;
+}
+
+.toggle small {
+  display: block;
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+.toggle input,
+.theme input {
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  margin: 0;
+  flex: none;
+  accent-color: var(--accent);
+}
+
+.themes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 0.25rem 0.75rem;
+}
+
+.theme {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-block-size: 3rem;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.input {
+  inline-size: 100%;
+  min-block-size: 3.5rem;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--line);
+  border-radius: 0.9rem;
+  background: var(--surface);
+}
+
+.problem {
+  color: var(--danger);
+}
+
+.pairs {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pairs li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 3.5rem;
+  border-radius: 1rem;
+  background: var(--surface);
+}
+
+.pair,
+.remove {
+  min-block-size: 3.5rem;
+  border: 0;
+  background: none;
+}
+
+.pair {
+  padding: 0.5rem 1rem;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.remove {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: var(--muted);
+}
+
+.notice {
+  text-align: center;
+  color: var(--accent);
+}
+
+/* Contenu de la carte secrète. Tailles fixes : rien ne doit trahir un rôle vu de loin. */
+.wordIntro,
+.wordHelp {
+  color: var(--muted);
+}
+
+.word {
+  max-inline-size: 100%;
+  min-block-size: 6.5rem;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-neon);
+  font-size: 2.25rem;
+  font-weight: 400;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.first,
+.center {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  text-align: center;
+}
+
+.center {
+  align-content: center;
+  flex: 1;
+}
+
+.first h2,
+.center h2 {
+  font-size: 1.9rem;
+  overflow-wrap: anywhere;
+}
+
+.big {
+  font-size: 1.35rem;
+}
+
+.order {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.targets {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 0.6rem;
+}
+
+.target {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 4rem;
+  padding: 0.5rem;
+  font-size: 1rem;
+  border: 2px solid var(--line);
+  border-radius: 1rem;
+  background: var(--surface);
+  text-align: start;
+  line-height: 1.2;
+}
+
+.target[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.guess {
+  inline-size: 100%;
+  text-align: start;
+}
+
+.center .winner {
+  font-family: var(--font-neon);
+  font-weight: 400;
+  font-size: 2.5rem;
+  color: #ffd3e7;
+  text-shadow:
+    0 0 6px #ff6cb0,
+    0 0 24px #ff2f8f;
+}
+
+.results {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.results li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.9rem;
+  border: 2px solid transparent;
+  border-radius: 1rem;
+  background: var(--surface);
+}
+
+.results .won {
+  border-color: var(--accent);
+}
+
+.role {
+  color: var(--muted);
+}

@@ -1,4 +1,5 @@
 import { openDB, type IDBPDatabase } from "idb";
+import type { WordPair } from "@/engine/undercover/words";
 import type { Player } from "@/lib/players";
 
 export type GameId = "undercover" | "loup-garou";
@@ -38,6 +39,25 @@ export const saveSettings = (game: GameId, settings: unknown) => write(`settings
 export const loadGame = (game: GameId) => read(`game:${game}`);
 export const saveGame = (game: GameId, state: unknown) => write(`game:${game}`, state);
 export const clearGame = async (game: GameId) => (await db()).delete(STORE, `game:${game}`);
+
+const isPair = (value: unknown): value is WordPair => {
+  const p = value as WordPair | null;
+  return typeof p?.id === "string" && Array.isArray(p.words) && p.words.length === 2 && p.words.every((w) => typeof w === "string");
+};
+
+/** Paires ajoutées par les joueurs. */
+export async function loadOwnPairs(): Promise<WordPair[]> {
+  const value = await read("words:own");
+  return Array.isArray(value) ? value.filter(isPair) : [];
+}
+export const saveOwnPairs = (pairs: readonly WordPair[]) => write("words:own", pairs);
+
+/** Paires déjà jouées, de la plus ancienne à la plus récente. */
+export async function loadPlayedPairs(): Promise<string[]> {
+  const value = await read("words:played");
+  return Array.isArray(value) ? value.filter((id) => typeof id === "string") : [];
+}
+export const savePlayedPairs = (ids: readonly string[]) => write("words:played", ids);
 
 export const clearAll = async () => (await db()).clear(STORE);
 

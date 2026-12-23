@@ -36,3 +36,9 @@ App web en français pour jouer à l'Undercover et au Loup-Garou avec un seul t�
 - Importer `test` depuis `tests/e2e/test.ts`, qui sert `out-e2e/` depuis le disque : sous Windows, un vrai serveur peut se figer plusieurs secondes à chaque connexion fermée.
 - Une page `page.e2e.tsx` n'existe que dans la version de test (exemple : `/demo-distribution/`).
 - `scripts/build-sw.mjs` corrige aussi des noms de fichiers mal exportés par Next.js sous Windows : toujours passer par `npm run build`.
+
+## Undercover
+
+- `src/engine/undercover/` : règles, `src/data/words.ts` : paires de mots, `src/ui/undercover/` : écrans.
+- Une partie est une liste d’événements rejouée par `replay()`. Les tirages y sont enregistrés.
+- Textes : éviter les accords (« Ana quitte la partie », pas « Ana est éliminé »).

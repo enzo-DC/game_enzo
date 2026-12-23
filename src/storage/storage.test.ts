@@ -1,6 +1,6 @@
 import "fake-indexeddb/auto";
 import { beforeEach, describe, expect, it } from "vitest";
-import { clearAll, clearGame, loadGame, loadPlayers, loadSettings, saveGame, savePlayers, saveSettings } from ".";
+import { clearAll, clearGame, loadGame, loadOwnPairs, loadPlayedPairs, loadPlayers, loadSettings, saveGame, saveOwnPairs, savePlayedPairs, savePlayers, saveSettings } from ".";
 
 const lea = { id: "1", name: "Léa", present: true };
 
@@ -33,6 +33,13 @@ describe("stockage", () => {
     expect(await loadGame("undercover")).toBeUndefined();
     expect(await loadGame("loup-garou")).toEqual({ events: [2] });
     expect(await loadSettings("undercover")).toEqual({ reveal: true });
+  });
+  it("garde les mots ajoutés et les paires jouées, sans les données abîmées", async () => {
+    const own = { id: "x", words: ["Café", "Thé"] as const };
+    await saveOwnPairs([own, { id: "y", words: ["seul"] } as never]);
+    await savePlayedPairs(["a", 3 as never, "b"]);
+    expect(await loadOwnPairs()).toEqual([own]);
+    expect(await loadPlayedPairs()).toEqual(["a", "b"]);
   });
   it("efface tout", async () => {
     await savePlayers([lea]);

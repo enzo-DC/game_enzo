@@ -1,0 +1,189 @@
+import type { Page } from "@playwright/test";
+import { expect, test } from "./test";
+
+const table = ["Ana", "Bob", "Cléo", "Dan", "Eva"];
+const button = (page: Page, name: string | RegExp) => page.getByRole("button", { name, exact: typeof name === "string" });
+
+async function setUp(page: Page, names = table) {
+  await page.goto("/undercover/");
+  await button(page, "Ajouter les joueurs").click();
+  for (const name of names) {
+    await page.getByLabel("Nom du joueur").fill(name);
+    await page.getByLabel("Nom du joueur").press("Enter");
+    await expect(button(page, `Modifier ${name}`)).toBeVisible();
+  }
+  await button(page, "C’est bon").click();
+  await expect(button(page, "Distribuer les cartes")).toBeEnabled();
+}
+
+/** Fait passer le téléphone et lit chaque carte, comme les joueurs. `null` = Mister White. */
+async function readCards(page: Page, names: string[], choose: boolean) {
+  const cards: Record<string, string | null> = {};
+  for (const name of names) {
+    await button(page, `Je suis ${name}`).click();
+    if (choose) await page.getByRole("button", { name: /^Carte \d+$/ }).last().click();
+    const box = (await button(page, "Maintiens pour voir ta carte").boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    const secret = page.getByTestId("secret");
+    const text = await secret.innerText();
+    cards[name] = text.includes("Tu n’as pas de mot") ? null : await secret.locator("strong").innerText();
+    // Ni Civil ni Undercover n'apprend son rôle.
+    expect(text).not.toMatch(/civil|undercover/i);
+    await page.mouse.up();
+    await button(page, /J’ai vu/).click();
+  }
+  return cards;
+}
+
+function rolesOf(cards: Record<string, string | null>) {
+  const names = Object.keys(cards);
+  const count = (w: string) => names.filter((n) => cards[n] === w).length;
+  const words = [...new Set(Object.values(cards).filter((w) => w !== null))].sort((a, b) => count(b) - count(a));
+  return {
+    civil: words[0],
+    civils: names.filter((n) => cards[n] === words[0]),
+    undercover: names.find((n) => cards[n] === words[1])!,
+    white: names.find((n) => cards[n] === null)!,
+  };
+}
+
+async function eliminate(page: Page, name: string) {
+  await button(page, "Passer au vote").click();
+  await page.getByRole("group", { name: "Joueurs" }).getByRole("button", { name }).click();
+  await button(page, `Éliminer ${name}`).click();
+}
+
+test("partie normale : Mister White rate, l'Undercover tombe, puis on rejoue", async ({ page }) => {
+  await setUp(page);
+  await button(page, "Distribuer les cartes").click();
+  const cards = await readCards(page, table, true);
+  const { civil, civils, undercover, white } = rolesOf(cards);
+  expect(civils).toHaveLength(3);
+  await expect(page.getByRole("heading", { name: "Manche 1" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: `${white} commence` })).toHaveCount(0);
+
+  await eliminate(page, white);
+  await page.getByLabel("Quel est le mot des Civils ?").fill("zzzzzz");
+  await button(page, "Valider la réponse").click();
+  // Le mot ne doit pas apparaître devant tout le monde.
+  await expect(page.getByText("c’est raté")).toBeVisible();
+  expect(await page.locator("main").innerText()).not.toContain(civil);
+  await button(page, "Continuer").click();
+
+  // La partie survit à la fermeture de l'app.
+  await page.reload();
+  await button(page, "Reprendre la partie").click();
+  await button(page, "Manche suivante").click();
+  await expect(page.getByRole("heading", { name: "Manche 2" })).toBeVisible();
+  await eliminate(page, undercover);
+  await expect(page.getByRole("heading", { name: "Les Civils gagnent" })).toBeVisible();
+  await expect(page.getByText(civil, { exact: true })).toBeVisible();
+
+  await button(page, "Rejouer avec les mêmes").click();
+  await expect(button(page, "Je suis Ana")).toBeVisible();
+  const again = rolesOf(await readCards(page, table, true));
+  expect(again.civil).not.toBe(civil);
+});
+
+test("nouveau mot à chaque manche : les rôles restent jusqu'à la fin", async ({ page }) => {
+  await setUp(page);
+  await page.getByLabel(/Nouveau mot à chaque manche/).check();
+  await button(page, "Distribuer les cartes").click();
+  const before = rolesOf(await readCards(page, table, true));
+  await eliminate(page, before.civils[0]);
+  await expect(page.getByText("Son rôle : Civil")).toBeVisible();
+  await button(page, "Distribuer le nouveau mot").click();
+  await expect(page.getByText("chacun garde le même rôle")).toBeVisible();
+
+  const left = table.filter((n) => n !== before.civils[0]);
+  const cards = await readCards(page, left, false);
+  expect(cards[before.white]).toBeNull();
+  expect(cards[before.civils[1]]).toBe(cards[before.civils[2]]);
+  expect(cards[before.undercover]).not.toBe(cards[before.civils[1]]);
+  expect(cards[before.civils[1]]).not.toBe(before.civil);
+
+  await eliminate(page, before.civils[1]);
+  await expect(page.getByRole("heading", { name: "Les infiltrés gagnent" })).toBeVisible();
+  await expect(page.getByText("Les mots joués")).toBeVisible();
+});
+
+test("Mister White gagne en trouvant le mot, ou en contestant", async ({ page }) => {
+  await setUp(page);
+  await button(page, "Distribuer les cartes").click();
+  let { civil, white } = rolesOf(await readCards(page, table, true));
+  await eliminate(page, white);
+  await page.getByLabel("Quel est le mot des Civils ?").fill(`les ${civil.toUpperCase()} !`);
+  await button(page, "Valider la réponse").click();
+  await expect(page.getByRole("heading", { name: "Mister White gagne" })).toBeVisible();
+
+  await button(page, "Rejouer avec les mêmes").click();
+  ({ civil, white } = rolesOf(await readCards(page, table, true)));
+  await eliminate(page, white);
+  await page.getByLabel("Quel est le mot des Civils ?").fill("zzzzzz");
+  await button(page, "Valider la réponse").click();
+  await button(page, "Vérifier en secret").click();
+  await expect(button(page, "C’était la même chose")).toHaveCount(0);
+  await button(page, "Maintiens pour voir ta carte").press("Enter");
+  await button(page, "C’était la même chose").click();
+  await expect(page.getByRole("heading", { name: "Mister White gagne" })).toBeVisible();
+});
+
+test("rôles cachés, égalité, revoir une carte et abandon", async ({ page }) => {
+  await setUp(page);
+  await page.getByLabel(/Révéler le rôle/).uncheck();
+  await button(page, "Distribuer les cartes").click();
+  const cards = await readCards(page, table, true);
+  const { civils } = rolesOf(cards);
+  await button(page, "Passer au vote").click();
+  await button(page, "Personne ne sort").click();
+  await expect(page.getByText("5 joueurs encore en jeu")).toBeVisible();
+  await button(page, "Manche suivante").click();
+
+  await button(page, "Revoir une carte").click();
+  await page.getByRole("button", { name: civils[0] }).click();
+  await button(page, `Je suis ${civils[0]}`).click();
+  await button(page, "Maintiens pour voir ta carte").focus();
+  await page.keyboard.down("Enter");
+  await expect(page.getByTestId("secret")).toContainText(cards[civils[0]]!);
+  await page.keyboard.up("Enter");
+  await button(page, "C’est bon").click();
+
+  await eliminate(page, civils[0]);
+  await expect(page.getByText("Son rôle reste secret.")).toBeVisible();
+  await button(page, "Retour").click();
+  await button(page, "Abandonner la partie").click();
+  await expect(button(page, "Distribuer les cartes")).toBeVisible();
+  await expect(page.getByLabel(/Révéler le rôle/)).not.toBeChecked();
+});
+
+test("réglages : bloque une répartition impossible et joue avec ses propres mots", async ({ page }) => {
+  await setUp(page, ["Ana", "Bob", "Cléo"]);
+  await button(page, "Plus de Undercover").click();
+  await expect(page.getByText("Il faut plus de Civils que d’infiltrés.")).toBeVisible();
+  await expect(button(page, "Distribuer les cartes")).toBeDisabled();
+  await button(page, "Répartition conseillée").click();
+
+  await button(page, "Ajouter mes mots").click();
+  await page.getByLabel("Premier mot").fill("Café");
+  await page.getByLabel("Deuxième mot").fill("the");
+  await button(page, "Ajouter la paire").click();
+  await expect(page.getByText("Cette paire existe déjà.")).toBeVisible();
+  await page.getByLabel("Premier mot").fill("Kévin");
+  await page.getByLabel("Deuxième mot").fill("Jordan");
+  await button(page, "Ajouter la paire").click();
+  await button(page, "Modifier Kévin et Jordan").click();
+  await page.getByLabel("Deuxième mot").fill("Dylan");
+  await button(page, "Enregistrer").click();
+  await expect(button(page, "Modifier Kévin et Dylan")).toBeVisible();
+  await button(page, "Retour").click();
+
+  await expect(page.getByLabel(/Mes mots/)).toBeChecked();
+  for (const theme of await page.locator("label").filter({ hasText: /^(Nourriture|Animaux|Objets|Lieux|Métiers|Films et séries|Sport|Musique|Vie quotidienne|Soirée)$/ }).all()) await theme.click();
+  await page.getByLabel(/Mes mots/).uncheck();
+  await expect(page.getByText("Choisis au moins un thème de mots.")).toBeVisible();
+  await page.getByLabel(/Mes mots/).check();
+  await button(page, "Distribuer les cartes").click();
+  const cards = await readCards(page, ["Ana", "Bob", "Cléo"], true);
+  expect([...new Set(Object.values(cards))].sort()).toEqual(["Dylan", "Kévin"]);
+});

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { currentPlayer, markSeen, pickCard, type DealState } from "@/lib/deal";
+import { currentPlayer, type DealState } from "@/lib/deal";
 import type { Player } from "@/lib/players";
 import { CardBack } from "./CardBack";
 import styles from "./Deal.module.css";
@@ -13,12 +13,13 @@ type Props = {
   /** Nombre de cartes sur la table, déjà mélangées par le jeu. */
   cardCount: number;
   deal: DealState;
-  onChange: (deal: DealState) => void;
+  onPick: (playerId: string, card: number) => void;
+  onSeen: (playerId: string) => void;
   renderCard: (card: number, player: Player) => React.ReactNode;
 };
 
 /** Fait tourner le téléphone jusqu'à ce que chacun ait vu sa carte. */
-export function Deal({ players, cardCount, deal, onChange, renderCard }: Props) {
+export function Deal({ players, cardCount, deal, onPick, onSeen, renderCard }: Props) {
   const player = currentPlayer(players, deal);
   if (!player) return null;
   return (
@@ -28,7 +29,8 @@ export function Deal({ players, cardCount, deal, onChange, renderCard }: Props) 
       isLast={deal.seen.length === players.length - 1}
       cardCount={cardCount}
       deal={deal}
-      onChange={onChange}
+      onPick={onPick}
+      onSeen={onSeen}
       renderCard={renderCard}
     />
   );
@@ -36,7 +38,7 @@ export function Deal({ players, cardCount, deal, onChange, renderCard }: Props) 
 
 type TurnProps = Omit<Props, "players"> & { player: Player; isLast: boolean };
 
-function Turn({ player, isLast, cardCount, deal, onChange, renderCard }: TurnProps) {
+function Turn({ player, isLast, cardCount, deal, onPick, onSeen, renderCard }: TurnProps) {
   const [ready, setReady] = useState(false);
   const [seen, setSeen] = useState(false);
   const card = deal.picks[player.id];
@@ -63,7 +65,7 @@ function Turn({ player, isLast, cardCount, deal, onChange, renderCard }: TurnPro
               className={styles.pick}
               disabled={taken.has(index)}
               aria-label={`Carte ${index + 1}`}
-              onClick={() => onChange(pickCard(deal, player.id, index))}
+              onClick={() => onPick(player.id, index)}
             >
               <CardBack />
             </button>
@@ -79,7 +81,7 @@ function Turn({ player, isLast, cardCount, deal, onChange, renderCard }: TurnPro
       <SecretCard onSeen={() => setSeen(true)}>{renderCard(card, player)}</SecretCard>
       <div className={styles.next}>
         {seen && (
-          <button type="button" className="btn btn-wide" onClick={() => onChange(markSeen(deal, player.id))}>
+          <button type="button" className="btn btn-wide" onClick={() => onSeen(player.id)}>
             {isLast ? "J’ai vu, on commence" : "J’ai vu, au suivant"}
           </button>
         )}

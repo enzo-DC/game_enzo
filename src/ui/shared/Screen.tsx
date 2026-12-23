@@ -5,21 +5,31 @@ type Props = {
   title: string;
   world?: "undercover" | "loup-garou";
   back?: string;
+  /** Remplace le lien de retour, par exemple pour demander confirmation. */
+  onBack?: () => void;
   children: React.ReactNode;
 };
 
-export function Screen({ title, world, back = "/", children }: Props) {
+export function Screen({ title, world, back = "/", onBack, children }: Props) {
   return (
     <main className={styles.screen} data-world={world}>
       <header className={styles.header}>
-        <Link href={back} className={styles.back} aria-label="Retour">
-          <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
-            <path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </Link>
+        {onBack ? (
+          <button type="button" className={styles.back} aria-label="Retour" onClick={onBack}><BackIcon /></button>
+        ) : (
+          <Link href={back} className={styles.back} aria-label="Retour"><BackIcon /></Link>
+        )}
         <h1 className={styles.title}>{title}</h1>
       </header>
       {children}
     </main>
+  );
+}
+
+function BackIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+      <path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }

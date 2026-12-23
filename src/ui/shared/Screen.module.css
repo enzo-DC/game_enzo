@@ -28,6 +28,9 @@
   inline-size: 3rem;
   block-size: 3rem;
   margin-inline-start: -0.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
   color: inherit;
   border-radius: 50%;
 }

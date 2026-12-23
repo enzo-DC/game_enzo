@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { randomInt } from "@/lib/random";
-import { apply, beginRound, createGame, replay, speakingOrder, type Config, type Role, type UndercoverEvent } from "./game";
+import { apply, beginRound, createGame, dealWords, replay, speakingOrder, type Config, type Role, type UndercoverEvent } from "./game";
 import { recommended } from "./setup";
 
 const words = { id: "p", civil: "Café", undercover: "Thé" };
@@ -169,4 +169,32 @@ it("1 700 parties au hasard finissent toutes, sans qu'un éliminé rejoue", () =
     }
     if (k === 0) expect(replay(events)).toEqual(s);
   }
+});
+
+describe("ordre de passage du téléphone", () => {
+  const firsts = (run: () => readonly string[]) => new Set(Array.from({ length: 200 }, () => run()[0]));
+
+  it("est tiré au sort à chaque partie, sans oublier personne ni changer la table", () => {
+    const run = () => {
+      const state = replay(createGame(ids(5), base, words, randomInt));
+      expect([...state.turns].sort()).toEqual(ids(5));
+      expect(state.players).toEqual(ids(5));
+      return state.turns;
+    };
+    expect(firsts(run).size).toBe(5);
+  });
+
+  it("est tiré de nouveau avec un nouveau mot, entre les joueurs restants", () => {
+    const state = { ...replay(createGame(ids(5), { ...base, newWordEachRound: true }, words, randomInt)), phase: "out" as const, alive: ["j0", "j2", "j3"] };
+    const run = () => {
+      const { turns } = apply(state, dealWords(state, words, randomInt));
+      expect([...turns].sort()).toEqual(["j0", "j2", "j3"]);
+      return turns;
+    };
+    expect(firsts(run).size).toBe(3);
+  });
+
+  it("suit la table pour une partie sauvegardée avant ce tirage", () => {
+    expect(replay([{ type: "start", players: ids(3), deck: ["civil", "civil", "undercover"], words, config: base }]).turns).toEqual(ids(3));
+  });
 });

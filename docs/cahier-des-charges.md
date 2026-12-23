@@ -68,6 +68,8 @@ Demander `navigator.storage.persist()`. Prévoir un bouton « Tout effacer ».
 - La photo est proposée dans l'Undercover seulement.
 
 ### Distribution des cartes
+Le téléphone passe dans un **ordre tiré au sort** à chaque distribution, pas dans l'ordre de la liste. L'ordre de la table, lui, ne change pas.
+
 1. Écran neutre : « Passe le téléphone à **Léa** », bouton « Je suis Léa ».
 2. Des cartes face cachée : Léa en touche une. Le choix est réellement aléatoire.
 3. **Appui maintenu** pour voir la carte. Elle se cache dès qu'on lâche, qu'on change d'app ou que l'écran se verrouille.

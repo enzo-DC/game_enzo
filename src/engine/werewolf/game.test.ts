@@ -22,6 +22,18 @@ describe("création", () => {
     expect(() => createGame(players.slice(1), classic, { captain: true, revealRoles: true }, randomInt)).toThrow();
     expect(() => createGame([..."aabcdefg"], classic, { captain: true, revealRoles: true }, randomInt)).toThrow();
   });
+  it("tire au sort l'ordre de passage du téléphone, sans changer la table", () => {
+    const players = [..."abcdefgh"];
+    const firsts = new Set<string>();
+    for (let i = 0; i < 300; i++) {
+      const state = replay(createGame(players, classic, { captain: true, revealRoles: true }, randomInt));
+      expect([...state.turns].sort()).toEqual(players);
+      expect(state.players).toEqual(players);
+      firsts.add(state.turns[0]);
+    }
+    expect(firsts.size).toBe(8);
+    expect(new TestGame(classic).state.turns).toEqual(players);
+  });
   it("commence la nuit quand tout le monde a vu sa carte", () => {
     const game = new TestGame(classic);
     expect(replay(game.events.slice(0, -1)).stage).toBe("cartes");

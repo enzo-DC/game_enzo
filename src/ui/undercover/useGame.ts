@@ -2,7 +2,7 @@
 
 import { useMemo, useRef } from "react";
 import { themeIds, themePairs, type ThemeId } from "@/data/words";
-import { beginRound, createGame, replay, type State, type UndercoverEvent } from "@/engine/undercover/game";
+import { beginRound, createGame, dealWords, replay, type State, type UndercoverEvent } from "@/engine/undercover/game";
 import { drawPair, type DealtWords } from "@/engine/undercover/words";
 import type { Player } from "@/lib/players";
 import { randomInt } from "@/lib/random";
@@ -75,7 +75,7 @@ export function useGame() {
     nextRound: () =>
       once(async () => {
         if (!game || !state) return;
-        if (state.config.newWordEachRound) send({ type: "words", words: await drawWords(game) });
+        if (state.config.newWordEachRound) send(dealWords(state, await drawWords(game), randomInt));
         else send(beginRound(state, randomInt));
       }),
     replayGame: async () => {

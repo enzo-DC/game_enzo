@@ -1,3 +1,4 @@
+import { shuffle } from "@/lib/random";
 import { roleOf, roles } from "./roles";
 import type { RoleId, RoleSheet, Rng } from "./types";
 import { MAX_SCORE, MIN_SCORE, weights } from "./weights";
@@ -25,15 +26,6 @@ export function compositionProblem(players: number, composition: readonly RoleId
   return null;
 }
 
-function shuffled<T>(list: readonly T[], rng: Rng): T[] {
-  const result = [...list];
-  for (let i = result.length - 1; i > 0; i--) {
-    const j = rng(i + 1);
-    [result[i], result[j]] = [result[j], result[i]];
-  }
-  return result;
-}
-
 /** Tire des compositions jusqu'à en trouver une équilibrée. */
 export function drawComposition(players: number, style: Style, rng: Rng): RoleId[] {
   if (players < MIN_PLAYERS || players > MAX_PLAYERS) throw new Error("Nombre de joueurs impossible");
@@ -47,9 +39,9 @@ export function drawComposition(players: number, style: Style, rng: Rng): RoleId
   const specials = roles.filter((r) => allowed(r) && r.category !== "loups" && !seers.includes(r.id)).map((r) => r.id);
 
   for (let attempt = 0; attempt < 5000; attempt++) {
-    const wanted = bothSeers ? seers : shuffled(seers, rng).slice(0, 1 + rng(2));
+    const wanted = bothSeers ? seers : shuffle(seers, rng).slice(0, 1 + rng(2));
     const room = Math.max(0, free - wanted.length - minVillagers);
-    const extras = shuffled(specials, rng).slice(0, rng(Math.min(room, specials.length) + 1));
+    const extras = shuffle(specials, rng).slice(0, rng(Math.min(room, specials.length) + 1));
     const villagers = free - wanted.length - extras.length;
     const composition: RoleId[] = [
       ...Array<RoleId>(wolfCount).fill("loup-garou"),

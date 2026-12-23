@@ -1,4 +1,5 @@
 import { emptyDeal, markSeen, pickCard } from "@/lib/deal";
+import { shuffle } from "@/lib/random";
 import { centerCards, compositionProblem } from "./composition";
 import { answerDay, dayStep, isSettled } from "./day";
 import { resolveDawn } from "./dawn";
@@ -9,7 +10,8 @@ import { findWinner } from "./victory";
 
 /** Tout ce qui se passe dans une partie, tirages compris : rejouer la liste redonne le même état. */
 export type WolfEvent =
-  | { type: "start"; players: readonly string[]; deck: readonly RoleId[]; center: readonly RoleId[]; options: GameOptions }
+  /** `turns` : ordre de passage du téléphone, tiré au sort. Absent des anciennes sauvegardes. */
+  | { type: "start"; players: readonly string[]; turns?: readonly string[]; deck: readonly RoleId[]; center: readonly RoleId[]; options: GameOptions }
   | { type: "pick"; id: string; card: number }
   | { type: "seen"; id: string }
   /** Réponse du narrateur à l'étape en cours. */
@@ -22,12 +24,14 @@ export function createGame(players: readonly string[], composition: readonly Rol
   const problem = compositionProblem(players.length, composition);
   if (problem) throw new Error(`Composition impossible : ${problem}`);
   if (new Set(players).size !== players.length) throw new Error("Joueur en double");
-  const deck = [...composition];
-  for (let i = deck.length - 1; i > 0; i--) {
-    const j = rng(i + 1);
-    [deck[i], deck[j]] = [deck[j], deck[i]];
-  }
-  return [{ type: "start", players: [...players], deck, center: centerCards(composition, rng), options }];
+  return [{
+    type: "start",
+    players: [...players],
+    turns: shuffle(players, rng),
+    deck: shuffle(composition, rng),
+    center: centerCards(composition, rng),
+    options,
+  }];
 }
 
 /** Étape à afficher au narrateur. `null` pendant la distribution et en fin de partie. */
@@ -141,6 +145,7 @@ export function replay(events: readonly WolfEvent[]): State {
   return rest.reduce(apply, {
     options: start.options,
     players: start.players,
+    turns: start.turns ?? start.players,
     deck: start.deck,
     center: start.center,
     deal: emptyDeal,

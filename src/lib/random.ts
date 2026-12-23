@@ -13,10 +13,10 @@ export function randomInt(max: number, next: Uint32Source = cryptoUint32): numbe
 }
 
 /** Mélange de Fisher-Yates, sans modifier la liste reçue. */
-export function shuffle<T>(list: readonly T[]): T[] {
+export function shuffle<T>(list: readonly T[], rng: (max: number) => number = randomInt): T[] {
   const result = [...list];
   for (let i = result.length - 1; i > 0; i--) {
-    const j = randomInt(i + 1);
+    const j = rng(i + 1);
     [result[i], result[j]] = [result[j], result[i]];
   }
   return result;

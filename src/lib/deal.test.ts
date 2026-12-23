@@ -4,7 +4,7 @@ import { currentPlayer, emptyDeal, markSeen, pickCard } from "./deal";
 const players = [{ id: "a" }, { id: "b" }];
 
 describe("distribution", () => {
-  it("suit l'ordre de la table jusqu'au dernier", () => {
+  it("suit l'ordre reçu jusqu'au dernier", () => {
     let deal = emptyDeal;
     expect(currentPlayer(players, deal)?.id).toBe("a");
     deal = markSeen(pickCard(deal, "a", 1), "a");

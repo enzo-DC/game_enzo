@@ -16,10 +16,18 @@ async function setUp(page: Page, names = table) {
   await expect(button(page, "Distribuer les cartes")).toBeEnabled();
 }
 
+/** L'ordre de passage est tiré au sort : on lit à qui est le tour. */
+async function nextPlayer(page: Page) {
+  return (await button(page, /^Je suis /).innerText()).replace("Je suis ", "");
+}
+
 /** Fait passer le téléphone et lit chaque carte, comme les joueurs. `null` = Mister White. */
 async function readCards(page: Page, names: string[], choose: boolean) {
   const cards: Record<string, string | null> = {};
-  for (const name of names) {
+  while (Object.keys(cards).length < names.length) {
+    const name = await nextPlayer(page);
+    expect(names).toContain(name);
+    expect(cards).not.toHaveProperty(name);
     await button(page, `Je suis ${name}`).click();
     if (choose) await page.getByRole("button", { name: /^Carte \d+$/ }).last().click();
     const box = (await button(page, "Maintiens pour voir ta carte").boundingBox())!;
@@ -101,7 +109,7 @@ test("partie normale : Mister White rate, l'Undercover tombe, puis on rejoue", a
   await expect(page.getByText(civil, { exact: true })).toBeVisible();
 
   await button(page, "Rejouer avec les mêmes").click();
-  await expect(button(page, "Je suis Ana")).toBeVisible();
+  await expect(button(page, /^Je suis /)).toBeVisible();
   const again = rolesOf(await readCards(page, table, true));
   expect(again.civil).not.toBe(civil);
 });

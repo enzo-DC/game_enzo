@@ -28,7 +28,13 @@ async function setUp(page: Page, wanted: Record<string, number>) {
 async function deal(page: Page) {
   await tap(page, "Distribuer les cartes");
   const byRole: Record<string, string[]> = {};
-  for (const name of table) {
+  const seen = new Set<string>();
+  while (seen.size < table.length) {
+    // L'ordre de passage est tiré au sort : on lit à qui est le tour.
+    const name = (await button(page, /^Je suis /).innerText()).replace("Je suis ", "");
+    expect(table).toContain(name);
+    expect(seen).not.toContain(name);
+    seen.add(name);
     await tap(page, `Je suis ${name}`);
     await page.getByRole("button", { name: /^Carte \d+$/ }).first().click();
     const box = (await button(page, "Maintiens pour voir ta carte").boundingBox())!;
@@ -119,7 +125,7 @@ test("la Sorcière sauve la victime, avec une annulation et un rechargement en p
   await heading(page, "Le village gagne");
 
   await tap(page, "Rejouer avec les mêmes");
-  await expect(button(page, "Je suis Ana")).toBeVisible();
+  await expect(button(page, /^Je suis /)).toBeVisible();
 });
 
 test("le Chasseur Capitaine meurt au vote compté dans l'app, puis tire", async ({ page }) => {
@@ -225,9 +231,9 @@ test("tout tient en 320 px, avec des boutons assez grands", async ({ page }) => 
     expect(small, label).toEqual([]);
   };
   await fits("réglages");
-  await deal(page);
+  const roles = await deal(page);
   await fits("nuit");
-  await choose(page, "Maximilien", "Voir la carte de", false).catch(() => {});
+  await choose(page, roles["Loup-Garou"][0], "Voir la carte de", false);
   await tap(page, "Table");
   await fits("table");
 });

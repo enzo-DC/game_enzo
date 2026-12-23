@@ -55,7 +55,7 @@ export function Game({ game, state, onSetup }: Props) {
     if (stage === "cartes") {
       return (
         <Deal
-          players={game.players}
+          players={state.turns.map(player)}
           cardCount={state.deck.length}
           deal={state.deal}
           onPick={(id, card) => game.send({ type: "pick", id, card })}

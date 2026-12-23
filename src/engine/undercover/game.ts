@@ -1,4 +1,5 @@
 import { emptyDeal, markSeen, pickCard, type DealState } from "@/lib/deal";
+import { shuffle } from "@/lib/random";
 import { configProblem } from "./setup";
 import type { DealtWords, Rng } from "./words";
 
@@ -15,7 +16,8 @@ export type Config = {
 
 /** Tout ce qui se passe dans une partie, tirages compris : rejouer la liste redonne le même état. */
 export type UndercoverEvent =
-  | { type: "start"; players: readonly string[]; deck: readonly Role[]; words: DealtWords; config: Config }
+  /** `turns` : ordre de passage du téléphone, tiré au sort. Absent des anciennes sauvegardes. */
+  | { type: "start"; players: readonly string[]; turns?: readonly string[]; deck: readonly Role[]; words: DealtWords; config: Config }
   | { type: "pick"; id: string; card: number }
   | { type: "seen"; id: string }
   | { type: "round"; first: string; direction: Direction }
@@ -24,7 +26,7 @@ export type UndercoverEvent =
   | { type: "guess"; text: string; correct: boolean }
   | { type: "contest" }
   | { type: "accept" }
-  | { type: "words"; words: DealtWords };
+  | { type: "words"; words: DealtWords; turns?: readonly string[] };
 
 /**
  * deal : les cartes tournent. talk : indices et vote. out : résultat du vote, avant la manche suivante.
@@ -36,6 +38,8 @@ export type State = {
   config: Config;
   /** Ordre de la table, sens horaire. */
   players: readonly string[];
+  /** Ordre de passage du téléphone. */
+  turns: readonly string[];
   deck: readonly Role[];
   roles: Readonly<Record<string, Role>>;
   alive: readonly string[];
@@ -56,15 +60,18 @@ export type State = {
 export function createGame(players: readonly string[], config: Config, words: DealtWords, rng: Rng): UndercoverEvent[] {
   if (configProblem(players.length, config)) throw new Error("Répartition impossible");
   if (new Set(players).size !== players.length) throw new Error("Joueur en double");
-  const deck = players.map((_, i): Role =>
+  const cards = players.map((_, i): Role =>
     i < config.undercovers ? "undercover" : i < config.undercovers + config.whites ? "white" : "civil",
   );
-  for (let i = deck.length - 1; i > 0; i--) {
-    const j = rng(i + 1);
-    [deck[i], deck[j]] = [deck[j], deck[i]];
-  }
-  return [{ type: "start", players: [...players], deck, words, config }];
+  return [{ type: "start", players: [...players], turns: shuffle(players, rng), deck: shuffle(cards, rng), words, config }];
 }
+
+/** Nouveau mot : le téléphone refait un tour, dans un nouvel ordre. */
+export const dealWords = (state: State, words: DealtWords, rng: Rng): UndercoverEvent => ({
+  type: "words",
+  words,
+  turns: shuffle(state.alive, rng),
+});
 
 export function speakingOrder(players: readonly string[], alive: readonly string[], first: string, direction: Direction): string[] {
   const start = players.indexOf(first);
@@ -156,6 +163,7 @@ export function apply(state: State, event: UndercoverEvent): State {
         ...state,
         phase: "deal",
         words: event.words,
+        turns: event.turns ?? state.alive,
         history: [...state.history, event.words],
         deal: { ...state.deal, seen: [] },
       };
@@ -168,6 +176,7 @@ export function replay(events: readonly UndercoverEvent[]): State {
   return rest.reduce(apply, {
     config: start.config,
     players: start.players,
+    turns: start.turns ?? start.players,
     deck: start.deck,
     roles: {},
     alive: start.players,

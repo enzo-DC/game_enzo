@@ -49,6 +49,8 @@ export type State = {
   options: GameOptions;
   /** Ordre de la table, sens horaire. */
   players: readonly string[];
+  /** Ordre de passage du téléphone pendant la distribution. */
+  turns: readonly string[];
   deck: readonly RoleId[];
   /** Cartes mises de côté pour le Voleur. */
   center: readonly RoleId[];

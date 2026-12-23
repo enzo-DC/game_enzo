@@ -37,7 +37,7 @@ export function Game({ game, state, onSetup }: Props) {
           <>
             {state.round > 0 && <p className={styles.notice}>Nouveau mot, mais chacun garde le même rôle.</p>}
             <Deal
-              players={alive}
+              players={state.turns.map(player)}
               cardCount={state.deck.length}
               deal={state.deal}
               onPick={(id, card) => game.send({ type: "pick", id, card })}

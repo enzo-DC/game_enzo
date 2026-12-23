@@ -1,7 +1,11 @@
-import { roles } from "@/engine/werewolf/roles";
-import { RoleArt } from "@/ui/werewolf/art";
+"use client";
 
-/** Planche de tous les dessins, en grand puis en petit. */
+import { roles } from "@/engine/werewolf/roles";
+import { SecretCard } from "@/ui/shared/SecretCard";
+import { RoleArt } from "@/ui/werewolf/art";
+import { RoleCard } from "@/ui/werewolf/RoleCard";
+
+/** Planche de tous les dessins, en grand puis en petit, et toutes les cartes secrètes. */
 export default function Page() {
   return (
     <main data-world="loup-garou" style={{ background: "var(--bg)", color: "var(--text)", padding: 24 }}>
@@ -15,6 +19,9 @@ export default function Page() {
       </div>
       <div style={{ display: "flex", gap: 16, marginBlockStart: 24 }}>
         {roles.map(({ id }) => <div key={id} style={{ inlineSize: 48 }}><RoleArt role={id} /></div>)}
+      </div>
+      <div data-testid="cartes" style={{ display: "grid", gap: 24, marginBlockStart: 24, marginInline: -8 }}>
+        {roles.map(({ id }) => <SecretCard key={id} onSeen={() => {}}><RoleCard role={id} name="Maximilien-Marie" /></SecretCard>)}
       </div>
     </main>
   );

@@ -2,7 +2,7 @@
 
 App web pour jouer à l'Undercover et au Loup-Garou avec un seul téléphone. En français, sans compte, et hors ligne après la première visite.
 
-L'Undercover et le Loup-Garou (8 rôles de base) sont jouables. Les rôles d'extension viendront ensuite.
+L'Undercover (300 paires de mots) et le Loup-Garou (31 rôles) sont jouables.
 
 ## Lancer le projet
 

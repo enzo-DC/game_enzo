@@ -268,21 +268,94 @@ fieldset.dock,
   gap: 0.75rem;
 }
 
-.fill {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 9.5rem;
-  align-items: center;
+.row {
+  align-items: start;
 }
 
-.fill small {
-  display: block;
+.deck {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+  gap: 0.75rem 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.deck li {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.25rem;
+  font-size: 1rem;
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.deck svg {
+  inline-size: 4rem;
+}
+
+.group {
+  border: 2px solid var(--line);
+  border-radius: 1rem;
+  background: var(--surface);
+}
+
+.group summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 0.75rem;
+  min-block-size: 3.5rem;
+  padding: 0.5rem 1rem;
+  font-weight: 650;
+  cursor: pointer;
+  list-style: none;
+}
+
+.group summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Une flèche qui tourne à l'ouverture. */
+.group summary::before {
+  content: "";
+  inline-size: 0.55rem;
+  block-size: 0.55rem;
+  border: solid currentColor;
+  border-width: 0 3px 3px 0;
+  rotate: -45deg;
+}
+
+.group[open] summary::before {
+  rotate: 45deg;
+}
+
+.group summary span {
+  flex: 1;
+}
+
+.group summary small {
   color: var(--muted);
   font-size: 1rem;
+  font-weight: 400;
 }
 
-.fill strong {
-  font-size: 1.5rem;
-  text-align: center;
+.group .cards {
+  gap: 1.25rem;
+  padding: 0.5rem 0.75rem 1rem;
+}
+
+.news {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 1.25rem;
+  line-height: 1.35;
 }
 
 /* Carte secrète : hauteurs fixes, les mêmes pour tous les rôles. */
@@ -333,4 +406,12 @@ fieldset.dock,
 
 .cardWhen {
   font-weight: 650;
+}
+
+.option[aria-pressed="true"] {
+  border-color: var(--accent);
+}
+
+.byHand {
+  margin: 0.75rem 0 0;
 }

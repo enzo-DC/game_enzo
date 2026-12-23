@@ -43,6 +43,9 @@ App web en français pour jouer à l'Undercover et au Loup-Garou avec un seul t�
 - `src/ui/werewolf/` : écrans. `StepView` découpe chaque étape en écrans à une seule action ; aucune règle n'y est recalculée.
 - `Ready` bloque les boutons 350 ms à l'affichage, contre les doubles appuis : l'utiliser pour tout bouton qui change d'écran.
 - Ajouter un rôle : une fiche dans `roles/`, son identifiant dans `types.ts`, une ligne dans `roles/index.ts`, son poids dans `weights.ts`, son dessin dans `ui/werewolf/art/` (planche : `/demo-roles/`), et ses textes dans `labels.ts` s'il agit.
+- Effets hors de la nuit : `onDeath` (effet immédiat d'une mort) et `lastWords` (choix après une mort) dans la fiche. Le jour (Servante, Idiot, Bouc, Juge) est dans `day.ts`, l'aube (Ancien, infection, ours, esprits) dans `dawn.ts`.
+- « Est-ce un loup ? » : toujours `isWolf()`, car le Loup-Garou Blanc est solitaire. « A-t-il encore son pouvoir ? » : `powersOf()`, qui compte aussi l'emprunt du Comédien.
+- `simulation.test.ts` joue 19 000 parties, dont la moitié avec des mélanges de rôles libres ; `tests/e2e/roles.spec.ts` joue des parties entières à l'écran.
 
 ## Undercover
 

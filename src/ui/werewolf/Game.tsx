@@ -46,8 +46,17 @@ export function Game({ game, state, onSetup }: Props) {
       game.send({ type: "answer", step: step.id, picked });
     }
   }
+  function judge() {
+    if (!step) return;
+    // On reste sur l'écran du vote.
+    setFlow({ key: `${game.events.length + 1}-${step.id}`, index: flow.index, picked: [] });
+    game.send({ type: "judge" });
+  }
   function undo() {
-    if (flow.index > 0) setFlow({ ...flow, index: flow.index - 1 });
+    if (step && game.events.at(-1)?.type === "judge") {
+      setFlow({ key: `${game.events.length - 1}-${step.id}`, index: flow.index, picked: [] });
+      game.undo();
+    } else if (flow.index > 0) setFlow({ ...flow, index: flow.index - 1 });
     else game.undo();
   }
 
@@ -104,6 +113,8 @@ export function Game({ game, state, onSetup }: Props) {
         picked={flow.picked}
         player={player}
         onNext={next}
+        onJudge={judge}
+        onReview={setReviewing}
       />
     );
   }

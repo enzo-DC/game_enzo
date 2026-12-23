@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { canVote, scapegoatOf } from "@/engine/werewolf/day";
 import { roleOf } from "@/engine/werewolf/roles";
 import type { RoleId, State, Step } from "@/engine/werewolf/types";
 import type { Player } from "@/lib/players";
 import { Avatar } from "@/ui/shared/players/Avatar";
 import { RoleArt } from "./art";
 import { Count } from "./Count";
-import { actionLabel, causeName, list, optionLabel, outcomeText, roleForStep, spoken } from "./labels";
+import { actionLabel, causeName, list, newsText, optionLabel, outcomeText, roleForStep, spoken, tieLabel } from "./labels";
 import { Ready } from "./Ready";
 import { Targets } from "./Targets";
 import { Timer } from "./Timer";
@@ -18,7 +19,7 @@ export type Phase = "resume" | "debat" | "agir" | "preparer" | "montrer" | "dorm
 /** Écrans successifs d'une étape : une seule chose à faire sur chacun. */
 export function phasesOf(step: Step): Phase[] {
   if (step.key === "matin") return ["resume", "agir"];
-  if (step.key === "vote") return ["debat", "agir"];
+  if (step.key === "vote" && !step.rushed) return ["debat", "agir"];
   return [...(step.show ? (["preparer", "montrer"] as const) : (["agir"] as const)), ...(step.sleep ? (["dormir"] as const) : [])];
 }
 
@@ -30,6 +31,10 @@ type Props = {
   player: (id: string) => Player;
   /** Passe à l'écran suivant, ou répond si c'était le dernier. */
   onNext: (picked: readonly string[]) => void;
+  /** Le Juge bègue vient de faire son signe. */
+  onJudge: () => void;
+  /** Montre sa carte à un joueur, en secret. */
+  onReview: (id: string) => void;
 };
 
 export function StepView(props: Props) {
@@ -92,13 +97,17 @@ export function StepView(props: Props) {
   }
 }
 
+const turnedText = "son modèle est mort, ce joueur devient loup. Préviens-le en secret";
+
 /** Ce qui s'est passé cette nuit, avec les raisons. */
 function Summary({ state, player }: Pick<Props, "state" | "player">) {
+  const { turned } = state;
   const lines = [
     ...state.report.map((r) => [r.player, outcomeText[r.outcome]] as const),
     ...state.deaths
       .filter((d) => state.unannounced.includes(d.id) && !state.report.some((r) => r.player === d.id))
       .map((d) => [d.id, `mort par ${causeName[d.cause]}`] as const),
+    ...turned.map((id) => [id, turnedText] as const),
   ];
   if (!lines.length) return <p>Nuit calme : personne n’a été visé.</p>;
   return (
@@ -108,7 +117,10 @@ function Summary({ state, player }: Pick<Props, "state" | "player">) {
   );
 }
 
-function Deaths({ state, step, player, onNext }: Props) {
+function Deaths({ state, step, player, onNext, onReview }: Props) {
+  const shown = (id: string) => state.options.revealRoles && !state.veiled.includes(id);
+  // Le matin, le narrateur l'a déjà lu sur l'écran d'avant.
+  const turned = step.key === "matin" ? [] : (step.turned ?? []);
   return (
     <>
       <section className={styles.center}>
@@ -116,21 +128,28 @@ function Deaths({ state, step, player, onNext }: Props) {
         <ul className={styles.dead}>
           {step.deaths!.map(player).map((p) => (
             <li key={p.id}>
-              {state.options.revealRoles ? <div className={styles.deadArt}><RoleArt role={state.roles[p.id]} /></div> : <Avatar player={p} large />}
+              {shown(p.id) ? <div className={styles.deadArt}><RoleArt role={state.roles[p.id]} /></div> : <Avatar player={p} large />}
               <strong>{p.name}</strong>
-              <span>{state.options.revealRoles ? roleOf(state.roles[p.id]).name : "Son rôle reste secret."}</span>
+              <span>{shown(p.id) ? roleOf(state.roles[p.id]).name : "Son rôle reste secret."}</span>
             </li>
           ))}
         </ul>
+        {!!step.news?.length && (
+          <ul className={styles.news}>
+            {step.news.map((n) => <li key={n.key}>{spoken(newsText(n, (id) => player(id).name))}</li>)}
+          </ul>
+        )}
       </section>
+      {turned.map((id) => <p key={id} className={styles.note}>Pour toi seulement : {player(id).name}, {turnedText}.</p>)}
       <Ready dock>
+        {step.maid && <button type="button" className="btn btn-wide btn-quiet" onClick={() => onReview(step.maid!)}>Montrer sa nouvelle carte à {player(step.maid).name}</button>}
         <button type="button" className="btn btn-wide" onClick={() => onNext([])}>Continuer</button>
       </Ready>
     </>
   );
 }
 
-function Act({ state, step, picked: initial, player, onNext }: Props) {
+function Act({ state, step, picked: initial, player, onNext, onJudge }: Props) {
   const { choice, key } = step;
   const only = choice.type === "players" && choice.max === 1 && choice.from.length === 1;
   const [picked, setPicked] = useState<readonly string[]>(initial.length ? initial : only ? choice.from : []);
@@ -145,13 +164,20 @@ function Act({ state, step, picked: initial, player, onNext }: Props) {
   }
 
   const art = roleForStep(key);
-  const names = list(picked.map((id) => (choice.type === "roles" ? roleOf(id as RoleId).name : player(id).name)));
+  const names = choice.type === "options" ? "" : list(picked.map((id) => (choice.type === "roles" ? roleOf(id as RoleId).name : player(id).name)));
   const empty = choice.type === "ack" || choice.max === 0;
   const max = empty ? 0 : voting && !tie ? 1 : choice.max;
   const min = empty ? 0 : tie ? 2 : Math.max(1, choice.min);
+  const silent = voting ? state.alive.filter((id) => !canVote(state, id)) : [];
+  const scapegoat = key === "vote" && scapegoatOf(state) !== undefined;
+  // Plus de deux réponses : dans la page. Sinon, deux gros boutons en bas.
+  const longOptions = choice.type === "options" && choice.min === 0;
   const notes = [
     ...step.notes.filter(() => !voting),
     ...(voting && state.captain ? [`${player(state.captain).name} est Capitaine : sa voix compte double.`] : []),
+    ...(voting && state.raven && state.alive.includes(state.raven) ? [`Le Corbeau ajoute deux voix contre ${player(state.raven).name}.`] : []),
+    ...(silent.length ? [`Ne ${silent.length > 1 ? "votent" : "vote"} pas : ${list(silent.map((id) => player(id).name))}.`] : []),
+    ...(voting && state.judge ? ["Le Juge a fait son signe : un second vote suivra."] : []),
     ...(tie ? ["Touche tous les joueurs à égalité."] : []),
   ];
 
@@ -161,9 +187,14 @@ function Act({ state, step, picked: initial, player, onNext }: Props) {
         {art && <div className={styles.callArt}><RoleArt role={art} /></div>}
         <h2 className={styles.say}>{spoken(step.say)}</h2>
       </div>
-      {step.actors.length > 0 && (
+      {step.actors.length > 0 && !step.flair && (
         <ul className={styles.guests} aria-label="Joueurs concernés">
           {step.actors.map(player).map((p) => <li key={p.id}><Avatar player={p} /><span>{p.name}</span></li>)}
+        </ul>
+      )}
+      {step.flair && (
+        <ul className={styles.guests} aria-label="Joueurs flairés">
+          {step.flair.players.map(player).map((p) => <li key={p.id}><Avatar player={p} /><span>{p.name}</span></li>)}
         </ul>
       )}
       {notes.map((note) => <p key={note} className={styles.note}>{note}</p>)}
@@ -184,10 +215,19 @@ function Act({ state, step, picked: initial, player, onNext }: Props) {
         </div>
       )}
 
+      {longOptions && (
+        <div className={styles.block} role="group" aria-label="Réponses">
+          {choice.from.map((id) => (
+            <button key={id} type="button" className={`btn btn-wide btn-quiet ${styles.option}`} aria-pressed={picked.includes(id)} onClick={() => setPicked([id])}>{optionLabel[id]}</button>
+          ))}
+        </div>
+      )}
+
       {voting && (
         <div className={styles.block}>
           {!tie && key === "vote" && <button type="button" className="btn btn-wide btn-quiet" onClick={() => setTie(true)}>Il y a égalité</button>}
           {tie && <button type="button" className="btn btn-wide btn-quiet" onClick={() => { setTie(false); setPicked([]); }}>Pas d’égalité</button>}
+          {step.judge && <button type="button" className="btn btn-wide btn-quiet" onClick={onJudge}>Le Juge a fait son signe</button>}
           <button type="button" className="btn btn-wide btn-quiet" onClick={() => setCounting(true)}>Compter les voix dans l’app</button>
           <button type="button" className="btn btn-wide btn-quiet" onClick={() => onNext([])}>
             {key === "second-vote" ? "Encore égalité, personne ne meurt" : "Personne ne meurt"}
@@ -196,7 +236,7 @@ function Act({ state, step, picked: initial, player, onNext }: Props) {
       )}
 
       <Ready dock>
-        {choice.type === "options" ? (
+        {choice.type === "options" && !longOptions ? (
           [...choice.from].reverse().map((id, i) => (
             <button key={id} type="button" className={`btn btn-wide ${i ? "" : "btn-quiet"}`} onClick={() => onNext([id])}>{optionLabel[id] ?? id}</button>
           ))
@@ -207,8 +247,8 @@ function Act({ state, step, picked: initial, player, onNext }: Props) {
             {choice.min === 0 && !voting && <button type="button" className="btn btn-wide btn-quiet" onClick={() => onNext([])}>Ne rien faire</button>}
             <button type="button" className="btn btn-wide" disabled={picked.length < min} onClick={() => onNext(picked)}>
               {picked.length < min
-                ? choice.type === "roles" ? "Choisis une carte" : min > 1 ? `Choisis ${min} joueurs` : "Choisis un joueur"
-                : tie ? "Égalité, on revote" : actionLabel(key, names)}
+                ? choice.type === "roles" ? "Choisis une carte" : longOptions ? "Choisis une question" : min > 1 ? `Choisis ${max > min && !tie ? "au moins " : ""}${min} joueurs` : "Choisis un joueur"
+                : tie ? tieLabel(scapegoat) : longOptions ? "Poser cette question" : actionLabel(key, names)}
             </button>
           </>
         )}

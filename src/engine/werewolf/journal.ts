@@ -18,6 +18,8 @@ export function journal(events: readonly WolfEvent[]): JournalEntry[] {
     if (event.type === "answer") {
       const step = currentStep(state)!;
       if (step.choice.type !== "ack") entries.push({ when, key: step.key, actors: step.actors, picked: event.picked });
+    } else if (event.type === "judge") {
+      entries.push({ when, key: "juge-signe", actors: [], picked: [] });
     } else if (event.type === "correct") {
       entries.push({ when, key: event.alive ? "en-vie" : "mort", actors: [], picked: [event.id] });
     } else if (event.type === "captain") {

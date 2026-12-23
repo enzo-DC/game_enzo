@@ -13,6 +13,6 @@ export const chasseur: RoleSheet = {
   lastWords: {
     say: "Le Chasseur tire une dernière fois. Qui emporte-t-il ?",
     cause: "chasseur",
-    targets: 1,
+    choice: (state) => ({ type: "players", from: state.alive, min: 1, max: 1 }),
   },
 };

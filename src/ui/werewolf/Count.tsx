@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { tally } from "@/engine/werewolf/day";
+import { canVote, scapegoatOf, tally } from "@/engine/werewolf/day";
 import type { State } from "@/engine/werewolf/types";
 import type { Player } from "@/lib/players";
 import { Avatar } from "@/ui/shared/players/Avatar";
-import { actionLabel } from "./labels";
+import { actionLabel, tieLabel } from "./labels";
 import { Ready } from "./Ready";
 import styles from "./werewolf.module.css";
 
@@ -22,7 +22,8 @@ type Props = {
 /** Compte les voix, joueur par joueur. */
 export function Count({ state, player, candidates, second, onResult, onCancel }: Props) {
   const [ballots, setBallots] = useState<(string | null)[]>([]);
-  const voter = state.alive[ballots.length];
+  const voters = state.alive.filter((id) => canVote(state, id));
+  const voter = voters[ballots.length];
   const back = (
     <button type="button" className="btn btn-wide btn-quiet" onClick={() => (ballots.length ? setBallots(ballots.slice(0, -1)) : onCancel())}>
       {ballots.length ? "Corriger la voix précédente" : "Ne pas compter les voix"}
@@ -35,7 +36,7 @@ export function Count({ state, player, candidates, second, onResult, onCancel }:
       <Ready key={voter}>
         <h2 className={styles.say}>{player(voter).name} vote contre…</h2>
         <p className={styles.note}>
-          Voix {ballots.length + 1} sur {state.alive.length}.{voter === state.captain && " C’est le Capitaine : sa voix compte double."}
+          Voix {ballots.length + 1} sur {voters.length}.{voter === state.captain && " C’est le Capitaine : sa voix compte double."}
         </p>
         <div className={styles.targets} role="group" aria-label="Joueurs">
           {candidates.filter((id) => id !== voter).map(player).map((p) => (
@@ -48,12 +49,13 @@ export function Count({ state, player, candidates, second, onResult, onCancel }:
     );
   }
 
-  const votes = Object.fromEntries(state.alive.flatMap((id, i) => (ballots[i] ? [[id, ballots[i]]] : [])));
+  const votes = Object.fromEntries(voters.flatMap((id, i) => (ballots[i] ? [[id, ballots[i]]] : [])));
   const { counts, top } = tally(state, votes);
   const ranking = Object.entries(counts).sort((a, b) => b[1] - a[1]);
   return (
     <>
       <h2 className={styles.say}>Résultat du vote</h2>
+      {state.raven && <p className={styles.note}>Le Corbeau ajoute deux voix contre {player(state.raven).name}.</p>}
       <ul className={styles.results}>
         {ranking.map(([id, n]) => (
           <li key={id} className={top.includes(id) ? styles.won : undefined}>
@@ -64,7 +66,7 @@ export function Count({ state, player, candidates, second, onResult, onCancel }:
       <Ready dock key="resultat">
         {back}
         <button type="button" className="btn btn-wide" onClick={() => onResult(top)}>
-          {top.length === 1 ? actionLabel("vote", player(top[0]).name) : top.length === 0 || second ? "Personne ne meurt" : "Égalité, on revote"}
+          {top.length === 1 ? actionLabel("vote", player(top[0]).name) : top.length === 0 || second ? "Personne ne meurt" : tieLabel(scapegoatOf(state) !== undefined)}
         </button>
       </Ready>
     </>

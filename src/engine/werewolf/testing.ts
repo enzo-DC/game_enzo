@@ -7,10 +7,10 @@ const options: GameOptions = { captain: false, revealRoles: true };
 /** Partie de test : le joueur « a » reçoit le premier rôle, « b » le deuxième, etc. */
 export class TestGame {
   events: WolfEvent[];
-  constructor(roles: RoleId[], overrides: Partial<GameOptions> = {}, center: RoleId[] = []) {
+  constructor(roles: RoleId[], overrides: Partial<GameOptions> = {}, center: RoleId[] = [], troupe: RoleId[] = []) {
     const players = roles.map((_, i) => String.fromCharCode(97 + i));
     this.events = [
-      { type: "start", players, deck: roles, center, options: { ...options, ...overrides } },
+      { type: "start", players, deck: roles, center, troupe, options: { ...options, ...overrides } },
       ...players.flatMap((id, card): WolfEvent[] => [{ type: "pick", id, card }, { type: "seen", id }]),
     ];
   }
@@ -44,6 +44,12 @@ export class TestGame {
     }
     expect([...left], "étapes jamais proposées").toEqual([]);
     return seen;
+  }
+  /** Le Juge bègue fait son signe pendant le vote. */
+  judge() {
+    this.events = [...this.events, { type: "judge" }];
+    replay(this.events);
+    return this;
   }
   /** Passe les annonces. */
   skip() {

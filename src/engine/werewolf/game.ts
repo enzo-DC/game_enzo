@@ -1,21 +1,24 @@
 import { emptyDeal, markSeen, pickCard } from "@/lib/deal";
 import { shuffle } from "@/lib/random";
-import { centerCards, compositionProblem } from "./composition";
-import { answerDay, dayStep, isSettled } from "./day";
+import { actorRoles, centerCards, compositionProblem } from "./composition";
+import { answerDay, dayStep, isSettled, judgeOf } from "./day";
 import { resolveDawn } from "./dawn";
 import { answerNight, newNight, nightStep, seekStep } from "./night";
 import { roleOf } from "./roles";
 import type { GameOptions, RoleId, Rng, State, Step } from "./types";
+import { isLonely, spend } from "./state";
 import { findWinner } from "./victory";
 
 /** Tout ce qui se passe dans une partie, tirages compris : rejouer la liste redonne le même état. */
 export type WolfEvent =
   /** `turns` : ordre de passage du téléphone, tiré au sort. Absent des anciennes sauvegardes. */
-  | { type: "start"; players: readonly string[]; turns?: readonly string[]; deck: readonly RoleId[]; center: readonly RoleId[]; options: GameOptions }
+  | { type: "start"; players: readonly string[]; turns?: readonly string[]; deck: readonly RoleId[]; center: readonly RoleId[]; /** Rôles du Comédien. */ troupe?: readonly RoleId[]; options: GameOptions }
   | { type: "pick"; id: string; card: number }
   | { type: "seen"; id: string }
   /** Réponse du narrateur à l'étape en cours. */
   | { type: "answer"; step: string; picked: readonly string[] }
+  /** Le Juge bègue a fait son signe pendant le vote. */
+  | { type: "judge" }
   /** Corrections à la main, sans effet en chaîne. */
   | { type: "correct"; id: string; alive: boolean }
   | { type: "captain"; id: string | null };
@@ -24,12 +27,14 @@ export function createGame(players: readonly string[], composition: readonly Rol
   const problem = compositionProblem(players.length, composition);
   if (problem) throw new Error(`Composition impossible : ${problem}`);
   if (new Set(players).size !== players.length) throw new Error("Joueur en double");
+  const center = centerCards(composition, rng);
   return [{
     type: "start",
     players: [...players],
     turns: shuffle(players, rng),
     deck: shuffle(composition, rng),
-    center: centerCards(composition, rng),
+    center,
+    troupe: actorRoles(composition, center, rng),
     options,
   }];
 }
@@ -40,7 +45,21 @@ export function currentStep(state: State): Step | null {
   return state.stage === "jour" ? dayStep(state) : null;
 }
 
-const beginNight = (state: State, number: number): State => ({ ...state, stage: "nuit", night: newNight(number), report: [] });
+function beginNight(state: State, number: number): State {
+  // L'Ange n'a pas réussi à mourir le premier jour : il devient un villageois ordinaire.
+  const angels = number === 2 ? state.players.filter((id) => state.roles[id] === "ange" && isLonely(state, id)) : [];
+  return {
+    ...state,
+    stage: "nuit",
+    night: { ...newNight(number), captain: state.captain },
+    camps: { ...state.camps, ...Object.fromEntries(angels.map((id) => [id, "village" as const])) },
+    raven: null,
+    rushed: false,
+    borrowed: null,
+    report: [],
+    news: [],
+  };
+}
 
 /** Enchaîne tout ce qui n'attend pas de décision, jusqu'à la prochaine étape. */
 function settle(state: State): State {
@@ -61,6 +80,10 @@ function settle(state: State): State {
       const winner = findWinner(s);
       if (winner) return { ...s, stage: "fin", winner };
       if (s.task !== "nuit" || dayStep(s).key === "fin-anticipee") return s;
+      if (s.judge) {
+        s = { ...s, judge: false, rushed: true, raven: null, task: "vote" };
+        continue;
+      }
       s = beginNight(s, s.night.number + 1);
     } else return s;
   }
@@ -99,6 +122,11 @@ export function apply(state: State, event: WolfEvent): State {
       checkAnswer(step, event.picked);
       return settle(state.stage === "nuit" ? answerNight(state, step, event.picked) : answerDay(state, step, event.picked));
     }
+    case "judge": {
+      const judge = judgeOf(state);
+      if (state.stage !== "jour" || !judge || !currentStep(state)?.judge) throw new Error("Le Juge ne peut pas agir maintenant");
+      return { ...spend(state, judge, "second-vote"), judge: true };
+    }
     case "correct":
       return settle(correct(state, event.id, event.alive));
     case "captain":
@@ -119,7 +147,10 @@ function correct(state: State, id: string, alive: boolean): State {
   const cleaned: State = {
     ...state,
     unannounced: without(state.unannounced),
-    lastWords: without(state.lastWords),
+    lastWords: state.lastWords.filter((w) => w.id !== id),
+    condemned: state.condemned?.id === id ? null : state.condemned,
+    fool: state.fool === id ? null : state.fool,
+    turned: without(state.turned),
     tied: without(state.tied),
     succession: state.succession === id ? null : state.succession,
   };
@@ -156,6 +187,26 @@ export function replay(events: readonly WolfEvent[]): State {
     captain: null,
     used: {},
     powerless: [],
+    elderFell: false,
+    charmed: [],
+    infected: [],
+    models: {},
+    lastProtected: {},
+    sect: [],
+    troupe: start.troupe ?? [],
+    borrowed: null,
+    raven: null,
+    unmasked: [],
+    voters: null,
+    judge: false,
+    rushed: false,
+    maid: null,
+    veiled: [],
+    ballots: 0,
+    condemned: null,
+    fool: null,
+    turned: [],
+    news: [],
     delayed: [],
     stage: "cartes",
     night: newNight(0),
@@ -175,5 +226,5 @@ export function replay(events: readonly WolfEvent[]): State {
 /** Retire la dernière action du narrateur. `null` s'il n'y a rien à annuler : une carte vue ne s'annule pas. */
 export function undo(events: readonly WolfEvent[]): WolfEvent[] | null {
   const last = events.at(-1);
-  return last && ["answer", "correct", "captain"].includes(last.type) ? events.slice(0, -1) : null;
+  return last && ["answer", "judge", "correct", "captain"].includes(last.type) ? events.slice(0, -1) : null;
 }

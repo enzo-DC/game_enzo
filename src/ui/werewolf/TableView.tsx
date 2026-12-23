@@ -4,11 +4,11 @@ import { useMemo, useState } from "react";
 import type { WolfEvent } from "@/engine/werewolf/game";
 import { journal } from "@/engine/werewolf/journal";
 import { roleOf } from "@/engine/werewolf/roles";
-import type { RoleId, State } from "@/engine/werewolf/types";
+import type { State } from "@/engine/werewolf/types";
 import type { Player } from "@/lib/players";
 import { Modal } from "@/ui/shared/Modal";
 import { RoleArt } from "./art";
-import { entryLabel, list, optionLabel, statuses } from "./labels";
+import { entryText, statuses } from "./labels";
 import styles from "./werewolf.module.css";
 
 type Props = {
@@ -25,7 +25,7 @@ export function TableView({ state, events, player, onSend, onReview, onClose }: 
   const [open, setOpen] = useState<string | null>(null);
   const entries = useMemo(() => journal(events), [events]);
   const moments = [...new Set(entries.map((e) => e.when))].reverse();
-  const nameOf = (key: string, id: string) => (key === "voleur" ? roleOf(id as RoleId).name : key === "fin-anticipee" ? optionLabel[id] : player(id).name);
+  const nameOf = (id: string) => player(id).name;
   const isAlive = (id: string) => state.alive.includes(id);
   function correct(event: WolfEvent) {
     onSend(event);
@@ -42,7 +42,7 @@ export function TableView({ state, events, player, onSend, onReview, onClose }: 
               <span className={styles.seatArt}><RoleArt role={state.roles[id]} /></span>
               <span>
                 <strong>{player(id).name}</strong>
-                <span className={styles.seatRole}>{[...(isAlive(id) ? [] : ["Mort"]), roleOf(state.roles[id]).name, ...statuses(state, id)].join(", ")}</span>
+                <span className={styles.seatRole}>{[...(isAlive(id) ? [] : ["Mort"]), roleOf(state.roles[id]).name, ...statuses(state, id, nameOf)].join(", ")}</span>
               </span>
             </button>
           </li>
@@ -56,7 +56,7 @@ export function TableView({ state, events, player, onSend, onReview, onClose }: 
               <h3 className={styles.moment}>{when}</h3>
               <ul className={styles.journal}>
                 {entries.filter((e) => e.when === when).map((e, i) => (
-                  <li key={i}>{entryLabel(e.key)} : {e.picked.length ? list(e.picked.map((id) => nameOf(e.key, id))) : "personne"}</li>
+                  <li key={i}>{entryText(e.key, e.picked, nameOf)}</li>
                 ))}
               </ul>
             </div>
@@ -68,7 +68,7 @@ export function TableView({ state, events, player, onSend, onReview, onClose }: 
       </div>
       {open && (
         <Modal title={player(open).name} onClose={() => setOpen(null)}>
-          <p>{[roleOf(state.roles[open]).name, ...statuses(state, open)].join(", ")}</p>
+          <p>{[roleOf(state.roles[open]).name, ...statuses(state, open, nameOf)].join(", ")}</p>
           <button type="button" className="btn btn-wide" onClick={() => setOpen(null)}>Fermer</button>
           <button type="button" className="btn btn-wide btn-quiet" onClick={() => onReview(open)}>Revoir sa carte</button>
           {isAlive(open) && (

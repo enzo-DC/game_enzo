@@ -14,6 +14,29 @@ export const weights: Readonly<Record<RoleId, number>> = {
   villageois: 1,
   voleur: 0,
   voyante: 7,
+  salvateur: 3,
+  ancien: 2,
+  "bouc-emissaire": 0,
+  idiot: 2,
+  corbeau: 3,
+  "villageois-villageois": 2,
+  renard: 4,
+  "montreur-ours": 4,
+  chevalier: 3,
+  "juge-begue": 1,
+  "deux-soeurs": 2, // par carte, 4 la paire
+  "trois-freres": 2, // par carte, 6 le trio
+  "grand-mechant": -8,
+  "infect-pere": -8,
+  "enfant-sauvage": -1,
+  "chien-loup": -2,
+  "loup-blanc": -4,
+  servante: 2,
+  comedien: 4,
+  gitane: 2,
+  "joueur-flute": -4,
+  ange: -1,
+  sectaire: -2,
 };
 
 export const MIN_SCORE = -3;

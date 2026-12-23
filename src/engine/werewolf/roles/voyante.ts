@@ -15,6 +15,7 @@ export const voyante: RoleSheet = {
       key: "voyante",
       order: 110,
       say: "La Voyante se réveille et désigne un joueur dont elle veut voir la carte.",
+      borrowedSay: "Désigne un joueur dont tu veux voir la carte.",
       choice: (state, actors) => ({ type: "players", from: state.alive.filter((id) => !actors.includes(id)), min: 1, max: 1 }),
       sleep: (_, actors) => (actors.length ? undefined : "La Voyante se rendort."),
     },
@@ -24,6 +25,7 @@ export const voyante: RoleSheet = {
       followUp: true,
       mode: (state) => (state.night.answers.voyante?.length ? "act" : "skip"),
       say: "Montre l’écran à la Voyante, sans parler.",
+      borrowedSay: "Montre l’écran au Comédien, sans parler.",
       sleep: "La Voyante se rendort.",
       choice: () => ({ type: "ack" }),
       show: (state) => {

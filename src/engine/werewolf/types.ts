@@ -13,7 +13,30 @@ export type RoleId =
   | "chasseur"
   | "cupidon"
   | "petite-fille"
-  | "voleur";
+  | "voleur"
+  | "salvateur"
+  | "ancien"
+  | "bouc-emissaire"
+  | "idiot"
+  | "corbeau"
+  | "villageois-villageois"
+  | "renard"
+  | "montreur-ours"
+  | "chevalier"
+  | "juge-begue"
+  | "deux-soeurs"
+  | "trois-freres"
+  | "grand-mechant"
+  | "infect-pere"
+  | "enfant-sauvage"
+  | "chien-loup"
+  | "loup-blanc"
+  | "servante"
+  | "comedien"
+  | "gitane"
+  | "joueur-flute"
+  | "ange"
+  | "sectaire";
 
 export type GameOptions = {
   /** Élection d'un Capitaine le premier jour. */
@@ -22,12 +45,20 @@ export type GameOptions = {
   revealRoles: boolean;
 };
 
-export type Cause = "loups" | "potion" | "vote" | "chasseur" | "chagrin" | "differee" | "narrateur";
+export type Cause = "loups" | "potion" | "vote" | "chasseur" | "chagrin" | "differee" | "egalite" | "narrateur";
 export type Death = { id: string; cause: Cause; when: string };
 
 /** Pourquoi le matin donne ce résultat. Pour le narrateur seulement. */
-export type Outcome = "killed" | "saved" | "shielded" | "poisoned" | "delayed";
+export type Outcome = "killed" | "saved" | "shielded" | "poisoned" | "delayed" | "survived" | "infected";
 export type ReportLine = { player: string; outcome: Outcome };
+
+export type Question = "trois-loups" | "capitaine-entoure" | "voyante-en-vie" | "solitaire-en-vie" | "couple-uni";
+
+/** Ce que tout le village apprend le matin, en plus des morts. */
+export type News =
+  | { key: "ours"; growls: boolean }
+  | { key: "esprits"; question: Question; answer: boolean }
+  | { key: "corbeau"; player: string };
 
 export type Night = {
   number: number;
@@ -40,9 +71,13 @@ export type Night = {
   shields: readonly string[];
   healed: readonly string[];
   poisoned: readonly string[];
+  infected: readonly string[];
+  question: Question | null;
+  /** Capitaine au coucher du village. */
+  captain: string | null;
 };
 
-export type Side = "personne" | "amoureux" | "loups" | "village";
+export type Side = "personne" | "amoureux" | "loups" | "village" | "ange" | "flute" | "sectaire" | "loup-blanc";
 export type Winner = { side: Side; players: readonly string[] };
 
 export type State = {
@@ -66,6 +101,33 @@ export type State = {
   used: Readonly<Record<string, readonly string[]>>;
   /** Joueurs dont le rôle n'a plus de pouvoir. */
   powerless: readonly string[];
+  /** L'Ancien est mort par la faute du village : tout le monde sait que ses pouvoirs sont perdus. */
+  elderFell: boolean;
+  charmed: readonly string[];
+  infected: readonly string[];
+  /** Modèle de chaque Enfant sauvage. */
+  models: Readonly<Record<string, string>>;
+  /** Dernier joueur protégé par chaque Salvateur. */
+  lastProtected: Readonly<Record<string, string>>;
+  /** Groupe opposé au Sectaire. */
+  sect: readonly string[];
+  /** Rôles que le Comédien peut encore jouer, et celui de cette nuit. */
+  troupe: readonly RoleId[];
+  borrowed: { id: string; role: RoleId } | null;
+  /** Joueur accusé par le Corbeau pour le prochain vote. */
+  raven: string | null;
+  /** Idiots démasqués : ils ne votent plus. */
+  unmasked: readonly string[];
+  /** Seuls votants d'un jour donné, choisis par le Bouc émissaire. */
+  voters: { day: number; ids: readonly string[] } | null;
+  /** Le Juge a fait son signe : un second vote suivra. */
+  judge: boolean;
+  /** Ce second vote se tient tout de suite, sans débat. */
+  rushed: boolean;
+  /** La Servante vient de prendre une carte : le narrateur doit la lui montrer. */
+  maid: string | null;
+  /** Morts dont la Servante a pris la carte : leur rôle n'est pas révélé. */
+  veiled: readonly string[];
   /** Morts qui tomberont au matin d'une nuit donnée. */
   delayed: readonly { id: string; night: number }[];
 
@@ -74,13 +136,22 @@ export type State = {
   /** Ce qu'il reste à faire aujourd'hui, une fois annonces et effets de mort réglés. */
   task: "election" | "vote" | "second-vote" | "nuit";
   tied: readonly string[];
+  /** Nombre de votes tenus. */
+  ballots: number;
+  /** Désigné par le vote, tant que la Servante n'a pas répondu. */
+  condemned: { id: string; cause: Cause } | null;
+  /** Idiot à démasquer devant tous. */
+  fool: string | null;
+  /** Devenus loups depuis la dernière annonce : pour le narrateur seulement. */
+  turned: readonly string[];
+  news: readonly News[];
   deaths: readonly Death[];
   /** Le matin n'a pas encore été annoncé. */
   dawn: boolean;
   report: readonly ReportLine[];
   unannounced: readonly string[];
   /** Morts dont le rôle a encore un effet à jouer, puis succession du Capitaine. */
-  lastWords: readonly string[];
+  lastWords: readonly { id: string; role: RoleId }[];
   succession: string | null;
   /** Nombre de morts lors du dernier refus de fin anticipée. */
   playOnAt: number;
@@ -112,6 +183,14 @@ export type Step = {
   show?: { player: string; role: RoleId };
   /** Morts à annoncer. */
   deaths?: readonly string[];
+  news?: readonly News[];
+  turned?: readonly string[];
+  /** Ce que sent le Renard. */
+  flair?: { players: readonly string[]; wolf: boolean };
+  /** Le Juge bègue peut encore faire son signe pendant ce vote. */
+  judge?: boolean;
+  rushed?: boolean;
+  maid?: string | null;
 };
 
 export type NightAction = {
@@ -127,31 +206,41 @@ export type NightAction = {
   /** Quand quelqu'un peut agir. « bluff » si le pouvoir est épuisé sans que la table le sache. */
   mode?: (state: State, actors: readonly string[]) => "act" | "bluff" | "skip";
   say: string | ((state: State) => string);
+  /** Phrase quand le Comédien, déjà réveillé, joue ce pouvoir. */
+  borrowedSay?: string;
   /** Rappels pour le narrateur, à ne pas lire à voix haute. */
   notes?: (state: State) => readonly string[];
   sleep?: string | ((state: State, actors: readonly string[]) => string | undefined);
   choice: (state: State, actors: readonly string[]) => Choice;
   show?: (state: State) => Step["show"];
+  flair?: (state: State) => Step["flair"];
   apply?: (state: State, picked: readonly string[], actors: readonly string[]) => State;
 };
 
 /** Effet joué par un mort juste après l'annonce. */
 export type LastWords = {
   say: string;
-  cause: Cause;
-  /** Nombre de joueurs à désigner. */
-  targets: number;
-};
+  /** Seulement pour certaines morts. Toutes par défaut. */
+  when?: (cause: Cause) => boolean;
+  choice: (state: State) => Choice;
+} & (
+  | { /** Les joueurs désignés meurent. */ cause: Cause }
+  | { apply: (state: State, picked: readonly string[]) => State }
+);
+
+export type RoleCategory = "loups" | "village" | "changeant" | "solitaire";
 
 export type RoleSheet = {
   id: RoleId;
   name: string;
   camp: Camp;
-  category: "loups" | "village" | "changeant" | "solitaire";
+  category: RoleCategory;
   group: "base" | "ext1" | "ext2" | "ext3" | "ext4";
   minPlayers: number;
   /** Peut être présent en plusieurs exemplaires. */
   many?: boolean;
+  /** Nombre exact d'exemplaires, toujours ensemble. 1 par défaut. */
+  copies?: number;
   /** Textes de la carte. */
   power: string;
   when: string;
@@ -160,4 +249,6 @@ export type RoleSheet = {
   /** Rappel au narrateur pendant le tour des loups, tant que le rôle est en vie. */
   duringWolves?: string;
   lastWords?: LastWords;
+  /** Effet immédiat de sa mort, s'il a encore son pouvoir. */
+  onDeath?: (state: State, id: string, cause: Cause) => State;
 };

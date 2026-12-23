@@ -14,7 +14,12 @@ async function setUp(page: Page, wanted: Record<string, number>) {
     await expect(button(page, `Modifier ${name}`)).toBeVisible();
   }
   await tap(page, "C’est bon");
-  for (const role of ["Loup-Garou", "Voyante", "Sorcière", "Chasseur", "Cupidon", "Petite Fille", "Voleur"]) {
+  // Le tirage du départ est au hasard : on remet chaque carte au nombre voulu.
+  await expect(page.locator("details > summary")).toHaveCount(4);
+  for (const group of await page.locator("details > summary").all()) await group.click();
+  const names = await page.locator("details [role=group]").evaluateAll((all) => all.map((e) => e.getAttribute("aria-label")!));
+  expect(names).toHaveLength(30);
+  for (const role of names) {
     const count = page.getByRole("group", { name: role, exact: true }).getByRole("status");
     const target = wanted[role] ?? 0;
     for (let now = Number(await count.innerText()); now !== target; now += now < target ? 1 : -1) {

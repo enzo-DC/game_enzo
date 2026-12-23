@@ -1,4 +1,4 @@
-import { wolves } from "../state";
+import { prey, wolves } from "../state";
 import type { RoleSheet } from "../types";
 
 export const loupGarou: RoleSheet = {
@@ -21,7 +21,7 @@ export const loupGarou: RoleSheet = {
       sleep: "Les Loups-Garous se rendorment.",
       choice: (state) => ({
         type: "players",
-        from: state.alive.filter((id) => state.camps[id] !== "loups"),
+        from: prey(state),
         min: 0,
         max: 1,
       }),

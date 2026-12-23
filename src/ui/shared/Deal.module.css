@@ -1,0 +1,52 @@
+.turn {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 1rem;
+}
+
+.title {
+  font-size: 1.5rem;
+  text-align: center;
+}
+
+.table {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-block: auto;
+}
+
+.pick {
+  inline-size: 4rem;
+  aspect-ratio: 5 / 7;
+  padding: 0;
+  border: 0;
+  border-radius: 0.7rem;
+  background: none;
+}
+
+.pick:disabled {
+  visibility: hidden;
+}
+
+/* Place réservée : le bouton ne décale rien en apparaissant. */
+.next {
+  min-block-size: 3.5rem;
+  margin-block-start: auto;
+}
+
+.pass {
+  display: grid;
+  flex: 1;
+  align-content: center;
+  justify-items: center;
+  gap: 1rem;
+  text-align: center;
+}
+
+.name {
+  font-size: clamp(2.25rem, 12vw, 3.5rem);
+  overflow-wrap: anywhere;
+}

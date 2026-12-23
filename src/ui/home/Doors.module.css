@@ -1,0 +1,122 @@
+.hall {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  align-items: end;
+  margin-block: auto;
+}
+
+.door {
+  display: grid;
+  justify-items: center;
+  color: inherit;
+  text-align: center;
+  text-decoration: none;
+  border-radius: 0.75rem;
+}
+
+.club {
+  --glow: #ff6cb0;
+}
+
+.cottage {
+  --glow: #b9d2ea;
+}
+
+.sign {
+  margin-block-end: 0.9rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.club .sign {
+  font-family: var(--font-neon);
+  font-size: clamp(1.5rem, 7.4vw, 2.1rem);
+  color: #ffd3e7;
+  text-shadow:
+    0 0 6px #ff6cb0,
+    0 0 22px #ff2f8f;
+}
+
+.cottage .sign {
+  font-family: var(--font-gothic);
+  font-weight: 600;
+  font-size: clamp(1.8rem, 8.8vw, 2.5rem);
+  color: #eaf1e4;
+}
+
+/* La lumière est derrière la porte : on la voit dessous, puis en grand quand elle s'ouvre. */
+.frame {
+  position: relative;
+  display: block;
+  /* Deux portes et un écart doivent tenir en largeur, et la page en hauteur. */
+  inline-size: min(100%, 24dvh, 10.7rem);
+  aspect-ratio: 160 / 330;
+  background: var(--glow);
+  border-radius: 6px;
+  perspective: 700px;
+}
+
+.cottage .frame {
+  border-radius: 999px 999px 0 0;
+}
+
+.frame::after {
+  content: "";
+  position: absolute;
+  inset: 100% -8% auto;
+  block-size: 2.6rem;
+  background: linear-gradient(var(--glow), transparent);
+  clip-path: polygon(9% 0, 91% 0, 100% 100%, 0 100%);
+  opacity: 0.45;
+}
+
+.leaf {
+  display: block;
+  inline-size: 100%;
+  block-size: calc(100% - 4px);
+  transform-origin: left;
+  transition: transform 260ms ease-out;
+}
+
+.door:active .leaf,
+.door:focus-visible .leaf {
+  transform: rotateY(-34deg);
+}
+
+@media (hover: hover) {
+  .door:hover .leaf {
+    transform: rotateY(-34deg);
+  }
+}
+
+.eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink 6s infinite;
+}
+
+@keyframes blink {
+  0%,
+  95%,
+  100% {
+    transform: scaleY(1);
+  }
+  97.5% {
+    transform: scaleY(0.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eyes {
+    animation: none;
+  }
+}
+
+.pitch {
+  position: relative;
+  margin-block-start: 2.9rem;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.25;
+}

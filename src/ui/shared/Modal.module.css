@@ -1,0 +1,24 @@
+.modal {
+  inline-size: min(100% - 2rem, 26rem);
+  max-block-size: calc(100dvh - 2rem);
+  padding: 1.25rem;
+  border: 2px solid var(--line);
+  border-radius: 1.25rem;
+  background: var(--surface);
+  color: var(--text);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.modal[open] {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.modal::backdrop {
+  background: rgb(8 5 14 / 0.75);
+}
+
+.title {
+  font-size: 1.5rem;
+}

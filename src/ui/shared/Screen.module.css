@@ -1,0 +1,50 @@
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  min-block-size: 100dvh;
+  padding: max(0.75rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
+    max(1.25rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  background: var(--bg);
+  color: var(--text);
+}
+
+.screen > * {
+  inline-size: 100%;
+  max-inline-size: 34rem;
+  margin-inline: auto;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.back {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 3rem;
+  block-size: 3rem;
+  margin-inline-start: -0.75rem;
+  color: inherit;
+  border-radius: 50%;
+}
+
+.title {
+  font-size: 1.75rem;
+  font-weight: 750;
+}
+
+[data-world="undercover"] .title {
+  font-family: var(--font-neon);
+  font-weight: 400;
+  color: var(--accent);
+}
+
+[data-world="loup-garou"] .title {
+  font-family: var(--font-gothic);
+  font-weight: 600;
+  font-size: 2.25rem;
+}

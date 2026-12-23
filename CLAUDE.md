@@ -12,7 +12,8 @@ App web en français pour jouer à l'Undercover et au Loup-Garou avec un seul t�
 - `npm test` : tests de logique (Vitest)
 - `npm run typecheck`, `npm run lint`
 - `npm run build` : export statique dans `out/`, puis génération de `out/sw.js`
-- `npm run e2e` : construit une version de test dans `out/` et lance Playwright (Chrome et Safari mobiles). Relancer `npm run build` avant toute mise en ligne.
+- `npm run e2e` : construit une version de test dans `out-e2e/` et lance Playwright (Chrome et Safari mobiles)
+- `npm run preview` : sert `out/` sur http://127.0.0.1:4173
 
 ## Organisation
 
@@ -29,3 +30,9 @@ App web en français pour jouer à l'Undercover et au Loup-Garou avec un seul t�
 - Rien ne doit trahir une carte vue de loin : même fond, même durée, pas de son ni de vibration propres à un rôle.
 - Boutons de 48 px minimum, utilisable à 360 px de large.
 - Test d'abord pour toute règle de jeu.
+
+## Tests navigateur
+
+- Importer `test` depuis `tests/e2e/test.ts`, qui sert `out-e2e/` depuis le disque : sous Windows, un vrai serveur peut se figer plusieurs secondes à chaque connexion fermée.
+- Une page `page.e2e.tsx` n'existe que dans la version de test (exemple : `/demo-distribution/`).
+- `scripts/build-sw.mjs` corrige aussi des noms de fichiers mal exportés par Next.js sous Windows : toujours passer par `npm run build`.

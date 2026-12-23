@@ -1,0 +1,89 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { currentPlayer, markSeen, pickCard, type DealState } from "@/lib/deal";
+import type { Player } from "@/lib/players";
+import { CardBack } from "./CardBack";
+import styles from "./Deal.module.css";
+import { PassPhone } from "./PassPhone";
+import { SecretCard } from "./SecretCard";
+
+type Props = {
+  players: readonly Player[];
+  /** Nombre de cartes sur la table, déjà mélangées par le jeu. */
+  cardCount: number;
+  deal: DealState;
+  onChange: (deal: DealState) => void;
+  renderCard: (card: number, player: Player) => React.ReactNode;
+};
+
+/** Fait tourner le téléphone jusqu'à ce que chacun ait vu sa carte. */
+export function Deal({ players, cardCount, deal, onChange, renderCard }: Props) {
+  const player = currentPlayer(players, deal);
+  if (!player) return null;
+  return (
+    <Turn
+      key={player.id}
+      player={player}
+      isLast={deal.seen.length === players.length - 1}
+      cardCount={cardCount}
+      deal={deal}
+      onChange={onChange}
+      renderCard={renderCard}
+    />
+  );
+}
+
+type TurnProps = Omit<Props, "players"> & { player: Player; isLast: boolean };
+
+function Turn({ player, isLast, cardCount, deal, onChange, renderCard }: TurnProps) {
+  const [ready, setReady] = useState(false);
+  const [seen, setSeen] = useState(false);
+  const card = deal.picks[player.id];
+
+  // Page restaurée par le bouton retour : on repasse par « Passe le téléphone ».
+  useEffect(() => {
+    const reset = () => setReady(false);
+    window.addEventListener("pagehide", reset);
+    return () => window.removeEventListener("pagehide", reset);
+  }, []);
+
+  if (!ready) return <PassPhone player={player} onReady={() => setReady(true)} />;
+
+  if (card === undefined) {
+    const taken = new Set(Object.values(deal.picks));
+    return (
+      <section className={styles.turn}>
+        <h2 className={styles.title}>{player.name}, choisis une carte</h2>
+        <div className={styles.table}>
+          {Array.from({ length: cardCount }, (_, index) => (
+            <button
+              key={index}
+              type="button"
+              className={styles.pick}
+              disabled={taken.has(index)}
+              aria-label={`Carte ${index + 1}`}
+              onClick={() => onChange(pickCard(deal, player.id, index))}
+            >
+              <CardBack />
+            </button>
+          ))}
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className={styles.turn}>
+      <h2 className={styles.title}>La carte de {player.name}</h2>
+      <SecretCard onSeen={() => setSeen(true)}>{renderCard(card, player)}</SecretCard>
+      <div className={styles.next}>
+        {seen && (
+          <button type="button" className="btn btn-wide" onClick={() => onChange(markSeen(deal, player.id))}>
+            {isLast ? "J’ai vu, on commence" : "J’ai vu, au suivant"}
+          </button>
+        )}
+      </div>
+    </section>
+  );
+}

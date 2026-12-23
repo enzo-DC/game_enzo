@@ -1,0 +1,21 @@
+.home {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-block-size: 100dvh;
+  max-inline-size: 34rem;
+  margin-inline: auto;
+  padding: max(1.5rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
+    max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+}
+
+.title {
+  font-size: 1.75rem;
+  font-weight: 750;
+  text-align: center;
+}
+
+.footer {
+  display: grid;
+  gap: 0.5rem;
+}

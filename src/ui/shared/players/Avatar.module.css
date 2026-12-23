@@ -1,0 +1,24 @@
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 2.75rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--line);
+  color: var(--text);
+  font-weight: 750;
+  font-size: 1.25rem;
+  overflow: hidden;
+}
+
+.avatar img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.large {
+  inline-size: 8rem;
+  font-size: 3.5rem;
+}

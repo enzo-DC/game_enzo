@@ -35,14 +35,14 @@ Plan volontairement court, à la demande du projet. Référence : `docs/cahier-d
 
 Chaque tâche finit par ses tests au vert et un commit local.
 
-- [ ] **1. Projet.** Next.js, Vitest, Playwright, `.gitignore`, `CLAUDE.md`. Vérification : build, lint, types.
-- [ ] **2. Logique.** Test d'abord. `random.ts` : `randomInt(max)`, `shuffle(list)`. `players.ts` : ajouter, renommer, déplacer, activer, supprimer. Cas testés : nom vide, espaces, doublon sans tenir compte des majuscules, 16 caractères maximum, mélange sans perte.
-- [ ] **3. Stockage.** Test d'abord. Joueurs, réglages, partie en cours par jeu, « Tout effacer ». Demande de stockage persistant.
-- [ ] **4. Accueil et style.** Deux portes vers les jeux, accès aux joueurs. Boutons de 48 px minimum, animations réduites si demandé.
-- [ ] **5. Joueurs.** Ajout rapide, ordre par glisser et par flèches, absents, photo optionnelle avec retour à l'initiale. Test : tout est conservé après rechargement.
-- [ ] **6. Distribution secrète.** Passage, choix d'une carte, appui maintenu. Tests : cachée au relâchement, au changement d'app et au bouton retour ; « suivant » absent avant d'avoir vu ; même apparence pour toutes les cartes. Une page de démonstration réservée aux tests, absente du build final.
-- [ ] **7. Installation et hors ligne.** Manifeste, icônes, service worker, conseil d'installation iPhone, écran allumé. Test : première visite, coupure du réseau, puis ouverture de chaque page.
-- [ ] **8. Vérification finale.** Tous les tests, captures à 360 et 390 px, relecture face aux sections 2 et 3.
+- [x] **1. Projet.** Next.js, Vitest, Playwright, `.gitignore`, `CLAUDE.md`. Vérification : build, lint, types.
+- [x] **2. Logique.** Test d'abord. `random.ts` : `randomInt(max)`, `shuffle(list)`. `players.ts` : ajouter, renommer, déplacer, activer, supprimer. Cas testés : nom vide, espaces, doublon sans tenir compte des majuscules, 16 caractères maximum, mélange sans perte.
+- [x] **3. Stockage.** Test d'abord. Joueurs, réglages, partie en cours par jeu, « Tout effacer ». Demande de stockage persistant.
+- [x] **4. Accueil et style.** Deux portes vers les jeux, accès aux joueurs. Boutons de 48 px minimum, animations réduites si demandé.
+- [x] **5. Joueurs.** Ajout rapide, ordre par glisser et par flèches, absents, photo optionnelle avec retour à l'initiale. Test : tout est conservé après rechargement.
+- [x] **6. Distribution secrète.** Passage, choix d'une carte, appui maintenu. Tests : cachée au relâchement, au changement d'app et au bouton retour ; « suivant » absent avant d'avoir vu ; même apparence pour toutes les cartes. Une page de démonstration réservée aux tests, absente du build final.
+- [x] **7. Installation et hors ligne.** Manifeste, icônes, service worker, conseil d'installation iPhone, écran allumé. Test : première visite, coupure du réseau, puis ouverture de chaque page.
+- [x] **8. Vérification finale.** Tous les tests, captures à 360 et 390 px, relecture face aux sections 2 et 3.
 
 ## Hors de cette étape
 

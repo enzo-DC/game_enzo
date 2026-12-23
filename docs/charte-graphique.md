@@ -40,6 +40,13 @@ L'app ressemble à des feuilles de couleur coupées aux ciseaux et posées les u
 - Vérifier chaque dessin en grand et à 56 px.
 - Une tête se détache toujours sur la couleur de son propre papier.
 
+## Mouvement
+
+- Environ 12 poses par seconde : courbes `--poses-slide`, `--poses-jump` et `--poses-short` dans `globals.css`. Jamais de fondu : du papier n'est pas transparent.
+- Entrées en scène : classes de `src/ui/motion/enter.module.css`, avec `at(ms)` pour le départ et `wait(ms)` pour faire attendre une scène.
+- Un bouton principal ne bouge pas à l'arrivée d'un écran : on peut toujours le toucher tout de suite.
+- Rien ne bouge si le téléphone demande moins d'animations.
+
 ## Secret
 
 - Undercover : le même visage pour tous, col relevé sur la carte cachée.

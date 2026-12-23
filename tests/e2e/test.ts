@@ -1,8 +1,11 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { test as base } from "@playwright/test";
+import { test as base, type Page } from "@playwright/test";
 
 export { expect } from "@playwright/test";
+
+/** Attend la fin des animations. Image par image, un élément en mouvement paraît immobile entre deux poses. */
+export const settle = (page: Page) => page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running"));
 
 /**
  * Sert les pages depuis `out-e2e/` sans passer par le réseau : sur certains PC Windows,

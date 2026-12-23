@@ -20,6 +20,12 @@
   --edge-2: polygon(0 0, 58% 5px, 100% 8px, 100% 100%, 0 100%);
   --edge-3: polygon(0 5px, 30% 0, 100% 6px, 100% 100%, 0 100%);
 
+  /* Mouvement image par image, comme du papier déplacé à la main : chaque pose tient environ 83 ms.
+     Le 0 du début : tant que son tour n'est pas venu, un élément reste à son départ. */
+  --poses-slide: linear(0 0% 0.1%, 0.34 0.1% 20%, 0.68 20% 40%, 0.88 40% 60%, 0.97 60% 80%, 1 80% 100%);
+  --poses-jump: linear(0 0% 0.1%, 0.32 0.1% 17%, 0.76 17% 33%, 1.05 33% 50%, 1.08 50% 67%, 0.98 67% 83%, 1 83% 100%);
+  --poses-short: linear(0 0% 0.1%, 0.4 0.1% 33%, 0.85 33% 67%, 1 67% 100%);
+
   --side: 1rem;
   --gap: 1rem;
   --bg: var(--rose);
@@ -322,11 +328,16 @@ input[type="checkbox"]:focus-visible {
   white-space: nowrap;
 }
 
+/* L'accueil ne s'anime qu'à l'ouverture de l'app : voir ui/motion/Motion.tsx. */
+:root[data-opened] [data-opening] * {
+  animation: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
+    animation: none !important;
+    transition: none !important;
   }
 }

@@ -20,3 +20,34 @@
   clip-path: polygon(-10% 80%, 48% 57%, 56% 66%, 110% 42%, 110% 110%, -10% 110%);
   transform: translate(-4%, 4%) rotate(-3deg);
 }
+
+/* Les ciseaux entrent par la droite, suivent la ligne de coupe, puis les deux morceaux se séparent. */
+.scissors {
+  position: absolute;
+  inset-block-start: 61%;
+  inset-inline-start: 50%;
+  z-index: 1;
+  inline-size: 130%;
+  translate: -50% -50%;
+  rotate: -18deg;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .halves[data-snip] .scissors {
+    animation: cross 830ms steps(10, end) var(--wait, 0ms);
+  }
+
+  .blade {
+    animation: snip 208ms steps(1, end) var(--wait, 0ms) 4;
+  }
+
+  .halves[data-snip] :is(.top, .bottom) {
+    animation: part 330ms var(--poses-jump) calc(var(--wait, 0ms) + 620ms) backwards;
+  }
+}
+
+@keyframes cross { from { opacity: 1; transform: translateX(130%); } to { opacity: 1; transform: translateX(-135%); } }
+@keyframes snip { from { transform: rotate(-17deg); } 60% { transform: rotate(-1deg); } }
+@keyframes part { from { transform: none; } }

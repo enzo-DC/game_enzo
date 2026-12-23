@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Londrina_Solid, Schibsted_Grotesk } from "next/font/google";
+import { Motion } from "@/ui/motion/Motion";
 import { ServiceWorker } from "@/ui/shared/ServiceWorker";
 import "./globals.css";
 
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="fr" className={`${body.variable} ${title.variable}`}>
       <body>
         {children}
+        <Motion />
         <ServiceWorker />
       </body>
     </html>

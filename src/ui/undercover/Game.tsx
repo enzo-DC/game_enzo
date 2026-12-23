@@ -5,6 +5,9 @@ import { useState } from "react";
 import { wordFor, type State } from "@/engine/undercover/game";
 import type { Player } from "@/lib/players";
 import { Cut } from "@/ui/art/Cut";
+import { at, enter } from "@/ui/motion/enter";
+import { useSound } from "@/ui/motion/sound";
+import { SoundToggle } from "@/ui/motion/SoundToggle";
 import { Deal } from "@/ui/shared/Deal";
 import { KeepAwake } from "@/ui/shared/KeepAwake";
 import { Modal } from "@/ui/shared/Modal";
@@ -102,6 +105,7 @@ export function Game({ game, state, onSetup }: Props) {
           {state.phase !== "end" && <p>Si tu reviens à l’accueil, tu pourras la reprendre plus tard.</p>}
           <button type="button" className="btn btn-wide" onClick={() => setQuitting(false)}>Continuer à jouer</button>
           <Link href="/" className="btn btn-wide btn-quiet">Revenir à l’accueil</Link>
+          <SoundToggle />
           <button type="button" className="btn btn-wide btn-danger" onClick={onSetup}>Abandonner la partie</button>
         </Modal>
       )}
@@ -121,14 +125,15 @@ function Word({ state, id }: { state: State; id: string }) {
 
 function Out({ state, player, onNext }: { state: State; player: Player | null; onNext: () => void }) {
   const role = player && state.roles[player.id];
+  useSound(player ? "ciseaux" : null);
   return (
     <>
     <section className={styles.center}>
       {player && role ? (
         <>
-          <Avatar player={player} large out />
-          <Cut size={3}>{`${player.name} quitte la partie`}</Cut>
-          <p className={styles.big}>
+          <Avatar player={player} large out snip />
+          <Cut size={3} className={enter.show} style={at(700)}>{`${player.name} quitte la partie`}</Cut>
+          <p className={`${styles.big} ${enter.show}`} style={at(860)}>
             {role === "white" ? "Mister White a raté son mot." : state.config.revealRoles ? `Son rôle : ${roleName[role]}` : "Son rôle reste secret."}
           </p>
         </>

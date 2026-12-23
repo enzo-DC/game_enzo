@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { currentPlayer, type DealState } from "@/lib/deal";
 import type { Player } from "@/lib/players";
 import { Cut } from "@/ui/art/Cut";
+import { at, enter } from "@/ui/motion/enter";
 import { CardBack } from "./CardBack";
 import styles from "./Deal.module.css";
 import { PassPhone } from "./PassPhone";
@@ -65,7 +66,8 @@ function Turn({ player, isLast, cardCount, deal, onPick, onSeen, renderCard, loo
             <button
               key={index}
               type="button"
-              className={styles.pick}
+              className={`${styles.pick} ${enter.thrown}`}
+              style={at(index * Math.min(55, 440 / cardCount))}
               disabled={taken.has(index)}
               aria-label={`Carte ${index + 1}`}
               onClick={() => onPick(player.id, index)}

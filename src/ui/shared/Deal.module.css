@@ -66,6 +66,8 @@
   flex: 1;
   flex-direction: column;
   padding-block-start: 0.5rem;
+  /* La tête arrive de sous le bouton : rien ne dépasse plus bas. */
+  clip-path: inset(-100dvh -100vw calc(2px - max(1.25rem, env(safe-area-inset-bottom))));
   font-size: 1.25rem;
   font-weight: 700;
 }
@@ -111,7 +113,7 @@
   inline-size: 100%;
 }
 
-.portrait > span {
+.portrait > div:not(.bust) {
   align-self: center;
 }
 

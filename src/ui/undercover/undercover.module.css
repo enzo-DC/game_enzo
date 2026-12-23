@@ -337,3 +337,8 @@
 .winner {
   color: var(--blanc);
 }
+
+.star > * {
+  display: block;
+  inline-size: 100%;
+}

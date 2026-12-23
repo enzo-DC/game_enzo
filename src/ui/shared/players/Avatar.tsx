@@ -10,6 +10,8 @@ type Props = {
   large?: boolean;
   /** Ce joueur a quitté la partie. */
   out?: boolean;
+  /** Il vient de la quitter : on voit le coup de ciseaux. */
+  snip?: boolean;
 };
 
 /** Une ancienne partie sauvegardée n'a pas de tête : on en déduit une du nom, toujours la même. */
@@ -17,7 +19,7 @@ export const faceOf = ({ face, name }: Pick<Player, "name" | "face">) =>
   faces[(face ?? [...name].reduce((sum, c) => sum + c.codePointAt(0)!, 0)) % faces.length];
 
 /** Photo ou tête dessinée, sur sa feuille de couleur. Décoratif : le nom est toujours écrit à côté. */
-export function Avatar({ player, large = false, out = false }: Props) {
+export function Avatar({ player, large = false, out = false, snip }: Props) {
   const { field, shapes } = faceOf(player);
   const sheet = (
     <span className={styles.sheet} style={{ background: `var(--${field})` }} data-field={player.photo ? undefined : field}>
@@ -32,7 +34,7 @@ export function Avatar({ player, large = false, out = false }: Props) {
   );
   return (
     <span className={`${styles.avatar} ${large ? styles.large : ""}`} aria-hidden="true">
-      {out ? <Halves>{sheet}</Halves> : sheet}
+      {out ? <Halves snip={snip}>{sheet}</Halves> : sheet}
     </span>
   );
 }

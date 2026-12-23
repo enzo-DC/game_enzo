@@ -9,6 +9,7 @@ import { Art, Shapes } from "@/ui/art/Art";
 import { Cut } from "@/ui/art/Cut";
 import { disc, type Drawing } from "@/ui/art/paper";
 import { symbol } from "@/ui/art/scenes";
+import { SoundToggle } from "@/ui/motion/SoundToggle";
 import { Deal } from "@/ui/shared/Deal";
 import { KeepAwake } from "@/ui/shared/KeepAwake";
 import { Modal } from "@/ui/shared/Modal";
@@ -16,9 +17,10 @@ import { PassPhone } from "@/ui/shared/PassPhone";
 import { Screen } from "@/ui/shared/Screen";
 import { SecretCard } from "@/ui/shared/SecretCard";
 import { End } from "./End";
+import { Interlude, type Scene } from "./Interlude";
 import { Ready } from "./Ready";
 import { RoleCard } from "./RoleCard";
-import { phasesOf, StepView } from "./StepView";
+import { devouring, phasesOf, StepView } from "./StepView";
 import { TableView } from "./TableView";
 import type { WolfGame } from "./useWolfGame";
 import styles from "./werewolf.module.css";
@@ -35,6 +37,9 @@ export function Game({ game, state, onSetup }: Props) {
   const [table, setTable] = useState(false);
   const [reviewing, setReviewing] = useState<string | null>(null);
   const [quitting, setQuitting] = useState(false);
+  const [scene, setScene] = useState<Scene | null>(null);
+  /** Écran déjà vu, retrouvé en fermant la table : il ne rejoue pas son animation. */
+  const [calm, setCalm] = useState("");
   const [saved, setFlow] = useState<Flow | null>(null);
 
   const player = (id: string): Player => game.players.find((p) => p.id === id)!;
@@ -43,10 +48,15 @@ export function Game({ game, state, onSetup }: Props) {
   const key = `${game.events.length}-${step?.id}`;
   const flow = saved?.key === key ? saved : { key, index: 0, picked: [] };
   const { stage } = state;
+  const shown = `${key}-${flow.index}`;
+  // Le narrateur lit la nuit avant de réveiller le village : l'écran reste sombre.
+  const asleep = stage === "nuit" || (step?.key === "matin" && flow.index === 0);
   const playing = (stage === "nuit" || stage === "jour") && narrator && !reviewing;
 
   function next(picked: readonly string[]) {
     if (!step) return;
+    if (step.key === "matin" && flow.index === 0) setScene({ id: game.events.length, name: "aube" });
+    if (devouring.includes(step.key) && step.choice.type === "players" && picked.length) setScene({ id: game.events.length, name: "gueule", prey: player(picked[0]) });
     if (flow.index < phasesOf(step).length - 1) setFlow({ key, index: flow.index + 1, picked });
     else {
       setFlow(null);
@@ -65,6 +75,11 @@ export function Game({ game, state, onSetup }: Props) {
       game.undo();
     } else if (flow.index > 0) setFlow({ ...flow, index: flow.index - 1 });
     else game.undo();
+  }
+
+  function closeTable() {
+    setCalm(shown);
+    setTable(false);
   }
 
   function content() {
@@ -108,13 +123,14 @@ export function Game({ game, state, onSetup }: Props) {
           player={player}
           onSend={game.send}
           onReview={(id) => { setTable(false); setReviewing(id); }}
-          onClose={() => setTable(false)}
+          onClose={closeTable}
         />
       );
     }
     return (
       <StepView
-        key={`${key}-${flow.index}`}
+        key={shown}
+        fresh={calm !== shown}
         state={state}
         step={step!}
         phase={phasesOf(step!)[flow.index]}
@@ -128,7 +144,7 @@ export function Game({ game, state, onSetup }: Props) {
     );
   }
 
-  const title = table && playing ? "La table" : stage === "cartes" ? "Les cartes" : stage === "fin" ? "Fin" : `${stage === "nuit" ? "Nuit" : "Jour"} ${state.night.number}`;
+  const title = table && playing ? "La table" : stage === "cartes" ? "Les cartes" : stage === "fin" ? "Fin" : `${asleep ? "Nuit" : "Jour"} ${state.night.number}`;
   const actions = (playing && !table) || stage === "fin" ? (
     <>
       {(game.canUndo || flow.index > 0) && <button type="button" className="paper" onClick={undo}>Annuler</button>}
@@ -140,18 +156,20 @@ export function Game({ game, state, onSetup }: Props) {
     <Screen
       title={title}
       world="loup-garou"
-      day={stage === "jour"}
+      day={stage === "jour" && !asleep}
       actions={actions}
-      onBack={() => (table && playing ? setTable(false) : reviewing ? (setReviewing(null), setNarrator(false)) : setQuitting(true))}
+      onBack={() => (table && playing ? closeTable() : reviewing ? (setReviewing(null), setNarrator(false)) : setQuitting(true))}
     >
       {game.unsaved && <p role="alert" className={styles.problem}>Le téléphone n’arrive pas à sauvegarder. Ne ferme pas l’app avant la fin.</p>}
       {content()}
+      {scene && <Interlude key={`${scene.name}-${scene.id}`} scene={scene} onDone={() => setScene(null)} />}
       {stage !== "fin" && <KeepAwake quiet={playing} />}
       {quitting && (
         <Modal title="Quitter la partie ?" onClose={() => setQuitting(false)}>
           {stage !== "fin" && <p>Si tu reviens à l’accueil, tu pourras la reprendre plus tard.</p>}
           <button type="button" className="btn btn-wide" onClick={() => setQuitting(false)}>Continuer à jouer</button>
           <Link href="/" className="btn btn-wide btn-quiet">Revenir à l’accueil</Link>
+          <SoundToggle />
           <button type="button" className="btn btn-wide btn-danger" onClick={onSetup}>Abandonner la partie</button>
         </Modal>
       )}

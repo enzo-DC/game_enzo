@@ -4,6 +4,8 @@
   min-block-size: 100dvh;
   max-inline-size: 34rem;
   margin-inline: auto;
+  /* Les affiches arrivent des deux côtés. */
+  overflow: clip;
 }
 
 /* Le logo est sur la feuille du dessus : son ombre tombe sur la première affiche. */
@@ -32,4 +34,15 @@
   padding: 0.5rem 1rem max(0.25rem, env(safe-area-inset-bottom));
   background: var(--blanc);
   clip-path: polygon(0 0.5rem, 58% 0, 100% 0.4rem, 100% 100%, 0 100%);
+}
+
+.extras {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-evenly;
+  gap: 0 1rem;
+}
+
+.extras > * {
+  padding-inline: 0.5rem;
 }

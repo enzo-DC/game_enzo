@@ -17,17 +17,38 @@ const face: Drawing = [
 const open: Drawing = [
   ["encre", "M0,520 L14,488 L46,494 L206,700 L190,844 L0,844Z M390,508 L376,484 L346,488 L206,700 L222,844 L390,844Z"],
 ];
-const closed: Drawing = [
-  ["ombre", "M0,330 L30,312 L206,352 L356,304 L390,322 L390,900 L0,900Z"],
-  ["encre", "M0,340 L30,322 L206,362 L356,314 L390,332 L390,900 L0,900Z"],
+const closedLeft: Drawing = [
+  ["ombre", "M0,330 L30,312 L206,352 L206,900 L0,900Z"],
+  ["encre", "M0,340 L30,322 L206,362 L208,900 L0,900Z"],
+];
+const closedRight: Drawing = [
+  ["ombre", "M206,352 L356,304 L390,322 L390,900 L206,900Z"],
+  ["encre", "M206,362 L356,314 L390,332 L390,900 L206,900Z"],
   ["vermillon", "M206,362 L212,361 L214,900 L204,900Z"],
 ];
+const BOX = "0 196 390 560";
 
 export function SpyHat() {
   return <Art box="0 40 390 190" className={styles.hat}><Shapes of={hat} /></Art>;
 }
 
-/** Même visage pour tous : ni la couleur ni le dessin ne disent un rôle. */
-export function SpyFace({ shut }: { shut: boolean }) {
-  return <Art box="0 196 390 560" fit="xMidYMin slice" className={styles.spy}><Shapes of={face} /><Shapes of={shut ? closed : open} /></Art>;
+/** Même visage pour tous : ni la couleur ni le dessin ne disent un rôle. `closing` : le manteau vient de se refermer. */
+export function SpyFace({ shut, closing = false }: { shut: boolean; closing?: boolean }) {
+  const move = (side: string) => (closing ? `${side} ${styles.closes}` : undefined);
+  return (
+    <Art box={BOX} fit="xMidYMin slice" className={styles.spy}>
+      <Shapes of={face} />
+      {shut ? <><Shapes of={closedLeft} className={move(styles.coatLeft)} /><Shapes of={closedRight} className={move(styles.coatRight)} /></> : <Shapes of={open} />}
+    </Art>
+  );
+}
+
+/** Le manteau qui s'écarte devant le mot, puis disparaît. */
+export function SpyCoat() {
+  return (
+    <Art box={BOX} fit="xMidYMin slice" className={`${styles.spy} ${styles.coat}`}>
+      <Shapes of={closedLeft} className={`${styles.coatLeft} ${styles.opens}`} />
+      <Shapes of={closedRight} className={`${styles.coatRight} ${styles.opens}`} />
+    </Art>
+  );
 }

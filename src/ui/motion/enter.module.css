@@ -1,0 +1,97 @@
+/*
+ * Mouvements en papier découpé : environ 12 poses par seconde (courbes `--poses-*` dans globals.css).
+ * `--at` : départ dans la scène. `--wait` : attente de toute la scène. Seul le départ est décrit : l'arrivée est la place normale.
+ * Rien ne bouge si le téléphone demande moins d'animations.
+ */
+.left,
+.right,
+.above,
+.below,
+.disc,
+.jump,
+.letter,
+.thrown,
+.show {
+  animation: 415ms var(--poses-slide) calc(var(--wait, 0ms) + var(--at, 0ms)) backwards;
+}
+
+.left { animation-name: left; }
+.right { animation-name: right; }
+.above { animation-name: above; }
+.below { animation-name: below; }
+.disc { animation-name: disc; }
+.thrown { animation-name: thrown; }
+
+.jump {
+  animation-name: below;
+  animation-duration: 500ms;
+  animation-timing-function: var(--poses-jump);
+}
+
+.letter {
+  animation-name: letter;
+  animation-duration: 330ms;
+  animation-timing-function: var(--poses-jump);
+}
+
+.show {
+  animation-name: show;
+  animation-duration: 166ms;
+}
+
+.thrown:nth-child(even) {
+  --from: -34vw;
+  --turn: -160deg;
+}
+
+/* Dans un dessin, chaque morceau tourne autour de son propre milieu. */
+svg :is(.left, .right, .above, .below, .disc, .jump, .letter) {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+@keyframes left { from { transform: translateX(-115%) rotate(-6deg); } }
+@keyframes right { from { transform: translateX(115%) rotate(6deg); } }
+@keyframes above { from { transform: translateY(-140%) rotate(-16deg); } }
+@keyframes below { from { transform: translateY(115%) rotate(-6deg); } }
+@keyframes disc { from { transform: scale(0) rotate(-80deg); } }
+/* `visibility` et non `opacity` : du papier n'est jamais transparent. */
+@keyframes letter { from { visibility: hidden; transform: translateY(-90%) rotate(-14deg); } }
+@keyframes thrown { from { transform: translate(var(--from, 34vw), 95dvh) rotate(var(--turn, 150deg)); } }
+@keyframes show { from { visibility: hidden; } }
+
+/* Bouts de papier de la victoire : ils traversent l'écran et s'en vont. */
+.confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti > span {
+  position: absolute;
+  inset-block-start: -2rem;
+  inline-size: 0.8rem;
+  block-size: 0.65rem;
+  clip-path: polygon(0 12%, 92% 0, 100% 80%, 14% 100%);
+  animation: fall 1900ms steps(23, end) calc(500ms + var(--at)) backwards;
+  /* Après la chute, le papier reste hors de l'écran. */
+  visibility: hidden;
+}
+
+.confetti > :nth-child(3n) {
+  clip-path: polygon(0 0, 100% 15%, 40% 100%);
+}
+
+@keyframes fall {
+  from { visibility: visible; transform: translate(0, 0) rotate(0); }
+  50% { transform: translate(var(--drift), 55dvh) rotate(200deg); }
+  to { visibility: visible; transform: translate(0, 112dvh) rotate(430deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .left, .right, .above, .below, .disc, .jump, .letter, .thrown, .show, .confetti > span {
+    animation: none;
+  }
+}

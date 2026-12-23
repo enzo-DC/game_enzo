@@ -6,8 +6,9 @@ const draw = (shape: Shape, i: number): React.ReactNode =>
   isPath(shape) ? <path key={i} fill={inks[shape[0]]} d={shape[1]} /> : <g key={i} transform={shape.at}>{shape.of.map(draw)}</g>;
 
 /** Formes seules, à poser dans un `<svg>`. */
-export function Shapes({ of, at }: { of: Drawing; at?: string }) {
-  return <g transform={at}>{of.map(draw)}</g>;
+export function Shapes({ of, at, className, style }: { of: Drawing; at?: string; /** Mouvement : voir `ui/motion`. */ className?: string; style?: React.CSSProperties }) {
+  // Une animation remplacerait l'attribut `transform` : elle a son propre groupe.
+  return <g transform={at}>{className ? <g className={className} style={style}>{of.map(draw)}</g> : of.map(draw)}</g>;
 }
 
 type Props = {

@@ -3,6 +3,9 @@ import type { Player } from "@/lib/players";
 import { Art, Shapes } from "@/ui/art/Art";
 import { Cut } from "@/ui/art/Cut";
 import { disc, type Drawing } from "@/ui/art/paper";
+import { Confetti } from "@/ui/motion/Confetti";
+import { at, enter } from "@/ui/motion/enter";
+import { useSound } from "@/ui/motion/sound";
 import { Avatar, Head } from "@/ui/shared/players/Avatar";
 import { roleName } from "./roleName";
 import styles from "./undercover.module.css";
@@ -12,6 +15,7 @@ const sun: Drawing = [["paille", disc(100, 100, 98, 44, 6)]];
 type Props = { state: State; player: (id: string) => Player; onReplay: () => void; onSetup: () => void };
 
 export function End({ state, player, onReplay, onSetup }: Props) {
+  useSound("victoire", 150);
   const { winner, roles, players, alive, history } = state;
   const last = state.lastOut ? player(state.lastOut).name : "";
   const won = (id: string) =>
@@ -19,8 +23,9 @@ export function End({ state, player, onReplay, onSetup }: Props) {
 
   return (
     <>
+      <Confetti />
       <section>
-        <Cut size={4.6} className={styles.winner}>
+        <Cut size={4.6} className={`${styles.winner} ${enter.left}`}>
           {winner === "white" ? "Mister White gagne" : winner === "civils" ? "Les Civils gagnent" : "Les infiltrés gagnent"}
         </Cut>
         <p className={styles.lead}>
@@ -31,8 +36,8 @@ export function End({ state, player, onReplay, onSetup }: Props) {
               : "Il ne reste plus assez de Civils pour les arrêter."}
         </p>
         <div className={styles.stage}>
-          <Art box="200 200" className={styles.sun}><Shapes of={sun} /></Art>
-          {players.filter(won).slice(0, 4).map(player).map((p) => <Head key={p.id} player={p} className={styles.star} />)}
+          <Art box="200 200" className={styles.sun}><Shapes of={sun} className={enter.disc} style={at(80)} /></Art>
+          {players.filter(won).slice(0, 4).map(player).map((p, i) => <div key={p.id} className={`${styles.star} ${enter.jump}`} style={at(250 + i * 100)}><Head player={p} /></div>)}
         </div>
       </section>
       <ul className={styles.results}>

@@ -9,5 +9,5 @@ export default defineConfig({
   reporter: "list",
   outputDir: "../../../test-results/audit-brut",
   globalTeardown: "./planches.ts",
-  use: { ...devices["Pixel 7"], viewport: { width: 360, height: 740 }, deviceScaleFactor: 2, baseURL: "http://127.0.0.1:4174", serviceWorkers: "block" },
+  use: { contextOptions: { reducedMotion: "reduce" }, ...devices["Pixel 7"], viewport: { width: 360, height: 740 }, deviceScaleFactor: 2, baseURL: "http://127.0.0.1:4174", serviceWorkers: "block" },
 });

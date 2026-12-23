@@ -75,7 +75,7 @@ Le téléphone passe dans un **ordre tiré au sort** à chaque distribution, pas
 3. **Appui maintenu** pour voir la carte. Elle se cache dès qu'on lâche, qu'on change d'app ou que l'écran se verrouille.
 4. « J'ai vu, au suivant » n'apparaît qu'après avoir vu la carte une fois.
 
-Aucun indice ne doit trahir le rôle vu de loin : même fond, même durée d'animation, pas de son ni de vibration propres à un rôle. Le bouton retour ne montre jamais la carte d'avant.
+Aucun indice ne doit trahir le rôle vu de loin : même fond, même durée d'animation, pas de son ni de vibration propres à un rôle. Les cartes secrètes et la nuit sont muettes. Le bouton retour ne montre jamais la carte d'avant.
 
 ### Pendant la partie
 - « Revoir ma carte », protégé par le même écran de passage.
@@ -89,6 +89,9 @@ Papier découpé : grandes feuilles de couleur, coins de travers, ombre nette. T
 - **Accueil et joueurs :** rose, deux grandes affiches vers les jeux.
 - **Undercover :** vermillon ; chapeau d'espion et col relevé.
 - **Loup-Garou :** aubergine la nuit, pour ne pas éclairer la pièce ; paille le jour.
+- **Animations :** image par image, comme du papier déplacé à la main, moins d'une seconde ou presque. Un appui les termine et compte normalement. Accueil (à l'ouverture seulement), passage du téléphone, cartes lancées, carte qui s'ouvre, joueur choisi, coup de ciseaux, gueule du loup, lever du jour, victoire.
+- **Sons :** ciseaux, coq du matin, fanfare de victoire. « Couper le son » est sur l'accueil et dans « Quitter la partie ? » ; le choix est gardé.
+- « Pour toi seulement » reste sombre : le jour se lève quand le narrateur réveille le village.
 - Gros boutons (48 px minimum), texte lisible à bout de bras et dans le noir, bon contraste, animations réduites si le téléphone le demande.
 
 ### Avant la partie

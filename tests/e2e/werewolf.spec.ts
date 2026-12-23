@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
-import { expect, test } from "./test";
+import { watchEffects } from "./spy";
+import { expect, settle, test } from "./test";
 
 const table = ["Ana", "Bob", "Cléo", "Dan", "Eva", "Fanny", "Gus", "Maximilien"];
 const button = (page: Page, name: string | RegExp) => page.getByRole("button", { name, exact: typeof name === "string" });
@@ -44,8 +45,8 @@ async function deal(page: Page) {
     seen.add(name);
     await tap(page, `Je suis ${name}`);
     await page.getByRole("button", { name: /^Carte \d+$/ }).first().click();
-    const box = (await button(page, "Maintiens pour voir ta carte").boundingBox())!;
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await settle(page);
+    await button(page, "Maintiens pour voir ta carte").hover();
     await page.mouse.down();
     const secret = page.getByTestId("secret");
     const role = await secret.locator("strong").innerText();
@@ -220,7 +221,9 @@ test("première nuit avec Voleur, Cupidon et rôles cachés, puis corrections à
   await tap(page, "Je suis le narrateur");
 
   await choose(page, roles.Cupidon[0], "Dévorer");
-  while (await page.getByRole("heading", { name: "Nuit 1" }).isVisible()) await page.getByRole("button", { name: /^(Ne rien faire|Continuer|Suivant)$/ }).click();
+  const night = page.getByRole("button", { name: /^(Ne rien faire|Continuer|Suivant)$/ });
+  await expect(night.or(button(page, "Réveiller le village")).first()).toBeVisible();
+  while (!(await button(page, "Réveiller le village").isVisible())) await night.click();
   await tap(page, "Réveiller le village");
   await expect(page.getByText("Son rôle reste secret.")).toBeVisible();
 });
@@ -267,3 +270,33 @@ function lastPick(page: Page) {
       }),
   );
 }
+
+test("la nuit reste muette, puis le jour se lève et un appui termine la scène", async ({ page }) => {
+  test.setTimeout(40_000);
+  const effects = await watchEffects(page);
+  await setUp(page, { "Loup-Garou": 2 });
+  const roles = await deal(page);
+  const [victim] = roles.Villageois;
+
+  await choose(page, victim, "Dévorer");
+  await expect(page.getByText(`${victim} : victime des loups`)).toBeVisible();
+  expect(await effects.scenes()).toEqual(["gueule"]);
+  // Tout le monde a encore les yeux fermés : l'écran reste sombre.
+  await heading(page, "Nuit 1");
+  await expect(page.locator("main")).not.toHaveAttribute("data-time", "jour");
+  expect(await effects.sounds(), "aucun son avant le réveil").toBe(0);
+
+  await tap(page, "Réveiller le village");
+  await page.mouse.click(180, 300);
+  await expect(page.locator("[data-scene]")).toHaveCount(0, { timeout: 300 });
+  await heading(page, "Jour 1");
+  await expect(page.locator("main")).toHaveAttribute("data-time", "jour");
+  expect((await effects.scenes()).sort()).toEqual(["aube", "ciseaux", "gueule"]);
+  if (await effects.audible()) expect(await effects.sounds()).toBeGreaterThan(0);
+
+  // Regarder la table ne rejoue pas la mort.
+  await tap(page, "Table");
+  await tap(page, "Revenir à la partie");
+  await expect(button(page, "Continuer")).toBeVisible();
+  expect(await effects.scenes()).toHaveLength(3);
+});

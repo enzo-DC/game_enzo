@@ -41,7 +41,7 @@ export function Missed({ player, guess, word, onContest, onAccept }: MissedProps
     return (
       <>
         <section className={styles.center}>
-          <Avatar player={player} large out />
+          <Avatar player={player} large />
           <Cut size={2.8}>{`«\u00a0${guess}\u00a0», c’est raté`}</Cut>
           <p>{player.name}, tu peux vérifier le mot en secret. Ne le dis pas : la partie continue peut-être.</p>
         </section>

@@ -2,16 +2,17 @@ import { Logo } from "@/ui/art/Wordmark";
 import { Doors } from "@/ui/home/Doors";
 import { InstallHelp } from "@/ui/home/InstallHelp";
 import { PlayersLink } from "@/ui/home/PlayersLink";
+import { SoundToggle } from "@/ui/motion/SoundToggle";
 import styles from "./page.module.css";
 
 export default function Home() {
   return (
-    <main className={styles.home}>
+    <main className={styles.home} data-opening>
       <h1 className={styles.logo} aria-label="Jeux de soirée"><Logo /></h1>
       <Doors />
       <footer className={styles.footer}>
         <PlayersLink />
-        <InstallHelp />
+        <div className={styles.extras}><InstallHelp /><SoundToggle /></div>
       </footer>
     </main>
   );

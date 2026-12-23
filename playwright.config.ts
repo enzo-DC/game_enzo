@@ -5,7 +5,7 @@ const port = 4174;
 export default defineConfig({
   testDir: "tests/e2e",
   fullyParallel: true,
-  timeout: 15_000,
+  timeout: 30_000,
   workers: 4,
   reporter: "list",
   use: { baseURL: `http://127.0.0.1:${port}`, trace: "retain-on-failure" },

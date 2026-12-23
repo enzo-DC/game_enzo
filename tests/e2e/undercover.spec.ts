@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
-import { expect, test } from "./test";
+import { watchEffects } from "./spy";
+import { expect, settle, test } from "./test";
 
 const table = ["Ana", "Bob", "Cléo", "Dan", "Eva"];
 const button = (page: Page, name: string | RegExp) => page.getByRole("button", { name, exact: typeof name === "string" });
@@ -33,8 +34,8 @@ async function readCards(page: Page, names: string[], choose: boolean) {
     expect(cards).not.toHaveProperty(name);
     await button(page, `Je suis ${name}`).click();
     if (choose) await page.getByRole("button", { name: /^Carte \d+$/ }).last().click();
-    const box = (await button(page, "Maintiens pour voir ta carte").boundingBox())!;
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await settle(page);
+    await button(page, "Maintiens pour voir ta carte").hover();
     await page.mouse.down();
     const secret = page.getByTestId("secret");
     const text = await secret.innerText();
@@ -267,4 +268,37 @@ test("réglages courts, règles à portée de main, et retour aux noms", async (
   await button(page, "Modifier les joueurs").click();
   await button(page, "Continuer avec 5 joueurs").click();
   await expect(button(page, "Distribuer les cartes")).toBeVisible();
+});
+
+test("son coupé : les ciseaux passent sans bruit, même après un rechargement", async ({ page }) => {
+  const effects = await watchEffects(page);
+  await page.goto("/");
+  await button(page, "Couper le son").click();
+  await expect(button(page, "Remettre le son")).toBeVisible();
+  await setUp(page);
+  await button(page, "Distribuer les cartes").click();
+  const { civils } = rolesOf(await readCards(page, table, true));
+  await eliminate(page, civils[0]);
+  await expect(page.getByText("Son rôle : Civil")).toBeVisible();
+  expect(await effects.scenes()).toEqual(["ciseaux"]);
+  expect(await effects.sounds()).toBe(0);
+  await page.goto("/");
+  await expect(button(page, "Remettre le son")).toBeVisible();
+});
+
+test("les cartes ne font aucun bruit, l'élimination si", async ({ page }) => {
+  const effects = await watchEffects(page);
+  await setUp(page);
+  await button(page, "Distribuer les cartes").click();
+  const { civils } = rolesOf(await readCards(page, table, true));
+  expect(await effects.sounds()).toBe(0);
+  await eliminate(page, civils[0]);
+  if (await effects.audible()) await expect.poll(effects.sounds).toBeGreaterThan(0);
+});
+
+test("rien ne bouge si le téléphone demande moins d'animations", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: /Undercover/ })).toBeVisible();
+  expect(await page.evaluate(() => document.getAnimations().filter((a) => a.playState === "running").length)).toBe(0);
 });

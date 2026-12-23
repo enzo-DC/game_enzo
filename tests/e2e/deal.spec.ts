@@ -1,13 +1,13 @@
 import type { Page } from "@playwright/test";
-import { expect, test } from "./test";
+import { expect, settle, test } from "./test";
 
 const card = (page: Page) => page.getByRole("button", { name: "Maintiens pour voir ta carte" });
 const secret = (page: Page) => page.getByTestId("secret");
 const next = (page: Page) => page.getByRole("button", { name: /J’ai vu/ });
 
 async function hold(page: Page) {
-  const box = (await card(page).boundingBox())!;
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await settle(page);
+  await card(page).hover();
   await page.mouse.down();
   await expect(secret(page)).toBeVisible();
 }
@@ -26,9 +26,12 @@ test("fait le tour de la table sans rien montrer en dehors de l'appui", async ({
     await pick(page, name, i + 1);
     await expect(secret(page)).toHaveCount(0);
     await expect(next(page)).toHaveCount(0);
+    await settle(page);
+    await card(page).hover(); // La carte est arrivée.
     const back = await card(page).boundingBox();
     await hold(page);
     await expect(secret(page)).toHaveText(words[i]);
+    await settle(page);
     // La carte occupe exactement la même place, quel que soit son contenu.
     expect(await secret(page).boundingBox()).toEqual(back);
     await page.mouse.up();

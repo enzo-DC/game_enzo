@@ -169,3 +169,9 @@ export const glass: Drawing = [
   ["blanc", "M-3,0 L-4,-18 L-19,-32 L-18,-62 L18,-62 L19,-32 L4,-18 L3,0Z"],
   ["grenat", "M-16,-46 L16,-46 L16,-33 L3,-22 L-3,-22 L-16,-33Z"],
 ];
+
+/** Une lame et son anneau, autour de la vis en 0,0. L'autre lame est la même, retournée. */
+export const blade: Drawing = [
+  ["blanc", "M0,2 L-150,8 L0,20Z"],
+  ["encre", "M0,2 L40,14 L74,8 L98,26 L92,56 L62,64 L42,48 L38,30 L0,20Z M58,28 L56,44 L66,50 L80,46 L82,32 L70,22Z"],
+];

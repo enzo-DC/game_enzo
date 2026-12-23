@@ -61,6 +61,10 @@ export const savePlayedPairs = (ids: readonly string[]) => write("words:played",
 
 export const clearAll = async () => (await db()).clear(STORE);
 
+/** Son des animations : activé tant qu'il n'a pas été coupé. */
+export const loadSound = async () => (await read("sound")) !== false;
+export const saveSound = (on: boolean) => write("sound", on);
+
 /** Demande au navigateur de ne pas effacer les données. Sans effet s'il refuse. */
 export async function requestPersistence(): Promise<void> {
   try {

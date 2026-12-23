@@ -23,8 +23,8 @@ export function InstallHelp() {
 
   return (
     <>
-      <button type="button" className="btn btn-wide btn-text" onClick={() => setOpen(true)}>
-        Installer sur le téléphone
+      <button type="button" className="btn btn-text" onClick={() => setOpen(true)}>
+        Installer l’app
       </button>
       {open && (
         <Modal title="Installer l’app" onClose={() => setOpen(false)}>

@@ -38,6 +38,7 @@
 .tile[aria-pressed="true"] {
   z-index: 1;
   rotate: -4deg;
+  animation: lift 250ms var(--poses-short);
 }
 
 .tile[aria-pressed="true"]::before {
@@ -47,7 +48,11 @@
   z-index: -1;
   background: var(--mark);
   clip-path: polygon(5% 9%, 24% 1%, 46% 6%, 71% 0, 97% 7%, 100% 33%, 95% 54%, 100% 80%, 89% 100%, 54% 96%, 27% 100%, 2% 94%, 6% 66%, 0 41%);
+  animation: unfold 250ms var(--poses-short);
 }
+
+@keyframes lift { from { rotate: 0deg; } 60% { rotate: -9deg; translate: 0 -10px; scale: 1.06; } }
+@keyframes unfold { from { transform: scale(0.6) rotate(20deg); } }
 
 .tile[aria-pressed="true"] .name {
   background: var(--mark);

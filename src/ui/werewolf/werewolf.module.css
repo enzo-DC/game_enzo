@@ -647,3 +647,8 @@ fieldset.dock,
 .star:nth-child(odd) {
   translate: 0 0.5rem;
 }
+
+.star > * {
+  display: block;
+  inline-size: 100%;
+}

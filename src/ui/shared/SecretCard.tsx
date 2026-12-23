@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Cut } from "@/ui/art/Cut";
 import { CardBack } from "./CardBack";
 import styles from "./SecretCard.module.css";
-import { SpyFace, SpyHat } from "./SpyFace";
+import { SpyCoat, SpyFace, SpyHat } from "./SpyFace";
 
 export type Look = "carte" | "espion";
 type Props = {
@@ -19,10 +19,13 @@ type Props = {
 /** Le contenu n'existe dans la page que pendant l'appui. */
 export function SecretCard({ children, onSeen, title, look = "carte" }: Props) {
   const [visible, setVisible] = useState(false);
+  /** La carte a déjà été montrée : elle se referme au lieu d'apparaître fermée. */
+  const [used, setUsed] = useState(false);
   const pointer = useRef<number | null>(null);
 
   function show() {
     setVisible(true);
+    setUsed(true);
     onSeen();
   }
   function hide() {
@@ -41,7 +44,7 @@ export function SecretCard({ children, onSeen, title, look = "carte" }: Props) {
 
   const spy = look === "espion";
   return (
-    <div className={styles.holder} data-look={look}>
+    <div className={styles.holder} data-look={look} data-used={used || undefined}>
       {spy ? (
         <div className={styles.head}><SpyHat />{title && <div className={styles.band}><Cut size={title.length > 16 ? 1.75 : 2.4} className={styles.owner}>{title}</Cut></div>}</div>
       ) : (
@@ -70,9 +73,9 @@ export function SecretCard({ children, onSeen, title, look = "carte" }: Props) {
         onContextMenu={(e) => e.preventDefault()}
       >
         {visible ? (
-          <span className={styles.face} data-testid="secret">{spy && <SpyFace shut={false} />}{children}</span>
+          <span className={styles.face} data-testid="secret">{spy && <SpyFace shut={false} />}{children}{spy && <SpyCoat />}</span>
         ) : spy ? (
-          <span className={styles.back}><SpyFace shut /><span className={`paper ${styles.label}`}>Maintiens pour regarder</span></span>
+          <span className={styles.back}><SpyFace shut closing={used} /><span className={`paper ${styles.label}`}>Maintiens pour regarder</span></span>
         ) : (
           <CardBack label="Maintiens pour regarder" />
         )}

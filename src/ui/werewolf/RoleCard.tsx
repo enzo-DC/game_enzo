@@ -9,7 +9,7 @@ export function RoleCard({ role, camp, name }: { role: RoleId; camp?: Camp; name
   const sheet = roleOf(role);
   return (
     <span className={styles.card}>
-      <span className={styles.cardArt}><RoleArt role={role} /></span>
+      <span className={styles.cardArt}><RoleArt role={role} secret /></span>
       <span className={styles.cardOwner}>{name}</span>
       <strong className={styles.cardName}>{sheet.name}</strong>
       <span className={styles.cardCamp}>{campName[camp ?? sheet.camp]}</span>

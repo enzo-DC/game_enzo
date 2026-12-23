@@ -1,11 +1,16 @@
+/* Une grande feuille posée de travers sur l'écran. */
 .modal {
-  inline-size: min(100% - 2rem, 26rem);
+  --around: 5rem;
+  --bg: var(--surface);
+  --text: var(--on-surface);
+  --muted: var(--on-surface-muted);
+  inline-size: min(100% - 1.5rem, 26rem);
   max-block-size: calc(100dvh - 2rem);
-  padding: 1.25rem;
-  border: 2px solid var(--line);
-  border-radius: 1.25rem;
+  padding: 1.75rem 1.25rem 1.5rem;
+  border: 0;
   background: var(--surface);
   color: var(--text);
+  clip-path: polygon(0 0.9rem, 44% 0.2rem, 100% 0, calc(100% - 0.4rem) calc(100% - 0.6rem), 57% 100%, 0.3rem calc(100% - 0.2rem));
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -16,11 +21,19 @@
 }
 
 .modal::backdrop {
-  background: rgb(8 5 14 / 0.75);
+  background: rgb(18 13 16 / 0.72);
 }
 
-.title {
-  font-size: 1.5rem;
+/* Sur la feuille, un champ ou un bouton discret doit rester une feuille à part. */
+.modal :global(.btn-quiet),
+.modal :global(.paper) {
+  --paper: color-mix(in srgb, var(--rose) 55%, var(--blanc));
+  color: var(--encre);
+}
+
+[data-world="loup-garou"]:not([data-time]) .modal :global(.btn-quiet) {
+  --paper: var(--aubergine);
+  color: var(--blanc);
 }
 
 /* Reçoit le focus pour la lecture, mais ne se touche pas. */

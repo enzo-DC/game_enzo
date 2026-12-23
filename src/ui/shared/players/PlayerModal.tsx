@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { photoToSquare } from "@/lib/photo";
-import { checkName, movePlayer, removePlayer, renamePlayer, setPhoto, type NameProblem, type Player } from "@/lib/players";
+import { checkName, movePlayer, nextFace, removePlayer, renamePlayer, setPhoto, type NameProblem, type Player } from "@/lib/players";
 import { Modal } from "../Modal";
 import { Avatar } from "./Avatar";
 import { nameProblemText } from "./nameProblems";
@@ -55,10 +55,10 @@ export function PlayerModal({ players, player, change, onClose }: Props) {
           <button type="button" className="btn btn-quiet" onClick={() => file.current?.click()}>
             {player.photo ? "Refaire" : "Prendre en photo"}
           </button>
-          {player.photo && (
-            <button type="button" className="btn btn-quiet" onClick={() => change((list) => setPhoto(list, id, undefined))}>
-              Enlever
-            </button>
+          {player.photo ? (
+            <button type="button" className="btn btn-quiet" onClick={() => change((list) => setPhoto(list, id, undefined))}>Enlever</button>
+          ) : (
+            <button type="button" className="btn btn-quiet" onClick={() => change((list) => nextFace(list, id))}>Autre tête</button>
           )}
         </div>
       </div>
@@ -66,7 +66,7 @@ export function PlayerModal({ players, player, change, onClose }: Props) {
 
       <form onSubmit={save} className={styles.add} noValidate>
         <label htmlFor="player-name">Nom</label>
-        <input
+        <span className={`paper ${styles.field}`}><input
           id="player-name"
           className={styles.input}
           value={name}
@@ -76,7 +76,7 @@ export function PlayerModal({ players, player, change, onClose }: Props) {
           enterKeyHint="done"
           aria-invalid={problem !== null}
           aria-describedby="player-name-problem"
-        />
+        /></span>
         <p id="player-name-problem" role="alert" className={styles.problem}>{problem && nameProblemText[problem]}</p>
         <p aria-live="polite">Place {place + 1} sur {players.length}</p>
         <div className={styles.pair}>

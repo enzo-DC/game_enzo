@@ -3,10 +3,11 @@
 import { useEffect, useState } from "react";
 import { currentPlayer, type DealState } from "@/lib/deal";
 import type { Player } from "@/lib/players";
+import { Cut } from "@/ui/art/Cut";
 import { CardBack } from "./CardBack";
 import styles from "./Deal.module.css";
 import { PassPhone } from "./PassPhone";
-import { SecretCard } from "./SecretCard";
+import { SecretCard, type Look } from "./SecretCard";
 
 type Props = {
   players: readonly Player[];
@@ -16,10 +17,11 @@ type Props = {
   onPick: (playerId: string, card: number) => void;
   onSeen: (playerId: string) => void;
   renderCard: (card: number, player: Player) => React.ReactNode;
+  look?: Look;
 };
 
 /** Fait tourner le téléphone jusqu'à ce que chacun ait vu sa carte. */
-export function Deal({ players, cardCount, deal, onPick, onSeen, renderCard }: Props) {
+export function Deal({ players, cardCount, deal, onPick, onSeen, renderCard, look }: Props) {
   const player = currentPlayer(players, deal);
   if (!player) return null;
   return (
@@ -32,13 +34,14 @@ export function Deal({ players, cardCount, deal, onPick, onSeen, renderCard }: P
       onPick={onPick}
       onSeen={onSeen}
       renderCard={renderCard}
+      look={look}
     />
   );
 }
 
 type TurnProps = Omit<Props, "players"> & { player: Player; isLast: boolean };
 
-function Turn({ player, isLast, cardCount, deal, onPick, onSeen, renderCard }: TurnProps) {
+function Turn({ player, isLast, cardCount, deal, onPick, onSeen, renderCard, look }: TurnProps) {
   const [ready, setReady] = useState(false);
   const [seen, setSeen] = useState(false);
   const card = deal.picks[player.id];
@@ -56,7 +59,7 @@ function Turn({ player, isLast, cardCount, deal, onPick, onSeen, renderCard }: T
     const taken = new Set(Object.values(deal.picks));
     return (
       <section className={styles.turn}>
-        <h2 className={styles.title}>{player.name}, choisis une carte</h2>
+        <Cut size={2.4} className={styles.title}>{`${player.name}, choisis une carte`}</Cut>
         <div className={styles.table}>
           {Array.from({ length: cardCount }, (_, index) => (
             <button
@@ -77,8 +80,7 @@ function Turn({ player, isLast, cardCount, deal, onPick, onSeen, renderCard }: T
 
   return (
     <section className={styles.turn}>
-      <h2 className={styles.title}>La carte de {player.name}</h2>
-      <SecretCard onSeen={() => setSeen(true)}>{renderCard(card, player)}</SecretCard>
+      <SecretCard title={`La carte de ${player.name}`} look={look} onSeen={() => setSeen(true)}>{renderCard(card, player)}</SecretCard>
       <div className={styles.next}>
         {seen && (
           <button type="button" className="btn btn-wide" onClick={() => onSeen(player.id)}>

@@ -85,9 +85,10 @@ Aucun indice ne doit trahir le rôle vu de loin : même fond, même durée d'ani
 - « Rejouer » garde les joueurs et les réglages, puis redistribue.
 
 ### Style
-- **Accueil :** sobre et sombre, deux grandes portes vers les jeux.
-- **Undercover :** espion et néon.
-- **Loup-Garou :** nuit, forêt, lune ; teinte plus chaude le jour.
+Papier découpé : grandes feuilles de couleur, coins de travers, ombre nette. Tout est dans `docs/charte-graphique.md`.
+- **Accueil et joueurs :** rose, deux grandes affiches vers les jeux.
+- **Undercover :** vermillon ; chapeau d'espion et col relevé.
+- **Loup-Garou :** aubergine la nuit, pour ne pas éclairer la pièce ; paille le jour.
 - Gros boutons (48 px minimum), texte lisible à bout de bras et dans le noir, bon contraste, animations réduites si le téléphone le demande.
 
 ### Avant la partie
@@ -360,7 +361,7 @@ Le test 4 se fait aussi à la fin de chaque nuit. Un solitaire et un joueur d'un
 Toujours à portée de main : joueurs dans l'ordre de la table, rôle, vivant ou mort, statuts (Amoureux, Capitaine, charmé, infecté, protégé), pouvoirs restants, historique. Boutons **Annuler** et **Corriger** (vivant/mort et Capitaine à la main).
 
 ### Dessins
-31 illustrations SVG originales, dans le même style : silhouette simple, 3 ou 4 couleurs, un accessoire reconnaissable par rôle. Ne reprendre ni dessin, ni texte, ni logo du jeu du commerce.
+31 illustrations SVG originales, en papier découpé : un personnage cadré large, un accessoire reconnaissable par rôle, les couleurs de la charte. Sur la carte secrète, tous passent en une seule encre sur le même papier rose. Ne reprendre ni dessin, ni texte, ni logo du jeu du commerce.
 
 ## 6. Tests
 

@@ -98,8 +98,12 @@ function measure() {
   };
   const background = (e: Element | null): number[] => {
     for (; e; e = e.parentElement) {
-      const c = rgba(getComputedStyle(e).backgroundColor);
-      if (c[3] > 250) return c;
+      // Une feuille de papier est peinte par ::after, sous le texte.
+      const paper = getComputedStyle(e, "::after");
+      for (const s of paper.content === "none" ? [getComputedStyle(e)] : [paper, getComputedStyle(e)]) {
+        const c = rgba(s.backgroundColor);
+        if (c[3] > 250) return c;
+      }
     }
     return [255, 255, 255, 255];
   };
@@ -122,7 +126,7 @@ function measure() {
     const gap = Math.max(dx, dy);
     if (gap >= 0 && gap < 7.5) tight.push(`${label(targets[i])} | ${label(targets[j])} : ${Math.round(gap)} px`);
   }));
-  const mains = targets.filter((e) => e.matches(".btn:not(.btn-quiet):not(.btn-danger)"));
+  const mains = targets.filter((e) => e.matches(".btn:not(.btn-quiet, .btn-danger, .btn-text)"));
   return {
     ecrans: Math.round((document.documentElement.scrollHeight / innerHeight) * 10) / 10,
     mots: (root as HTMLElement).innerText.split(/\s+/).filter((w) => /[\p{L}\d]/u.test(w)).length,
@@ -227,7 +231,7 @@ test("Loup-Garou", async ({ page }) => {
     const text = (await page.locator("h2").first().innerText()).normalize("NFD").replace(/[^\p{L} ]/gu, "").trim().toLowerCase().split(/\s+/).slice(0, 6).join("-");
     if (/-1$/.test(when)) await v.shot(`lg-${when}-${text}`);
     const dock = page.locator("fieldset").last();
-    const main = dock.getByRole("button").last();
+    const main = dock.locator(".btn:not(.btn-text)").last();
     await expect(page.locator("fieldset[data-waiting]")).toHaveCount(0);
     if (when === "jour-1" && (await v.button("Compter les voix dans l’app").isVisible()) && !day++) {
       await v.tap("Compter les voix dans l’app");

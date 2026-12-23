@@ -22,6 +22,7 @@ test.describe("hors ligne", () => {
     await page.getByRole("link", { name: "Ajouter les joueurs" }).click();
     await page.getByLabel("Nom du joueur").fill("Léa");
     await page.getByRole("button", { name: "Ajouter" }).click();
+    await expect(page.getByRole("button", { name: "Modifier Léa" })).toBeVisible();
     await page.reload();
     await expect(page.getByRole("button", { name: "Modifier Léa" })).toBeVisible();
     expect(await page.evaluate(() => document.fonts.ready.then((f) => [...f].some((x) => x.status === "loaded")))).toBe(true);

@@ -6,25 +6,41 @@
 }
 
 .title {
-  font-size: 1.5rem;
-  text-align: center;
+  color: var(--title);
 }
 
 .table {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 0.6rem;
+  gap: 1rem;
   margin-block: auto;
 }
 
+/* Cartes jetées sur la table, chacune un peu de travers. */
 .pick {
-  inline-size: 4rem;
-  aspect-ratio: 5 / 7;
+  inline-size: 4.3rem;
+  aspect-ratio: 2 / 3;
   padding: 0;
   border: 0;
-  border-radius: 0.7rem;
   background: none;
+  filter: drop-shadow(3px 4px 0 var(--shadow));
+}
+
+.pick:nth-child(3n + 1) {
+  rotate: -4deg;
+}
+
+.pick:nth-child(3n) {
+  rotate: 3deg;
+}
+
+.pick:nth-child(5n + 2) {
+  rotate: 5deg;
+}
+
+.pick:active {
+  translate: 0 -6px;
 }
 
 .pick:disabled {
@@ -33,20 +49,78 @@
 
 /* Place réservée : le bouton ne décale rien en apparaissant. */
 .next {
-  min-block-size: 3.5rem;
+  position: relative;
+  z-index: 1;
+  min-block-size: 3.75rem;
   margin-block-start: auto;
 }
 
+[data-world="undercover"] .next {
+  --main: var(--paille);
+  --on-main: var(--encre);
+}
+
+/* Le joueur attendu, en grand, posé sur le bas de l'écran. */
 .pass {
-  display: grid;
+  display: flex;
   flex: 1;
-  align-content: center;
-  justify-items: center;
-  gap: 1rem;
-  text-align: center;
+  flex-direction: column;
+  padding-block-start: 0.5rem;
+  font-size: 1.25rem;
+  font-weight: 700;
 }
 
 .name {
-  font-size: clamp(2.25rem, 12vw, 3.5rem);
-  overflow-wrap: anywhere;
+  position: relative;
+  z-index: 1;
+  color: var(--title);
+}
+
+.portrait {
+  position: relative;
+  display: grid;
+  flex: 1;
+  place-items: end center;
+  min-block-size: 14rem;
+  margin-inline: calc(-1 * var(--side));
+}
+
+.bust {
+  position: relative;
+  inline-size: min(80%, 46dvh);
+}
+
+/* Le rond a la couleur du papier de cette tête : elle s'y détache toujours. */
+.sun {
+  position: absolute;
+  inset: auto -30% -38%;
+  aspect-ratio: 1;
+  background: var(--paille);
+  clip-path: polygon(50% 0, 66% 3%, 81% 11%, 92% 23%, 99% 39%, 100% 55%, 95% 71%, 84% 85%, 70% 95%, 53% 100%, 36% 98%, 20% 90%, 8% 77%, 1% 61%, 0 45%, 6% 29%, 17% 14%, 32% 4%);
+}
+
+/* Papier de la couleur du fond : le rond disparaîtrait. */
+[data-world="undercover"] .sun[data-field="vermillon"],
+[data-world="loup-garou"] .sun[data-field="aubergine"] {
+  background: var(--paille) !important;
+}
+
+.head {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+}
+
+.portrait > span {
+  align-self: center;
+}
+
+.dock {
+  position: relative;
+  z-index: 1;
+  margin-block-end: calc(-1 * max(1.25rem, env(safe-area-inset-bottom)));
+  margin-inline: calc(-1 * var(--side));
+  padding: 1.1rem var(--side) max(1.25rem, env(safe-area-inset-bottom));
+  background: var(--bg);
+  clip-path: polygon(0 0.5rem, 44% 0, 100% 0.6rem, 100% 100%, 0 100%);
 }

@@ -13,7 +13,7 @@ export default function Page() {
         {roles.map(({ id, name }) => (
           <div key={id}>
             <RoleArt role={id} />
-            <h2 style={{ margin: "10px 0 0", fontFamily: "var(--font-gothic)", fontWeight: 600, fontSize: 34 }}>{name}</h2>
+            <h2 style={{ margin: "10px 0 0", fontSize: 30 }}>{name}</h2>
           </div>
         ))}
       </div>

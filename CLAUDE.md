@@ -22,6 +22,7 @@ App web en français pour jouer à l'Undercover et au Loup-Garou avec un seul t�
 - `src/lib/` : logique commune (joueurs, hasard, photo)
 - `src/storage/` : seul endroit qui touche à IndexedDB
 - `src/ui/shared/` : composants communs aux deux jeux
+- `src/ui/art/` : dessins en papier découpé et titres. Style : `docs/charte-graphique.md`
 - `src/app/` : pages
 
 ## Règles
@@ -31,6 +32,13 @@ App web en français pour jouer à l'Undercover et au Loup-Garou avec un seul t�
 - Rien ne doit trahir une carte vue de loin : même fond, même durée, pas de son ni de vibration propres à un rôle.
 - Boutons de 48 px minimum, utilisable à 360 px de large.
 - Test d'abord pour toute règle de jeu.
+
+## Dessins
+
+- Un dessin est une liste de formes pleines `[encre, tracé]` (`ui/art/paper.ts`). Ni trait, ni dégradé, ni flou.
+- `ui/art/faces.ts` : têtes des joueurs sans photo. L'ordre est enregistré avec les joueurs : ajouter à la fin seulement, et changer `FACE_COUNT` dans `lib/players.ts`.
+- Icônes de l'app : `node scripts/icons.mjs`, depuis le logo `symbol` de `ui/art/scenes.ts`.
+- La police des titres n'a pas le signe « × ».
 
 ## Tests navigateur
 
@@ -43,7 +51,7 @@ App web en français pour jouer à l'Undercover et au Loup-Garou avec un seul t�
 - `src/engine/werewolf/` : règles. Une partie est une liste d'événements ; `currentStep()` dit quoi afficher, l'écran renvoie un événement `answer`.
 - `src/ui/werewolf/` : écrans. `StepView` découpe chaque étape en écrans à une seule action ; aucune règle n'y est recalculée.
 - `Ready` bloque les boutons 350 ms à l'affichage, contre les doubles appuis : l'utiliser pour tout bouton qui change d'écran.
-- Ajouter un rôle : une fiche dans `roles/`, son identifiant dans `types.ts`, une ligne dans `roles/index.ts`, son poids dans `weights.ts`, son dessin dans `ui/werewolf/art/` (planche : `/demo-roles/`), et ses textes dans `labels.ts` s'il agit.
+- Ajouter un rôle : une fiche dans `roles/`, son identifiant dans `types.ts`, une ligne dans `roles/index.ts`, son poids dans `weights.ts`, son dessin dans `ui/werewolf/art/<rôle>.ts` et une ligne dans `art/index.tsx` (planche : `/demo-roles/`), et ses textes dans `labels.ts` s'il agit.
 - Effets hors de la nuit : `onDeath` (effet immédiat d'une mort) et `lastWords` (choix après une mort) dans la fiche. Le jour (Servante, Idiot, Bouc, Juge) est dans `day.ts`, l'aube (Ancien, infection, ours, esprits) dans `dawn.ts`.
 - « Est-ce un loup ? » : toujours `isWolf()`, car le Loup-Garou Blanc est solitaire. « A-t-il encore son pouvoir ? » : `powersOf()`, qui compte aussi l'emprunt du Comédien.
 - `simulation.test.ts` joue 19 000 parties, dont la moitié avec des mélanges de rôles libres ; `tests/e2e/roles.spec.ts` joue des parties entières à l'écran.

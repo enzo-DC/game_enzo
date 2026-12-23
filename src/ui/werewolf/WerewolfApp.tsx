@@ -19,7 +19,7 @@ export function WerewolfApp() {
   const game = useWolfGame();
   const roster = usePlayers();
   const [chosen, setView] = useState<View | null>(null);
-  if (!game.loaded || !roster.players) return <Screen title={TITLE} world="loup-garou">{null}</Screen>;
+  if (!game.loaded || !roster.players) return <Screen title={TITLE} world="loup-garou" cover>{null}</Screen>;
 
   const ongoing = game.state !== null && game.state.stage !== "fin";
   const view = chosen ?? (ongoing ? "resume" : "setup");
@@ -48,7 +48,7 @@ export function WerewolfApp() {
   }
   if (view === "resume") {
     return (
-      <Screen title={TITLE} world="loup-garou">
+      <Screen title={TITLE} world="loup-garou" cover>
         <Resume players={game.players} onResume={() => setView("game")} onAbandon={leave} />
       </Screen>
     );

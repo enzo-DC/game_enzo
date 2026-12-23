@@ -1,40 +1,42 @@
 import Link from "next/link";
+import { Cut } from "@/ui/art/Cut";
+import { Icon } from "@/ui/art/Icon";
+import { Wordmark } from "@/ui/art/Wordmark";
 import styles from "./Screen.module.css";
 
 type Props = {
   title: string;
   world?: "undercover" | "loup-garou";
+  /** Le titre est le nom du jeu : il s'affiche en grandes lettres découpées. */
+  cover?: boolean;
   back?: string;
   /** Remplace le lien de retour, par exemple pour demander confirmation. */
   onBack?: () => void;
   /** Boutons à droite du titre. */
   actions?: React.ReactNode;
-  /** Teinte chaude pendant la journée du Loup-Garou. */
+  /** Couleurs du matin pendant la journée du Loup-Garou. */
   day?: boolean;
   children: React.ReactNode;
 };
 
-export function Screen({ title, world, back = "/", onBack, actions, day = false, children }: Props) {
+export function Screen({ title, world, cover = false, back = "/", onBack, actions, day = false, children }: Props) {
   return (
     <main className={styles.screen} data-world={world} data-time={day ? "jour" : undefined}>
       <header className={styles.header}>
         {onBack ? (
-          <button type="button" className={styles.back} aria-label="Retour" onClick={onBack}><BackIcon /></button>
+          <button type="button" className={`paper ${styles.back}`} aria-label="Retour" onClick={onBack}><Icon name="retour" /></button>
         ) : (
-          <Link href={back} className={styles.back} aria-label="Retour"><BackIcon /></Link>
+          <Link href={back} className={`paper ${styles.back}`} aria-label="Retour"><Icon name="retour" /></Link>
         )}
-        <h1 className={styles.title}>{title}</h1>
+        {!cover && <Cut as="h1" size={2.25} className={styles.title}>{title}</Cut>}
         {actions && <div className={styles.actions}>{actions}</div>}
       </header>
+      {cover && (
+        <h1 className={styles.cover} aria-label={title}>
+          <Wordmark text={title.toUpperCase()} seed={world === "undercover" ? 2 : 8} ink={world === "undercover" ? "blanc" : "paille"} />
+        </h1>
+      )}
       {children}
     </main>
-  );
-}
-
-function BackIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
-      <path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
   );
 }

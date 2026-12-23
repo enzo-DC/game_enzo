@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef } from "react";
+import { Cut } from "@/ui/art/Cut";
 import styles from "./Modal.module.css";
 
 type Props = { title: string; onClose: () => void; children: React.ReactNode };
@@ -8,7 +9,7 @@ type Props = { title: string; onClose: () => void; children: React.ReactNode };
 /** À monter pour ouvrir, à démonter dans `onClose`. */
 export function Modal({ title, onClose, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
-  const heading = useRef<HTMLHeadingElement>(null);
+  const heading = useRef<HTMLDivElement>(null);
   const titleId = useId();
 
   useEffect(() => {
@@ -24,7 +25,7 @@ export function Modal({ title, onClose, children }: Props) {
 
   return (
     <dialog ref={ref} className={styles.modal} aria-labelledby={titleId} onCancel={(e) => { e.preventDefault(); onClose(); }}>
-      <h2 ref={heading} tabIndex={-1} id={titleId} className={styles.title}>{title}</h2>
+      <div ref={heading} tabIndex={-1} className={styles.title}><Cut id={titleId} size={2.1}>{title}</Cut></div>
       {children}
     </dialog>
   );

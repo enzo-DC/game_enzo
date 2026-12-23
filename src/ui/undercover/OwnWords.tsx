@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { themeIds, themePairs } from "@/data/words";
 import { checkPair, MAX_WORD_LENGTH, type PairProblem, type WordPair } from "@/engine/undercover/words";
 import { loadOwnPairs, saveOwnPairs } from "@/storage";
+import { Icon } from "@/ui/art/Icon";
 import styles from "./undercover.module.css";
 
 const problemText: Record<PairProblem, string> = {
@@ -56,21 +57,21 @@ export function OwnWords() {
       <p>Deux mots proches, mais pas synonymes. Celui qui écrit une paire la reconnaîtra en jouant.</p>
       <form className={styles.block} onSubmit={submit} noValidate>
         <label htmlFor="word-1">Premier mot</label>
-        <input id="word-1" ref={firstInput} className={styles.input} value={first} onChange={(e) => { setFirst(e.target.value); setProblem(null); }} autoComplete="off" enterKeyHint="next" />
+        <span className={`paper ${styles.field}`}><input id="word-1" ref={firstInput} className={styles.input} value={first} onChange={(e) => { setFirst(e.target.value); setProblem(null); }} autoComplete="off" enterKeyHint="next" /></span>
         <label htmlFor="word-2">Deuxième mot</label>
-        <input id="word-2" className={styles.input} value={second} onChange={(e) => { setSecond(e.target.value); setProblem(null); }} autoComplete="off" enterKeyHint="done" />
+        <span className={`paper ${styles.field}`}><input id="word-2" className={styles.input} value={second} onChange={(e) => { setSecond(e.target.value); setProblem(null); }} autoComplete="off" enterKeyHint="done" /></span>
         {problem && <p role="alert" className={styles.problem}>{problem}</p>}
         <button type="submit" className="btn btn-wide">{editing ? "Enregistrer" : "Ajouter la paire"}</button>
         {editing && <button type="button" className="btn btn-wide btn-quiet" onClick={() => fill("", "", null)}>Annuler</button>}
       </form>
       <ul className={styles.pairs}>
         {pairs.map((pair) => (
-          <li key={pair.id}>
+          <li key={pair.id} className="strip">
             <button type="button" className={styles.pair} aria-label={`Modifier ${pair.words.join(" et ")}`} onClick={() => { fill(...pair.words, pair.id); firstInput.current?.focus(); }}>
               {pair.words[0]} / {pair.words[1]}
             </button>
             <button type="button" className={styles.remove} aria-label={`Supprimer ${pair.words.join(" et ")}`} onClick={() => { store(pairs.filter((p) => p.id !== pair.id)); if (editing === pair.id) fill("", "", null); }}>
-              <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" /></svg>
+              <Icon name="enlever" size={22} />
             </button>
           </li>
         ))}

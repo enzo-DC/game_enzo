@@ -1,73 +1,94 @@
-import type { ComponentType } from "react";
 import type { RoleId } from "@/engine/werewolf/types";
-import { Ancien } from "./Ancien";
-import { Ange } from "./Ange";
-import { BoucEmissaire } from "./BoucEmissaire";
-import { Chasseur } from "./Chasseur";
-import { Chevalier } from "./Chevalier";
-import { ChienLoup } from "./ChienLoup";
-import { Comedien } from "./Comedien";
-import { Corbeau } from "./Corbeau";
-import { Cupidon } from "./Cupidon";
-import { DeuxSoeurs } from "./DeuxSoeurs";
-import { EnfantSauvage } from "./EnfantSauvage";
-import { Gitane } from "./Gitane";
-import { GrandMechant } from "./GrandMechant";
-import { Idiot } from "./Idiot";
-import { InfectPere } from "./InfectPere";
-import { JoueurFlute } from "./JoueurFlute";
-import { JugeBegue } from "./JugeBegue";
-import { LoupBlanc } from "./LoupBlanc";
-import { LoupGarou } from "./LoupGarou";
-import { MontreurOurs } from "./MontreurOurs";
-import { PetiteFille } from "./PetiteFille";
-import { Renard } from "./Renard";
-import { Salvateur } from "./Salvateur";
-import { Sectaire } from "./Sectaire";
-import { Servante } from "./Servante";
-import { Sorciere } from "./Sorciere";
-import { TroisFreres } from "./TroisFreres";
-import { Villageois } from "./Villageois";
-import { VillageoisVillageois } from "./VillageoisVillageois";
-import { Voleur } from "./Voleur";
-import { Voyante } from "./Voyante";
+import { Art, Shapes } from "@/ui/art/Art";
+import { Halves } from "@/ui/art/Halves";
+import type { RoleDrawing } from "@/ui/art/paper";
+import styles from "./art.module.css";
+import { ancien } from "./ancien";
+import { ange } from "./ange";
+import { boucEmissaire } from "./bouc-emissaire";
+import { chasseur } from "./chasseur";
+import { chevalier } from "./chevalier";
+import { chienLoup } from "./chien-loup";
+import { comedien } from "./comedien";
+import { corbeau } from "./corbeau";
+import { cupidon } from "./cupidon";
+import { deuxSoeurs } from "./deux-soeurs";
+import { enfantSauvage } from "./enfant-sauvage";
+import { gitane } from "./gitane";
+import { grandMechant } from "./grand-mechant";
+import { idiot } from "./idiot";
+import { infectPere } from "./infect-pere";
+import { joueurFlute } from "./joueur-flute";
+import { jugeBegue } from "./juge-begue";
+import { loupBlanc } from "./loup-blanc";
+import { loupGarou } from "./loup-garou";
+import { montreurOurs } from "./montreur-ours";
+import { petiteFille } from "./petite-fille";
+import { renard } from "./renard";
+import { salvateur } from "./salvateur";
+import { sectaire } from "./sectaire";
+import { servante } from "./servante";
+import { sorciere } from "./sorciere";
+import { troisFreres } from "./trois-freres";
+import { villageois } from "./villageois";
+import { villageoisVillageois } from "./villageois-villageois";
+import { voleur } from "./voleur";
+import { voyante } from "./voyante";
 
-const drawings: Readonly<Record<RoleId, ComponentType>> = {
-  "loup-garou": LoupGarou,
-  villageois: Villageois,
-  voyante: Voyante,
-  sorciere: Sorciere,
-  chasseur: Chasseur,
-  cupidon: Cupidon,
-  "petite-fille": PetiteFille,
-  voleur: Voleur,
-  salvateur: Salvateur,
-  ancien: Ancien,
-  "bouc-emissaire": BoucEmissaire,
-  idiot: Idiot,
-  corbeau: Corbeau,
-  "villageois-villageois": VillageoisVillageois,
-  renard: Renard,
-  "montreur-ours": MontreurOurs,
-  chevalier: Chevalier,
-  "juge-begue": JugeBegue,
-  "deux-soeurs": DeuxSoeurs,
-  "trois-freres": TroisFreres,
-  "grand-mechant": GrandMechant,
-  "infect-pere": InfectPere,
-  "enfant-sauvage": EnfantSauvage,
-  "chien-loup": ChienLoup,
-  "loup-blanc": LoupBlanc,
-  servante: Servante,
-  comedien: Comedien,
-  gitane: Gitane,
-  "joueur-flute": JoueurFlute,
-  ange: Ange,
-  sectaire: Sectaire,
+const drawings: Readonly<Record<RoleId, RoleDrawing>> = {
+  "loup-garou": loupGarou,
+  villageois,
+  voyante,
+  sorciere,
+  chasseur,
+  cupidon,
+  "petite-fille": petiteFille,
+  voleur,
+  salvateur,
+  ancien,
+  "bouc-emissaire": boucEmissaire,
+  idiot,
+  corbeau,
+  "villageois-villageois": villageoisVillageois,
+  renard,
+  "montreur-ours": montreurOurs,
+  chevalier,
+  "juge-begue": jugeBegue,
+  "deux-soeurs": deuxSoeurs,
+  "trois-freres": troisFreres,
+  "grand-mechant": grandMechant,
+  "infect-pere": infectPere,
+  "enfant-sauvage": enfantSauvage,
+  "chien-loup": chienLoup,
+  "loup-blanc": loupBlanc,
+  servante,
+  comedien,
+  gitane,
+  "joueur-flute": joueurFlute,
+  ange,
+  sectaire,
 };
 
-/** Dessin d'un rôle. Prend toute la largeur disponible. Décoratif : le nom du rôle est toujours écrit à côté. */
-export function RoleArt({ role }: { role: RoleId }) {
-  const Drawing = drawings[role];
-  return <Drawing />;
+type Props = {
+  role: RoleId;
+  /** Carte tenue par un joueur : une seule encre sur le même papier pour tous, rien ne se devine de loin. */
+  secret?: boolean;
+  /** Ce joueur est mort. */
+  out?: boolean;
+};
+
+/** Dessin d'un rôle sur sa feuille. Prend toute la largeur disponible. Décoratif : le nom du rôle est toujours écrit à côté. */
+export function RoleArt({ role, secret = false, out = false }: Props) {
+  const { field, shapes } = drawings[role];
+  const sheet = (
+    <span className={styles.sheet} data-secret={secret || undefined} data-field={secret ? undefined : field} style={secret ? undefined : { background: `var(--${field})` }}>
+      <Art box="120 120"><Shapes of={shapes} /></Art>
+    </span>
+  );
+  return <span className={styles.art} aria-hidden="true">{out ? <Halves>{sheet}</Halves> : sheet}</span>;
+}
+
+/** Personnage sans sa feuille, pour une grande scène. */
+export function RoleFigure({ role, className }: { role: RoleId; className?: string }) {
+  return <Art box="120 120" className={className}><Shapes of={drawings[role].shapes} /></Art>;
 }

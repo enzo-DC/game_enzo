@@ -9,7 +9,7 @@ export function Rules({ steps, children }: { steps: readonly string[]; children?
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)}>Règles</button>
+      <button type="button" className="paper" onClick={() => setOpen(true)}>Règles</button>
       {open && (
         <Modal title="Comment jouer ?" onClose={() => setOpen(false)}>
           <ol className={styles.steps}>{steps.map((s) => <li key={s}>{s}</li>)}</ol>

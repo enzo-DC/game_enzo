@@ -1,11 +1,11 @@
 import type { Player } from "@/lib/players";
-import { Avatar } from "@/ui/shared/players/Avatar";
+import { PlayerTile } from "@/ui/shared/players/PlayerTile";
 import styles from "./werewolf.module.css";
 
-type Props = { players: readonly Player[]; picked: readonly string[]; max: number; onChange: (picked: string[]) => void };
+type Props = { players: readonly Player[]; picked: readonly string[]; max: number; /** Les loups mordent leur choix. */ prey?: boolean; onChange: (picked: string[]) => void };
 
 /** Un seul choix : toucher un autre joueur remplace le premier. */
-export function Targets({ players, picked, max, onChange }: Props) {
+export function Targets({ players, picked, max, prey, onChange }: Props) {
   function toggle(id: string) {
     if (picked.includes(id)) onChange(picked.filter((p) => p !== id));
     else if (max === 1) onChange([id]);
@@ -14,9 +14,7 @@ export function Targets({ players, picked, max, onChange }: Props) {
   return (
     <div className={styles.targets} role="group" aria-label="Joueurs">
       {players.map((p) => (
-        <button key={p.id} type="button" className={styles.target} aria-pressed={picked.includes(p.id)} onClick={() => toggle(p.id)}>
-          <Avatar player={p} /><span>{p.name}</span>
-        </button>
+        <PlayerTile key={p.id} player={p} picked={picked.includes(p.id)} prey={prey} onPick={() => toggle(p.id)} />
       ))}
     </div>
   );

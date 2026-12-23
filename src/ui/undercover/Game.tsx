@@ -4,16 +4,19 @@ import Link from "next/link";
 import { useState } from "react";
 import { wordFor, type State } from "@/engine/undercover/game";
 import type { Player } from "@/lib/players";
+import { Cut } from "@/ui/art/Cut";
 import { Deal } from "@/ui/shared/Deal";
 import { KeepAwake } from "@/ui/shared/KeepAwake";
 import { Modal } from "@/ui/shared/Modal";
 import { PassPhone } from "@/ui/shared/PassPhone";
 import { Avatar } from "@/ui/shared/players/Avatar";
+import { PlayerTile } from "@/ui/shared/players/PlayerTile";
 import { Screen } from "@/ui/shared/Screen";
 import { SecretCard } from "@/ui/shared/SecretCard";
 import { End } from "./End";
 import { Guess, Missed } from "./Guess";
 import { roleName } from "./roleName";
+import { SecretWord } from "./SecretWord";
 import styles from "./undercover.module.css";
 import type { useGame } from "./useGame";
 import { Vote } from "./Vote";
@@ -52,6 +55,7 @@ export function Game({ game, state, onSetup }: Props) {
               deal={state.deal}
               onPick={(id, card) => game.send({ type: "pick", id, card })}
               onSeen={game.seen}
+              look="espion"
               renderCard={(_, p) => <Word state={state} id={p.id} />}
             />
           </>
@@ -89,7 +93,7 @@ export function Game({ game, state, onSetup }: Props) {
   }
 
   return (
-    <Screen title={title} world="undercover" actions={(voting || game.canUndo) && !reviewing && <button type="button" onClick={undo}>Annuler</button>} onBack={() => (reviewing ? setReviewing(false) : setQuitting(true))}>
+    <Screen title={title} world="undercover" actions={(voting || game.canUndo) && !reviewing && <button type="button" className="paper" onClick={undo}>Annuler</button>} onBack={() => (reviewing ? setReviewing(false) : setQuitting(true))}>
       {game.unsaved && <p role="alert" className={styles.problem}>Le téléphone n’arrive pas à sauvegarder. Ne ferme pas l’app avant la fin.</p>}
       {content()}
       {state.phase !== "end" && <KeepAwake />}
@@ -108,35 +112,37 @@ export function Game({ game, state, onSetup }: Props) {
 /** Même mise en page pour tous : seul le texte change, et un Civil ne se distingue pas d'un Undercover. */
 function Word({ state, id }: { state: State; id: string }) {
   const word = wordFor(state, id);
-  return (
-    <>
-      <span className={styles.wordIntro}>{word === null ? "Tu n’as pas de mot" : "Ton mot"}</span>
-      <strong className={styles.word}>{word ?? "Mister White"}</strong>
-      <span className={styles.wordHelp}>{word === null ? "Écoute et fais semblant." : "Donne un indice sans le dire."}</span>
-    </>
+  return word === null ? (
+    <SecretWord intro="Tu n’as pas de mot" word="Mister White" help="Écoute et fais semblant." />
+  ) : (
+    <SecretWord intro="Ton mot" word={word} help="Donne un indice sans le dire." />
   );
 }
 
 function Out({ state, player, onNext }: { state: State; player: Player | null; onNext: () => void }) {
   const role = player && state.roles[player.id];
   return (
+    <>
     <section className={styles.center}>
       {player && role ? (
         <>
-          <Avatar player={player} large />
-          <h2>{player.name} quitte la partie</h2>
+          <Avatar player={player} large out />
+          <Cut size={3}>{`${player.name} quitte la partie`}</Cut>
           <p className={styles.big}>
             {role === "white" ? "Mister White a raté son mot." : state.config.revealRoles ? `Son rôle : ${roleName[role]}` : "Son rôle reste secret."}
           </p>
         </>
       ) : (
-        <h2>Tout le monde reste</h2>
+        <Cut size={3.6}>Tout le monde reste</Cut>
       )}
       <p>{state.alive.length} joueurs encore en jeu.</p>
+    </section>
+    <div className={styles.dock}>
       <button type="button" className="btn btn-wide" onClick={onNext}>
         {state.config.newWordEachRound ? "Distribuer le nouveau mot" : "Manche suivante"}
       </button>
-    </section>
+    </div>
+    </>
   );
 }
 
@@ -146,12 +152,10 @@ function Review({ players, state, onDone }: { players: Player[]; state: State; o
   if (!chosen) {
     return (
       <section className={styles.block}>
-        <h2>Qui veut revoir sa carte ?</h2>
+        <Cut size={2.8}>{"Qui veut revoir sa carte\u00a0?"}</Cut>
         <div className={styles.targets}>
           {players.map((p) => (
-            <button key={p.id} type="button" className={styles.target} onClick={() => setChosen(p)}>
-              <Avatar player={p} /><span>{p.name}</span>
-            </button>
+            <PlayerTile key={p.id} player={p} onPick={() => setChosen(p)} />
           ))}
         </div>
       </section>
@@ -159,8 +163,8 @@ function Review({ players, state, onDone }: { players: Player[]; state: State; o
   }
   if (!ready) return <PassPhone player={chosen} onReady={() => setReady(true)} />;
   return (
-    <section className={styles.block}>
-      <SecretCard onSeen={() => {}}><Word state={state} id={chosen.id} /></SecretCard>
+    <section className={styles.secret}>
+      <SecretCard title={`La carte de ${chosen.name}`} look="espion" onSeen={() => {}}><Word state={state} id={chosen.id} /></SecretCard>
       <button type="button" className="btn btn-wide" onClick={onDone}>C’est bon</button>
     </section>
   );

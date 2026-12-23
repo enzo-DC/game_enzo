@@ -38,8 +38,8 @@ export function TableView({ state, events, player, onSend, onReview, onClose }: 
       <ul className={styles.table}>
         {state.players.map((id) => (
           <li key={id}>
-            <button type="button" className={`${styles.seat} ${isAlive(id) ? "" : styles.out}`} onClick={() => setOpen(id)}>
-              <span className={styles.seatArt}><RoleArt role={state.roles[id]} /></span>
+            <button type="button" className={`strip ${styles.seat} ${isAlive(id) ? "" : styles.out}`} onClick={() => setOpen(id)}>
+              <span className={styles.seatArt}><RoleArt role={state.roles[id]} out={!isAlive(id)} /></span>
               <span>
                 <strong>{player(id).name}</strong>
                 <span className={styles.seatRole}>{[...(isAlive(id) ? [] : ["Mort"]), roleOf(state.roles[id]).name, ...statuses(state, id, nameOf)].join(", ")}</span>

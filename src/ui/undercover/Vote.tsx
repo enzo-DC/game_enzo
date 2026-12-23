@@ -3,7 +3,11 @@
 import { useState } from "react";
 import type { State } from "@/engine/undercover/game";
 import type { Player } from "@/lib/players";
-import { Avatar } from "@/ui/shared/players/Avatar";
+import { Art, Shapes } from "@/ui/art/Art";
+import { Cut } from "@/ui/art/Cut";
+import { hand } from "@/ui/art/scenes";
+import { Avatar, Head } from "@/ui/shared/players/Avatar";
+import { PlayerTile } from "@/ui/shared/players/PlayerTile";
 import styles from "./undercover.module.css";
 
 type Props = {
@@ -25,40 +29,43 @@ export function Vote({ state, player, voting, onVote, onOut, onNobody, onReview 
     const [first, ...others] = state.order.map(player);
     return (
       <>
-        <section className={styles.first}>
-          <Avatar player={first} large />
-          <h2>{first.name} commence</h2>
-          <p>{state.direction === 1 ? "Puis dans le sens des aiguilles d’une montre." : "Puis dans le sens inverse des aiguilles d’une montre."}</p>
+        <p className={styles.lead}>Chacun donne un indice sur son mot, sans le dire.</p>
+        <section className={`strip ${styles.first}`}>
+          <div>
+            <Cut size={2.9}>{`${first.name} commence`}</Cut>
+            <p>{state.direction === 1 ? "Puis dans le sens des aiguilles d’une montre." : "Puis dans le sens inverse des aiguilles d’une montre."}</p>
+          </div>
+          {first.photo ? <Avatar player={first} /> : <Head player={first} />}
         </section>
-        <ol className={styles.order} start={2}>
+        <ol className={styles.order}>
           {others.map((p) => <li key={p.id}><Avatar player={p} /><span>{p.name}</span></li>)}
         </ol>
-        <p>Chacun donne un indice sur son mot, sans le dire.</p>
         <div className={styles.dock}>
           <button type="button" className="btn btn-wide" onClick={onVote}>Passer au vote</button>
+          <button type="button" className="btn btn-wide btn-text" onClick={onReview}>Revoir une carte</button>
         </div>
-        <button type="button" className="btn btn-wide btn-quiet" onClick={onReview}>Revoir une carte</button>
       </>
     );
   }
 
   return (
     <>
-      <h2>Qui quitte la partie ?</h2>
-      <p>Votez à main levée, puis touche le joueur désigné. En cas d’égalité, revotez.</p>
+      <section className={styles.ask}>
+        <Cut size={3.4}>{"Qui quitte la partie\u00a0?"}</Cut>
+        <p>Votez à main levée, puis touche le joueur désigné. En cas d’égalité, revotez.</p>
+        <Art box="-16 -30 330 220" className={styles.hand}><Shapes of={hand} at="translate(0 118) rotate(-24) scale(.88)" /></Art>
+      </section>
       <div className={styles.targets} role="group" aria-label="Joueurs">
         {state.alive.map(player).map((p) => (
-          <button key={p.id} type="button" className={styles.target} aria-pressed={target === p.id} onClick={() => setTarget(p.id)}>
-            <Avatar player={p} /><span>{p.name}</span>
-          </button>
+          <PlayerTile key={p.id} player={p} picked={target === p.id} onPick={() => setTarget(p.id)} />
         ))}
       </div>
       <div className={styles.dock}>
         <button type="button" className="btn btn-wide" disabled={!target} onClick={() => target && onOut(target)}>
           {target ? `Éliminer ${player(target).name}` : "Choisis un joueur"}
         </button>
+        <button type="button" className="btn btn-wide btn-text" onClick={onNobody}>Personne ne sort</button>
       </div>
-      <button type="button" className="btn btn-wide btn-quiet" onClick={onNobody}>Personne ne sort</button>
     </>
   );
 }

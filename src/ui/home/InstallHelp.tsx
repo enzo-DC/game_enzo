@@ -23,7 +23,7 @@ export function InstallHelp() {
 
   return (
     <>
-      <button type="button" className="btn btn-wide btn-quiet" onClick={() => setOpen(true)}>
+      <button type="button" className="btn btn-wide btn-text" onClick={() => setOpen(true)}>
         Installer sur le téléphone
       </button>
       {open && (

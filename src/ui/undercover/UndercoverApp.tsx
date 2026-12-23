@@ -27,7 +27,7 @@ export function UndercoverApp() {
   const roster = usePlayers();
   const [chosen, setView] = useState<View | null>(null);
   const [custom, setCustom] = useState(false);
-  if (!game.loaded || !roster.players) return <Screen title="Undercover" world="undercover">{null}</Screen>;
+  if (!game.loaded || !roster.players) return <Screen title="Undercover" world="undercover" cover>{null}</Screen>;
 
   const ongoing = game.state !== null && game.state.phase !== "end";
   const view = chosen ?? (ongoing ? "resume" : "setup");
@@ -65,13 +65,13 @@ export function UndercoverApp() {
   }
   if (view === "resume") {
     return (
-      <Screen title="Undercover" world="undercover">
+      <Screen title="Undercover" world="undercover" cover>
         <Resume players={game.players} onResume={() => setView("game")} onAbandon={leave} />
       </Screen>
     );
   }
   return (
-    <Screen title="Undercover" world="undercover" actions={help}>
+    <Screen title="Undercover" world="undercover" cover actions={help}>
       <Setup
         players={present}
         custom={custom}

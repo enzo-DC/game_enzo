@@ -6,8 +6,8 @@ export function TableSummary({ players, note, onEdit }: { players: readonly Play
   return (
     <section className={styles.tableSummary} aria-labelledby="who">
       <h2 id="who">{players.length} joueurs</h2>
-      <button type="button" className="btn btn-quiet" aria-label="Modifier les joueurs" onClick={onEdit}>Modifier</button>
-      <p>{players.map((p) => p.name).join(", ")}{note && `. ${note}`}</p>
+      <button type="button" className="btn btn-text" aria-label="Modifier les joueurs" onClick={onEdit}>Modifier</button>
+      {note && <p>{note}</p>}
     </section>
   );
 }

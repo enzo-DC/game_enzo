@@ -1,21 +1,35 @@
 .home {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
   min-block-size: 100dvh;
   max-inline-size: 34rem;
   margin-inline: auto;
-  padding: max(1.5rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
-    max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
 }
 
-.title {
-  font-size: 1.75rem;
-  font-weight: 750;
-  text-align: center;
+/* Le logo est sur la feuille du dessus : son ombre tombe sur la première affiche. */
+.logo {
+  position: relative;
+  z-index: 2;
+  margin-block-end: -1rem;
+  padding: max(0.75rem, env(safe-area-inset-top)) 0.875rem 1.1rem;
+  background: var(--rose);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 0.9rem), 38% calc(100% - 0.2rem), 0 100%);
+  line-height: 0;
+}
+
+.logo svg {
+  display: block;
+  inline-size: 100%;
+  max-block-size: 30dvh;
 }
 
 .footer {
+  position: relative;
+  z-index: 2;
   display: grid;
   gap: 0.5rem;
+  margin-block-start: -0.6rem;
+  padding: 0.5rem 1rem max(0.25rem, env(safe-area-inset-bottom));
+  background: var(--blanc);
+  clip-path: polygon(0 0.5rem, 58% 0, 100% 0.4rem, 100% 100%, 0 100%);
 }

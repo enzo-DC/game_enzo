@@ -1,0 +1,22 @@
+.halves {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.top,
+.bottom {
+  position: absolute;
+  inset: 0;
+}
+
+.top {
+  clip-path: polygon(-10% -10%, 110% -10%, 110% 42%, 56% 66%, 48% 57%, -10% 80%);
+  transform: translate(7%, -5%) rotate(6deg);
+}
+
+.bottom {
+  clip-path: polygon(-10% 80%, 48% 57%, 56% 66%, 110% 42%, 110% 110%, -10% 110%);
+  transform: translate(-4%, 4%) rotate(-3deg);
+}

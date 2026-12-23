@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { themeIds, themeLabel, type ThemeId } from "@/data/words";
 import { configProblem, MAX_PLAYERS, MIN_PLAYERS, recommended, type ConfigProblem } from "@/engine/undercover/setup";
 import type { Player } from "@/lib/players";
+import { Art, Shapes } from "@/ui/art/Art";
+import { blankSheet, civilian, infiltrator } from "@/ui/art/scenes";
 import { loadOwnPairs, loadSettings, saveSettings } from "@/storage";
 import { Customize } from "@/ui/shared/Customize";
 import { Stepper } from "@/ui/shared/Stepper";
@@ -65,22 +67,37 @@ export function Setup({ players, custom, onCustom, onPlayers, onWords, onStart }
   const toggleTheme = (id: ThemeId) =>
     edit({ themes: themes.includes(id) ? themes.filter((t) => t !== id) : [...themes, id] });
 
-  const roles = [
-    { name: undercovers > 1 ? "Undercovers" : "Undercover", count: undercovers, text: "un mot presque pareil" },
-    { name: "Mister White", count: whites, text: "pas de mot du tout" },
-  ];
+  const civils = Math.max(0, size - undercovers - whites);
 
   return (
     <>
       <TableSummary players={players} onEdit={onPlayers} />
 
       <section className={styles.block} aria-labelledby="roles">
-        <h2 id="roles">Dans cette partie</h2>
+        <h2 id="roles" className="visually-hidden">Dans cette partie</h2>
         <ul className={styles.roles}>
-          <li><strong>{Math.max(0, size - undercovers - whites)}</strong><span>Civils<small>tous le même mot</small></span></li>
-          {roles.filter((r) => r.count > 0).map((r) => (
-            <li key={r.name} className={styles.spy}><strong>{r.count}</strong><span>{r.name}<small>{r.text}</small></span></li>
-          ))}
+          <li className={`strip ${styles.roleRow}`}>
+            <strong>{civils}</strong>
+            <span>Civils<small>tous le même mot</small></span>
+            {/* Autant de têtes que de Civils, tant qu'il y a la place. */}
+            <Art box="176 124" className={`${styles.figure} ${styles.crowd}`} fit="xMaxYMax meet">
+              {Array.from({ length: Math.min(civils, 3) }, (_, i) => <Shapes key={i} of={civilian} at={`translate(${70 - i * 34} ${i % 2 ? 4 : 0})`} />).reverse()}
+            </Art>
+          </li>
+          {undercovers > 0 && (
+            <li className={`strip ${styles.roleRow} ${styles.spy}`}>
+              <strong>{undercovers}</strong>
+              <span>{undercovers > 1 ? "Undercovers" : "Undercover"}<small>un mot presque pareil</small></span>
+              <Art box="110 124" className={styles.figure}><Shapes of={infiltrator} /></Art>
+            </li>
+          )}
+          {whites > 0 && (
+            <li className={`strip ${styles.roleRow} ${styles.white}`}>
+              <strong>{whites}</strong>
+              <span>Mister White<small>pas de mot du tout</small></span>
+              <Art box="110 124" className={styles.figure}><Shapes of={blankSheet} /></Art>
+            </li>
+          )}
         </ul>
       </section>
 

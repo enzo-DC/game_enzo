@@ -2,7 +2,8 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { movePlayer, setPresent, type Player } from "@/lib/players";
-import { Avatar } from "./Avatar";
+import { Icon } from "@/ui/art/Icon";
+import { faceOf, Head } from "./Avatar";
 import styles from "./players.module.css";
 
 type Props = {
@@ -137,7 +138,8 @@ export function PlayerList({ players, change, onOpen }: Props) {
           <li
             key={player.id}
             data-id={player.id}
-            className={`${styles.row} ${player.present ? "" : styles.absent} ${drag?.id === player.id ? styles.dragged : ""} ${marker(index)}`}
+            data-field={faceOf(player).field}
+            className={`strip ${styles.row} ${player.present ? "" : styles.absent} ${drag?.id === player.id ? styles.dragged : ""} ${marker(index)}`}
           >
             <button
               type="button"
@@ -146,12 +148,10 @@ export function PlayerList({ players, change, onOpen }: Props) {
               onPointerDown={(e) => startDrag(e, player, index)}
               onKeyDown={(e) => onHandleKey(e, player, index)}
             >
-              <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-                <path d="M5 8h14M5 12h14M5 16h14" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-              </svg>
+              <Icon name="deplacer" size={28} />
             </button>
             <button type="button" className={styles.identity} onClick={() => onOpen(player.id)} aria-label={`Modifier ${player.name}`}>
-              <Avatar player={player} />
+              <Head player={player} className={styles.head} />
               <span className={styles.name}>{player.name}</span>
             </button>
             <label className={styles.presence}>

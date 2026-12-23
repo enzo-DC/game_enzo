@@ -29,7 +29,7 @@ export function AddPlayer({ players, onAdd, quiet = false }: Props) {
     <form onSubmit={submit} className={styles.add} noValidate>
       <label htmlFor="new-player">Nom du joueur</label>
       <div className={styles.addRow}>
-        <input
+        <span className={`paper ${styles.field}`}><input
           id="new-player"
           className={styles.input}
           value={name}
@@ -39,8 +39,8 @@ export function AddPlayer({ players, onAdd, quiet = false }: Props) {
           enterKeyHint="next"
           aria-invalid={problem !== null}
           aria-describedby="new-player-problem"
-        />
-        <button type="submit" className={`btn ${quiet ? "btn-quiet" : ""}`}>Ajouter</button>
+        /></span>
+        <button type="submit" className={`btn ${quiet ? "btn-quiet" : ""} ${styles.addButton}`}>Ajouter</button>
       </div>
       <p id="new-player-problem" role="alert" className={styles.problem}>{problem && nameProblemText[problem]}</p>
     </form>

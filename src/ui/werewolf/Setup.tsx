@@ -12,6 +12,7 @@ import { Rules } from "@/ui/shared/Rules";
 import { Screen } from "@/ui/shared/Screen";
 import { Stepper } from "@/ui/shared/Stepper";
 import { TableSummary } from "@/ui/shared/TableSummary";
+import { Icon } from "@/ui/art/Icon";
 import { RoleArt } from "./art";
 import { categoryName } from "./labels";
 import { drawRoles, fullComposition, readSettings, type Settings } from "./settings";
@@ -50,7 +51,7 @@ export function Setup({ players, onPlayers, onStart }: Props) {
     };
   }, [size]);
 
-  if (!settings) return <Screen title="Loup-Garou" world="loup-garou">{null}</Screen>;
+  if (!settings) return <Screen title="Loup-Garou" world="loup-garou" cover>{null}</Screen>;
 
   const { roles, style } = settings;
   const composition = fullComposition(roles, size);
@@ -95,14 +96,14 @@ export function Setup({ players, onPlayers, onStart }: Props) {
   );
 
   return (
-    <Screen title="Loup-Garou" world="loup-garou" actions={help}>
+    <Screen title="Loup-Garou" world="loup-garou" cover actions={help}>
       <TableSummary players={players} note="Le narrateur ne joue pas." onEdit={onPlayers} />
 
       <section className={styles.block} aria-labelledby="roles">
         <h2 id="roles">Dans cette partie</h2>
         <div className={styles.styles} role="radiogroup" aria-label="Style de partie">
           {drawStyles.map((s) => (
-            <label key={s} className={styles.style}>
+            <label key={s} className={`paper ${styles.style}`}>
               <input type="radio" name="style" className="visually-hidden" checked={style === s} onChange={() => draw(s)} />
               {styleText[s][0]}
             </label>
@@ -115,8 +116,8 @@ export function Setup({ players, onPlayers, onStart }: Props) {
           ))}
         </ul>
         <div className={styles.redraw}>
-          <p className={styles.balance} data-verdict={verdict} role="status">{verdicts[verdict]}</p>
-          <button type="button" className="btn btn-quiet" onClick={() => draw(style)}>Autres cartes</button>
+          <p className={`paper ${styles.balance}`} data-verdict={verdict} role="status">{verdicts[verdict]}</p>
+          <button type="button" className="btn btn-text" onClick={() => draw(style)}>Autres cartes</button>
         </div>
       </section>
 
@@ -129,7 +130,7 @@ export function Setup({ players, onPlayers, onStart }: Props) {
             const count = roles.filter((id) => list.some((r) => r.id === id)).length;
             return (
               <details key={category} className={styles.group}>
-                <summary><span>{categoryName[category]}</span><small>{count ? `${count} ${count > 1 ? "cartes" : "carte"}` : "aucune carte"}</small></summary>
+                <summary className="strip"><span>{categoryName[category]}</span><small>{count ? `${count} ${count > 1 ? "cartes" : "carte"}` : "aucune carte"}</small><Icon name="suite" /></summary>
                 <div className={styles.cards}>{list.map(row)}</div>
               </details>
             );

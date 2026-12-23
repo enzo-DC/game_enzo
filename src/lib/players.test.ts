@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addPlayer, checkName, movePlayer, presentPlayers, removePlayer, renamePlayer, setPhoto, setPresent, type Player } from "./players";
+import { addPlayer, checkName, FACE_COUNT, movePlayer, nextFace, presentPlayers, removePlayer, renamePlayer, setPhoto, setPresent, withFaces, type Player } from "./players";
 
 const table = (...names: string[]): Player[] => names.reduce<Player[]>((list, n) => addPlayer(list, n, n), []);
 const names = (list: Player[]) => list.map((p) => p.name);
@@ -47,4 +47,29 @@ describe("table", () => {
     expect(setPhoto(list, "A", undefined)[0].photo).toBeUndefined();
   });
   it("supprime", () => expect(names(removePlayer(table("A", "B"), "A"))).toEqual(["B"]));
+});
+
+describe("têtes dessinées", () => {
+  const faces = (list: Player[]) => list.map((p) => p.face);
+  const crowd = (n: number) => table(...Array.from({ length: n }, (_, i) => `J${i}`));
+
+  it("donne une tête différente à chacun tant qu'il en reste", () => {
+    expect(new Set(faces(crowd(FACE_COUNT))).size).toBe(FACE_COUNT);
+    const full = faces(crowd(FACE_COUNT + 4));
+    expect(Math.max(...full.map((f) => full.filter((x) => x === f).length))).toBe(2);
+  });
+  it("complète une ancienne liste sans changer les têtes déjà données", () => {
+    const old: Player[] = [{ id: "a", name: "A", present: true }, { id: "b", name: "B", present: true, face: 0 }, { id: "c", name: "C", present: true }];
+    expect(faces(withFaces(old))).toEqual([1, 0, 2]);
+  });
+  it("change de tête sans prendre celle d'un autre, et finit par toutes les proposer", () => {
+    let list = crowd(3);
+    const seen = new Set<number | undefined>();
+    for (let i = 0; i < FACE_COUNT - 2; i++) {
+      list = nextFace(list, "J0");
+      expect(new Set(faces(list)).size).toBe(3);
+      seen.add(list[0].face);
+    }
+    expect(seen.size).toBe(FACE_COUNT - 2);
+  });
 });

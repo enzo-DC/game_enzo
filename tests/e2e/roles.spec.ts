@@ -57,7 +57,7 @@ test("Renard, Ours, Corbeau, Juge et Servante dans la même partie", async ({ pa
   await tap(page, "Continuer");
   await choose(page, "Ana", "Flairer Ana");
   await says(page, "Lève le pouce");
-  await expect(page.getByRole("list", { name: "Joueurs flairés" })).toHaveText("AAnaJJadeBBob");
+  await expect(page.getByRole("list", { name: "Joueurs flairés" })).toHaveText("AnaJadeBob");
   await tap(page, "Continuer");
   await choose(page, "Inès", "Dévorer Inès");
   await choose(page, "Cléo", "Accuser Cléo");
@@ -119,13 +119,14 @@ async function autoplay(page: Page, rng: Rng) {
     if (await button(page, "Rejouer avec les mêmes").isVisible()) return heard;
 
     const dock = page.locator("fieldset").last();
-    const main = dock.getByRole("button").last();
+    const main = dock.locator(".btn:not(.btn-text)").last();
+    const other = dock.locator(".btn-text, .btn-quiet");
     const choices = page.locator("[role=group] button[aria-pressed]");
     if (!(await main.isEnabled())) {
       const count = await choices.count();
       for (let k = 0; k < count && !(await main.isEnabled()); k++) await choices.nth(k).click();
-    } else if (rng(5) === 0 && (await dock.getByRole("button").count()) > 1) {
-      await dock.getByRole("button").first().click();
+    } else if (rng(5) === 0 && (await other.count()) > 0) {
+      await other.first().click();
       continue;
     }
     await main.click();

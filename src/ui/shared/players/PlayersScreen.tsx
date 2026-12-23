@@ -54,7 +54,7 @@ export function PlayersScreen({ roster, game }: Props) {
             {present} à table, dans le sens des aiguilles d’une montre. Décoche les absents.
           </p>
           <PlayerList players={players} change={change} onOpen={setOpenId} />
-          <button type="button" className="btn btn-quiet" onClick={() => setErasing(true)}>Tout effacer</button>
+          <button type="button" className="btn btn-text" onClick={() => setErasing(true)}>Tout effacer</button>
         </>
       )}
       {opened && <PlayerModal key={opened.id} players={players} player={opened} change={change} onClose={() => setOpenId(null)} />}

@@ -7,7 +7,12 @@ export type Player = {
   present: boolean;
   /** Image carrée en data URL. */
   photo?: string;
+  /** Numéro de la tête dessinée, pour un joueur sans photo. Absent des listes enregistrées par une ancienne version. */
+  face?: number;
 };
+
+/** Nombre de têtes dessinées dans `ui/art/faces.ts`. */
+export const FACE_COUNT = 20;
 
 export type NameProblem = "empty" | "long" | "duplicate";
 
@@ -33,8 +38,30 @@ const update = (players: readonly Player[], id: string, change: Partial<Player>)
 
 export const addPlayer = (players: readonly Player[], name: string, id: string): Player[] => [
   ...players,
-  { id, name: validName(players, name), present: true },
+  { id, name: validName(players, name), present: true, face: freeFace(players) },
 ];
+
+/** Tête la moins portée à la table, en cherchant à partir de `from`. */
+function freeFace(players: readonly Player[], from = 0): number {
+  const worn = Array<number>(FACE_COUNT).fill(0);
+  for (const p of players) if (p.face !== undefined) worn[p.face % FACE_COUNT]++;
+  const least = Math.min(...worn);
+  for (let i = from; ; i++) if (worn[i % FACE_COUNT] === least) return i % FACE_COUNT;
+}
+
+/** Donne une tête à chaque joueur qui n'en a pas encore. */
+export const withFaces = (players: readonly Player[]): Player[] =>
+  players.reduce<Player[]>((done, p, i) => {
+    const all = [...done, ...players.slice(i)];
+    return [...done, p.face === undefined ? { ...p, face: freeFace(all) } : p];
+  }, []);
+
+/** Passe à la tête libre suivante. */
+export const nextFace = (players: readonly Player[], id: string) => {
+  const others = removePlayer(players, id);
+  const face = players.find((p) => p.id === id)?.face ?? 0;
+  return update(players, id, { face: freeFace([...others, { id, name: "", present: true, face }], face + 1) });
+};
 
 export const renamePlayer = (players: readonly Player[], id: string, name: string) =>
   update(players, id, { name: validName(players, name, id) });

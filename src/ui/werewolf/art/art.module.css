@@ -2,5 +2,35 @@
   display: block;
   inline-size: 100%;
   aspect-ratio: 1;
-  border-radius: 50% 50% 10% 10%;
+}
+
+.sheet {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  clip-path: polygon(3% 2%, 52% 0, 99% 3%, 96% 98%, 42% 100%, 0 96%);
+}
+
+.sheet svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.sheet[data-secret] {
+  background: var(--rose);
+}
+
+.sheet[data-secret] svg {
+  filter: grayscale(1);
+  mix-blend-mode: multiply;
+}
+
+/* Même couleur que la page : la feuille ne se verrait plus. */
+[data-world="loup-garou"]:not([data-time]) .sheet[data-field="aubergine"] {
+  background: var(--grenat) !important;
+}
+
+[data-time="jour"] .sheet[data-field="paille"] {
+  background: var(--corail) !important;
 }

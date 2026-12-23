@@ -1,122 +1,83 @@
 .hall {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.25rem;
-  align-items: end;
-  margin-block: auto;
+  flex: 1;
+  grid-auto-rows: minmax(13rem, 1fr);
 }
 
+/* Une affiche par jeu. La seconde passe sous la première, comme deux feuilles posées. */
 .door {
-  display: grid;
-  justify-items: center;
-  color: inherit;
-  text-align: center;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 0.875rem 1rem;
+  color: var(--encre);
   text-decoration: none;
-  border-radius: 0.75rem;
+  overflow: clip;
 }
 
-.club {
-  --glow: #ff6cb0;
+.spy {
+  z-index: 1;
+  margin-block-end: -1rem;
+  padding-block-end: 1.4rem;
+  background: var(--vermillon);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 54% calc(100% - 1.1rem), 0 calc(100% - 0.4rem));
 }
 
-.cottage {
-  --glow: #b9d2ea;
+.wolf {
+  background: var(--aubergine);
 }
 
-.sign {
-  margin-block-end: 0.9rem;
-  line-height: 1;
-  white-space: nowrap;
+.door:focus-visible {
+  outline-color: var(--encre);
+  outline-offset: -6px;
 }
 
-.club .sign {
-  font-family: var(--font-neon);
-  font-size: clamp(1.5rem, 7.4vw, 2.1rem);
-  color: #ffd3e7;
-  text-shadow:
-    0 0 6px #ff6cb0,
-    0 0 22px #ff2f8f;
+.wolf:focus-visible {
+  outline-color: var(--blanc);
 }
 
-.cottage .sign {
-  font-family: var(--font-gothic);
-  font-weight: 600;
-  font-size: clamp(1.8rem, 8.8vw, 2.5rem);
-  color: #eaf1e4;
+.scene {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  transition: scale 180ms ease-out;
+  transform-origin: 60% 100%;
 }
 
-/* La lumière est derrière la porte : on la voit dessous, puis en grand quand elle s'ouvre. */
-.frame {
+.door:active .scene {
+  scale: 1.05;
+}
+
+.name {
   position: relative;
   display: block;
-  /* Deux portes et un écart doivent tenir en largeur, et la page en hauteur. */
-  inline-size: min(100%, 24dvh, 10.7rem);
-  aspect-ratio: 160 / 330;
-  background: var(--glow);
-  border-radius: 6px;
-  perspective: 700px;
-}
-
-.cottage .frame {
-  border-radius: 999px 999px 0 0;
-}
-
-.frame::after {
-  content: "";
-  position: absolute;
-  inset: 100% -8% auto;
-  block-size: 2.6rem;
-  background: linear-gradient(var(--glow), transparent);
-  clip-path: polygon(9% 0, 91% 0, 100% 100%, 0 100%);
-  opacity: 0.45;
-}
-
-.leaf {
-  display: block;
   inline-size: 100%;
-  block-size: calc(100% - 4px);
-  transform-origin: left;
-  transition: transform 260ms ease-out;
-}
-
-.door:active .leaf,
-.door:focus-visible .leaf {
-  transform: rotateY(-34deg);
-}
-
-@media (hover: hover) {
-  .door:hover .leaf {
-    transform: rotateY(-34deg);
-  }
-}
-
-.eyes {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: blink 6s infinite;
-}
-
-@keyframes blink {
-  0%,
-  95%,
-  100% {
-    transform: scaleY(1);
-  }
-  97.5% {
-    transform: scaleY(0.08);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .eyes {
-    animation: none;
-  }
 }
 
 .pitch {
   position: relative;
-  margin-block-start: 2.9rem;
-  color: var(--muted);
-  font-size: 1rem;
-  line-height: 1.25;
+  margin-block-start: -0.35rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.pitch > span {
+  --cut: var(--cut-3);
+  --paper: var(--rose);
+  display: inline-block;
+  padding: 0.4rem 0.85rem;
+  color: var(--encre);
+  rotate: -1.5deg;
+}
+
+.wolf .pitch {
+  text-align: end;
+}
+
+.wolf .pitch > span {
+  --paper: var(--vermillon);
+  rotate: 1.5deg;
 }

@@ -1,0 +1,39 @@
+.cut {
+  /* Une lettre fait environ 0,5 em de large : le mot le plus long tient toujours sur une ligne. */
+  font-size: min(var(--size), (min(100vw, 34rem) - var(--around, 2.25rem)) / (var(--longest) * 0.52));
+  font-family: var(--font-title), Impact, sans-serif;
+  font-weight: 900;
+  line-height: 1;
+  /* Place pour le bas des lettres penchées : g, p, q. */
+  padding-block-end: 0.12em;
+  letter-spacing: 0.01em;
+}
+
+.word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.word > span {
+  display: inline-block;
+}
+
+.word > :nth-child(5n + 1) {
+  transform: translateY(0.02em) rotate(-2.5deg);
+}
+
+.word > :nth-child(5n + 2) {
+  transform: translateY(-0.035em) rotate(2deg);
+}
+
+.word > :nth-child(5n + 3) {
+  transform: translateY(0.03em) rotate(-1deg);
+}
+
+.word > :nth-child(5n + 4) {
+  transform: translateY(-0.02em) rotate(3deg);
+}
+
+.word > :nth-child(7n) {
+  transform: translateY(0.035em) rotate(-3deg);
+}

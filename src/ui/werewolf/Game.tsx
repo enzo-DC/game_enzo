@@ -5,6 +5,10 @@ import { useMemo, useState } from "react";
 import { currentStep, pendingSleep } from "@/engine/werewolf/game";
 import type { State } from "@/engine/werewolf/types";
 import type { Player } from "@/lib/players";
+import { Art, Shapes } from "@/ui/art/Art";
+import { Cut } from "@/ui/art/Cut";
+import { disc, type Drawing } from "@/ui/art/paper";
+import { symbol } from "@/ui/art/scenes";
 import { Deal } from "@/ui/shared/Deal";
 import { KeepAwake } from "@/ui/shared/KeepAwake";
 import { Modal } from "@/ui/shared/Modal";
@@ -18,6 +22,8 @@ import { phasesOf, StepView } from "./StepView";
 import { TableView } from "./TableView";
 import type { WolfGame } from "./useWolfGame";
 import styles from "./werewolf.module.css";
+
+const moon: Drawing = [["paille", disc(100, 100, 98, 44, 6)]];
 
 type Props = { game: WolfGame; state: State; onSetup: () => void };
 
@@ -84,7 +90,8 @@ export function Game({ game, state, onSetup }: Props) {
       return (
         <>
           <section className={styles.center}>
-            <h2>Rends le téléphone au narrateur</h2>
+            <Art box="200 200" className={styles.moon}><Shapes of={moon} /><Shapes of={symbol} at="translate(40 34) scale(.6)" /></Art>
+            <Cut size={3}>Rends le téléphone au narrateur</Cut>
             <p>La suite montre le rôle de tout le monde.</p>
           </section>
           <Ready dock key="narrateur">
@@ -124,8 +131,8 @@ export function Game({ game, state, onSetup }: Props) {
   const title = table && playing ? "La table" : stage === "cartes" ? "Les cartes" : stage === "fin" ? "Fin" : `${stage === "nuit" ? "Nuit" : "Jour"} ${state.night.number}`;
   const actions = (playing && !table) || stage === "fin" ? (
     <>
-      {(game.canUndo || flow.index > 0) && <button type="button" onClick={undo}>Annuler</button>}
-      {stage !== "fin" && <button type="button" onClick={() => setTable(true)}>Table</button>}
+      {(game.canUndo || flow.index > 0) && <button type="button" className="paper" onClick={undo}>Annuler</button>}
+      {stage !== "fin" && <button type="button" className="paper" onClick={() => setTable(true)}>Table</button>}
     </>
   ) : undefined;
 
@@ -157,7 +164,7 @@ function Review({ player, state, onDone }: { player: Player; state: State; onDon
   if (!ready) return <PassPhone player={player} onReady={() => setReady(true)} />;
   return (
     <>
-      <SecretCard onSeen={() => {}}><RoleCard role={state.roles[player.id]} camp={state.camps[player.id]} name={player.name} /></SecretCard>
+      <SecretCard title={`La carte de ${player.name}`} onSeen={() => {}}><RoleCard role={state.roles[player.id]} camp={state.camps[player.id]} name={player.name} /></SecretCard>
       <button type="button" className="btn btn-wide" onClick={onDone}>C’est bon</button>
     </>
   );

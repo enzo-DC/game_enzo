@@ -1,0 +1,72 @@
+.tile {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  filter: drop-shadow(3px 4px 0 var(--shadow));
+}
+
+.tile > :first-child {
+  inline-size: 100%;
+  aspect-ratio: 1 / 0.94;
+}
+
+.name {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-block-size: 2.1rem;
+  margin: -0.5rem -1px 0;
+  padding: 0.3rem 0.35rem;
+  background: var(--encre);
+  color: var(--blanc);
+  clip-path: polygon(0 4px, 60% 0, 100% 3px, 98% 100%, 34% 97%, 2% 100%);
+  font-family: var(--font-title), Impact, sans-serif;
+  font-size: clamp(1rem, 5.6rem / (var(--longest) * 0.5), 1.45rem);
+  font-weight: 900;
+  line-height: 1;
+  overflow-wrap: anywhere;
+  /* Au-dessus du portrait. */
+  z-index: 1;
+}
+
+/* Choisi : posé de travers sur une feuille déchirée. */
+.tile[aria-pressed="true"] {
+  z-index: 1;
+  rotate: -4deg;
+}
+
+.tile[aria-pressed="true"]::before {
+  content: "";
+  position: absolute;
+  inset: -0.6rem -0.55rem -0.55rem;
+  z-index: -1;
+  background: var(--mark);
+  clip-path: polygon(5% 9%, 24% 1%, 46% 6%, 71% 0, 97% 7%, 100% 33%, 95% 54%, 100% 80%, 89% 100%, 54% 96%, 27% 100%, 2% 94%, 6% 66%, 0 41%);
+}
+
+.tile[aria-pressed="true"] .name {
+  background: var(--mark);
+  color: var(--on-mark);
+}
+
+/* La nuit, les portraits n'éclairent pas la pièce ; celui qu'on choisit ressort. */
+[data-world="loup-garou"]:not([data-time]) .tile > :first-child {
+  filter: brightness(0.72);
+}
+
+[data-world="loup-garou"]:not([data-time]) .tile[aria-pressed="true"] > :first-child {
+  filter: none;
+}
+
+.tile[data-prey][aria-pressed="true"]::before {
+  content: none;
+}
+
+.tile[data-prey][aria-pressed="true"] > :first-child {
+  clip-path: polygon(0 3%, 40% 0, 42% 9%, 48% 14%, 55% 15%, 56% 24%, 62% 30%, 71% 31%, 72% 41%, 79% 47%, 87% 47%, 89% 56%, 100% 58%, 98% 100%, 0 100%);
+}

@@ -6,7 +6,6 @@
 .problem { composes: problem from "../shared/game.module.css"; }
 .center { composes: center from "../shared/game.module.css"; }
 .targets { composes: targets from "../shared/game.module.css"; }
-.target { composes: target from "../shared/game.module.css"; }
 .results { composes: results from "../shared/game.module.css"; }
 .won { composes: won from "../shared/game.module.css"; }
 .group { composes: group from "../shared/game.module.css"; }
@@ -14,9 +13,7 @@
 fieldset.dock,
 .ready {
   min-inline-size: 0;
-  margin-inline: 0;
   border: 0;
-  padding-inline: 0;
 }
 
 .ready {
@@ -26,50 +23,116 @@ fieldset.dock,
   padding: 0;
 }
 
-/* Blocage anti double appui : trop court pour être montré. */
-[data-waiting] button:disabled {
-  opacity: 1;
-}
-
 /* Phrase à lire à voix haute, dans le noir, à bout de bras. */
-.say {
-  font-size: 1.6rem;
-  font-weight: 650;
-  line-height: 1.25;
+.say,
+.center .say {
+  color: var(--text);
+  font-family: inherit;
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1.28;
   text-wrap: pretty;
   overflow-wrap: anywhere;
+}
+
+.heading {
+  color: var(--title);
 }
 
 /* Fin du rôle d'avant : se lit d'abord, mais n'attire pas l'œil. */
 .before {
   color: var(--muted);
-  font-size: 1.25rem;
+  font-size: 1.2rem;
+  font-weight: 700;
   line-height: 1.3;
 }
 
-/* Qui agit : le nom est collé au dessin, loin des joueurs à toucher. */
+/* Qui agit : une bande avec le personnage, coupé par le bord. Rien à toucher ici. */
 .caller {
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
+  --paper: var(--surface);
+  --figure: 10.25rem;
+  display: grid;
+  align-content: center;
+  min-block-size: 8rem;
+  padding-block: 0.9rem;
+  padding-inline-end: 9rem;
 }
 
-.callArt {
-  flex: none;
-  inline-size: 4.5rem;
+.figure {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-end: 0.25rem;
+  inline-size: 8.6rem;
+  block-size: 8.6rem;
 }
 
-.caller p {
+.caller p,
+.pack p {
   min-inline-size: 0;
-  color: var(--muted);
-  line-height: 1.25;
+  color: var(--on-surface-muted);
+  font-weight: 700;
+  line-height: 1.2;
 }
 
-.caller strong {
+.caller strong,
+.pack strong {
   display: block;
-  color: var(--text);
-  font-size: 1.5rem;
+  margin-block-start: 0.2rem;
+  color: var(--title);
+  font-family: var(--font-title), Impact, sans-serif;
+  font-size: min(2.1rem, (min(100vw, 34rem) - var(--figure, 2rem)) / (var(--longest) * 0.47));
+  font-weight: 900;
+  line-height: 0.98;
   overflow-wrap: anywhere;
+}
+
+/* Les loups choisissent : l'écran est une gueule ouverte, les joueurs sont dedans. */
+:global(main):has(.maw) {
+  --bg: var(--grenat);
+  --dock: var(--encre);
+  --main: var(--vermillon);
+  --gap: 0.75rem;
+}
+
+/* La phrase d'avant se lit sur un papier, pas sur le front du loup. */
+:global(main):has(.maw) .before {
+  justify-self: start;
+  align-self: flex-start;
+  padding: 0.5rem 0.85rem;
+  background: var(--prune);
+  clip-path: var(--cut-2);
+}
+
+.maw {
+  z-index: -1;
+  flex: none;
+  /* Le haut du crâne passe derrière l'en-tête ; sur un petit écran, il est coupé avant les dents. */
+  block-size: min(88vw, 21rem, 36dvh);
+  inline-size: calc(100% + 2 * var(--side));
+  margin-block: -4.4rem -2.6rem;
+  margin-inline: calc(-1 * var(--side));
+}
+
+:global(main):has(.maw)::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -2;
+  block-size: min(60vw, 14rem, 24dvh);
+  background: var(--aubergine);
+}
+
+.pack {
+  text-align: center;
+}
+
+.fangs {
+  position: absolute;
+  inset-block-end: calc(100% - 0.55rem);
+  inset-inline: 0;
+  inline-size: 100%;
+  block-size: 1.6rem;
+  pointer-events: none;
 }
 
 .aim {
@@ -77,32 +140,34 @@ fieldset.dock,
   gap: 0.6rem;
 }
 
+/* Les crocs du bas ne cachent pas le dernier nom. */
+:global(main):has(.maw) .aim {
+  padding-block-end: 1.5rem;
+}
+
 .aim h3 {
-  margin: 0;
   color: var(--muted);
   font-size: 1rem;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .note {
-  padding-inline-start: 0.8rem;
-  border-inline-start: 4px solid var(--line);
   color: var(--muted);
+  font-weight: 700;
 }
 
-.subtitle {
-  font-size: 1.6rem;
-}
-
-.center .roleTitle,
-.center .winner {
-  font-family: var(--font-gothic);
-  font-weight: 600;
-  font-size: 3rem;
+.moon {
+  inline-size: min(70%, 34dvh);
 }
 
 .shown {
-  inline-size: min(75vw, 45dvh, 20rem);
+  inline-size: min(75vw, 42dvh, 20rem);
+  filter: drop-shadow(5px 7px 0 var(--shadow));
+}
+
+.shownName {
+  font-size: 1.35rem;
+  font-weight: 700;
 }
 
 .summary,
@@ -110,7 +175,7 @@ fieldset.dock,
 .table,
 .journal {
   display: grid;
-  gap: 0.6rem;
+  gap: 0.75rem;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -128,29 +193,44 @@ fieldset.dock,
   flex-wrap: wrap;
   justify-content: center;
   gap: 1.25rem;
+  margin-block-start: 0.75rem;
 }
 
 .dead li {
   display: grid;
   justify-items: center;
   gap: 0.3rem;
-  inline-size: 8.5rem;
+  inline-size: min(15rem, 38dvh);
+  font-weight: 700;
   overflow-wrap: anywhere;
 }
 
-.dead strong {
-  font-size: 1.35rem;
+.dead li > :first-child {
+  inline-size: 86%;
+  margin-block-end: 0.6rem;
+  filter: drop-shadow(5px 7px 0 var(--shadow));
 }
 
-.deadArt {
-  inline-size: 8rem;
+.dead strong {
+  font-family: var(--font-title), Impact, sans-serif;
+  font-size: min(3.4rem, 15rem / (var(--longest) * 0.47));
+  font-weight: 900;
+  line-height: 0.95;
+}
+
+.dead[data-many] li {
+  inline-size: 8.75rem;
+}
+
+.dead[data-many] strong {
+  font-size: min(1.9rem, 8.75rem / (var(--longest) * 0.47));
 }
 
 .offers {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(8.5rem, 10rem));
   justify-content: center;
-  gap: 0.6rem;
+  gap: 0.9rem;
 }
 
 .offer {
@@ -158,21 +238,31 @@ fieldset.dock,
   align-content: start;
   gap: 0.4rem;
   padding: 0.75rem;
-  border: 3px solid var(--line);
-  border-radius: 1rem;
+  border: 0;
   background: var(--surface);
+  color: var(--on-surface);
+  clip-path: polygon(0 1%, 48% 0, 100% 2%, 98% 99%, 52% 100%, 1% 98%);
   font-size: 1rem;
   line-height: 1.3;
 }
 
+.offer strong {
+  font-family: var(--font-title), Impact, sans-serif;
+  font-size: 1.5rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
 .offer[aria-pressed="true"] {
-  border-color: var(--accent);
+  background: var(--mark);
+  color: var(--on-mark);
+  rotate: -2deg;
 }
 
 .timer {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 0.6rem;
+  gap: 0.75rem;
 }
 
 .running {
@@ -182,59 +272,81 @@ fieldset.dock,
 }
 
 .clock {
-  font-size: 3.5rem;
-  font-weight: 700;
-  line-height: 1.1;
+  font-family: var(--font-title), Impact, sans-serif;
+  font-size: 5.5rem;
+  font-weight: 900;
+  line-height: 1;
   font-variant-numeric: tabular-nums;
   text-align: center;
 }
 
+.table {
+  gap: 0;
+  margin-inline: calc(-1 * var(--side));
+}
+
 .seat {
   display: grid;
-  grid-template-columns: 3rem minmax(0, 1fr);
+  grid-template-columns: 3.5rem minmax(0, 1fr);
   align-items: center;
   gap: 0.75rem;
   inline-size: 100%;
-  min-block-size: 4rem;
-  padding: 0.5rem 0.75rem;
-  border: 2px solid var(--line);
-  border-radius: 1rem;
-  background: var(--surface);
+  min-block-size: 4.75rem;
+  margin-inline: 0;
+  padding-block: 0.6rem;
   text-align: start;
   overflow-wrap: anywhere;
 }
 
-.out {
-  background: none;
-  border-style: dashed;
+.table li:nth-child(even) .seat {
+  --cut: var(--edge-2);
 }
 
-.out .seatArt {
-  opacity: 0.45;
+.table li:nth-child(3n) .seat {
+  --cut: var(--edge-3);
+}
+
+.seat strong {
+  font-family: var(--font-title), Impact, sans-serif;
+  font-size: 1.6rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.seat:focus-visible {
+  outline-offset: -5px;
+}
+
+.out {
+  --paper: color-mix(in srgb, var(--encre) 45%, var(--bg));
+}
+
+[data-time="jour"] .out {
+  --paper: color-mix(in srgb, var(--encre) 14%, var(--bg));
 }
 
 .out strong {
-  text-decoration: line-through;
+  text-decoration: line-through 2px;
 }
 
 .seatArt {
   display: block;
-  inline-size: 3rem;
+  inline-size: 3.25rem;
 }
 
 .seatRole {
   display: block;
-  color: var(--muted);
+  font-family: var(--font-body), system-ui, sans-serif;
   font-size: 1rem;
+  font-weight: 500;
   line-height: 1.3;
 }
 
 .fate {
-  color: var(--muted);
-  font-size: 0.95rem;
-  line-height: 1.3;
+  max-inline-size: 7.5rem;
+  font-size: 1rem;
+  line-height: 1.25;
   text-align: end;
-  max-inline-size: 8rem;
 }
 
 .moment {
@@ -256,44 +368,36 @@ fieldset.dock,
   gap: 0.5rem;
 }
 
-/* Trois styles côte à côte : un seul est choisi. */
+/* Trois styles côte à côte : le choisi change de papier et se penche. */
 .styles {
   display: grid;
   grid-template-columns: repeat(3, auto);
-  gap: 0.5rem;
+  gap: 0.7rem;
 }
 
 .style {
-  position: relative;
+  --cut: var(--cut-2);
   display: grid;
   place-items: center;
   min-block-size: 3.25rem;
-  border: 2px solid var(--line);
-  border-radius: 0.9rem;
-  background: var(--surface);
   font-size: 1rem;
-  font-weight: 650;
+  font-weight: 700;
   cursor: pointer;
 }
 
 .style:has(input:checked) {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--on-accent);
+  --paper: var(--mark);
+  color: var(--on-mark);
+  rotate: -2.5deg;
 }
 
 .style:has(input:focus-visible) {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--text);
   outline-offset: 3px;
 }
 
 .styleText {
   color: var(--muted);
-}
-
-.redraw button {
-  min-block-size: 3rem;
-  padding-block: 0;
 }
 
 .redraw {
@@ -321,28 +425,24 @@ fieldset.dock,
 
 .powers dd {
   margin: 0;
-  color: var(--muted);
 }
 
 .balance {
-  justify-self: start;
-  padding: 0.3rem 0.9rem;
-  border: 2px solid var(--line);
-  border-radius: 2rem;
-  font-weight: 650;
+  padding: 0.45rem 0.9rem;
+  font-weight: 700;
 }
 
 .balance:not([data-verdict="equilibre"]) {
-  border-color: #f7a83e;
-  color: #f7a83e;
+  --paper: var(--corail);
+  color: var(--encre);
 }
 
 .row {
   --button: 3rem;
   display: grid;
-  grid-template-columns: 3rem minmax(0, 1fr);
+  grid-template-columns: 3.25rem minmax(0, 1fr);
   align-items: start;
-  gap: 0.6rem;
+  gap: 0.7rem;
 }
 
 /* Très petit téléphone : le nom entier passe avant le dessin. */
@@ -354,44 +454,71 @@ fieldset.dock,
   .row .seatArt {
     display: none;
   }
+
+  .figure {
+    inline-size: 7rem;
+    block-size: 7rem;
+  }
+
+  .caller {
+    min-block-size: 6.5rem;
+    --figure: 8.5rem;
+    padding-inline-end: 7.25rem;
+  }
 }
 
 .deck {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
-  gap: 0.75rem 0.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(5.2rem, 1fr));
+  gap: 0.9rem 0.7rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+/* Ce signe n'existe pas dans la police des titres. */
+.deck strong {
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-size: 1.05rem;
+}
+
+/* Chaque carte : le dessin, et son nom sur un papier noir. */
 .deck li {
-  display: grid;
-  justify-items: center;
-  align-content: start;
-  gap: 0.25rem;
-  font-size: 1rem;
-  line-height: 1.25;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-title), Impact, sans-serif;
+  font-size: 1.15rem;
+  font-weight: 900;
+  line-height: 1;
   text-align: center;
   overflow-wrap: anywhere;
 }
 
-.deck svg {
-  inline-size: 3.25rem;
+.deck li > :last-child {
+  position: relative;
+  display: grid;
+  flex: 1;
+  place-items: center;
+  margin: -0.5rem -1px 0;
+  padding: 0.4rem 0.3rem;
+  background: var(--encre);
+  color: var(--blanc);
+  clip-path: polygon(0 4px, 60% 0, 100% 3px, 98% 100%, 34% 97%, 2% 100%);
 }
 
 .group .cards {
   gap: 1.25rem;
-  padding: 0.5rem 0 1rem;
+  padding: 0.75rem var(--side) 1rem;
 }
 
 .news {
   display: grid;
   gap: 0.75rem;
-  margin: 0;
+  margin: 0.5rem 0 0;
   padding: 0;
   list-style: none;
   font-size: 1.25rem;
+  font-weight: 700;
   line-height: 1.35;
 }
 
@@ -402,9 +529,32 @@ fieldset.dock,
   justify-items: center;
   gap: 0.3rem;
   inline-size: 100%;
-  font-size: 0.95rem;
-  line-height: 1.35;
+  font-size: 1rem;
+  line-height: 1.3;
   text-align: center;
+}
+
+.cardArt {
+  inline-size: min(8.25rem, 18dvh);
+}
+
+.cardOwner,
+.cardCamp,
+.cardTip {
+  color: var(--muted);
+}
+
+.cardOwner,
+.cardCamp,
+.cardWhen {
+  font-weight: 700;
+}
+
+.cardName {
+  font-family: var(--font-title), Impact, sans-serif;
+  font-size: 2.2rem;
+  font-weight: 900;
+  line-height: 1;
 }
 
 /* Petits téléphones : même carte, plus serrée. */
@@ -415,36 +565,85 @@ fieldset.dock,
     line-height: 1.25;
   }
 
-  .card .cardArt {
+  .cardArt {
     inline-size: 4.5rem;
   }
 
-  .card .cardName {
+  .cardName {
     font-size: 1.7rem;
   }
 }
 
-.cardArt {
-  inline-size: min(7.5rem, 17dvh);
+.option[aria-pressed="true"] {
+  --paper: var(--mark);
+  color: var(--on-mark);
 }
 
-.cardOwner,
-.cardCamp,
-.cardTip {
-  color: var(--muted);
+/* Fin de partie. */
+.finale {
+  display: grid;
+  gap: 0.75rem;
+  font-weight: 700;
 }
 
-.cardName {
-  font-family: var(--font-gothic);
-  font-size: 2.1rem;
-  font-weight: 600;
+.finale h2 {
+  color: var(--title);
+}
+
+.party {
+  display: block;
+  inline-size: calc(100% + 2 * var(--side));
+  margin: 0 calc(-1 * var(--side)) -0.75rem;
+}
+
+.stage {
+  position: relative;
+}
+
+/* Les noms des loups, sur des papiers posés devant eux. */
+.names {
+  position: absolute;
+  inset: auto 0 6%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-evenly;
+  gap: 0.5rem 0.75rem;
+}
+
+.names > span {
+  max-inline-size: 100%;
+  padding: 0.35rem 0.8rem;
+  --paper: var(--blanc);
+  color: var(--encre);
+  font-family: var(--font-title), Impact, sans-serif;
+  font-size: 1.7rem;
+  font-weight: 900;
   line-height: 1;
 }
 
-.cardWhen {
-  font-weight: 650;
+.names > :nth-child(odd) {
+  rotate: -3deg;
 }
 
-.option[aria-pressed="true"] {
-  border-color: var(--accent);
+.names > :nth-child(even) {
+  color: var(--grenat);
+  rotate: 2.5deg;
+}
+
+.stars {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.star {
+  flex: 0 1 9.5rem;
+  min-inline-size: 0;
+  margin-inline: -0.8rem;
+}
+
+.star:nth-child(odd) {
+  translate: 0 0.5rem;
 }

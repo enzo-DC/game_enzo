@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Player } from "@/lib/players";
+import { withFaces, type Player } from "@/lib/players";
 import { loadPlayers, requestPersistence, savePlayers } from "@/storage";
 
 export type Roster = ReturnType<typeof usePlayers>;
@@ -21,8 +21,8 @@ export function usePlayers() {
       })
       .then((loaded) => {
         if (!active) return;
-        latest.current = loaded;
-        setPlayers(loaded);
+        latest.current = withFaces(loaded);
+        setPlayers(latest.current);
       });
     return () => {
       active = false;

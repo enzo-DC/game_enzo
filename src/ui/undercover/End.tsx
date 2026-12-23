@@ -1,8 +1,13 @@
 import type { State } from "@/engine/undercover/game";
 import type { Player } from "@/lib/players";
-import { Avatar } from "@/ui/shared/players/Avatar";
+import { Art, Shapes } from "@/ui/art/Art";
+import { Cut } from "@/ui/art/Cut";
+import { disc, type Drawing } from "@/ui/art/paper";
+import { Avatar, Head } from "@/ui/shared/players/Avatar";
 import { roleName } from "./roleName";
 import styles from "./undercover.module.css";
+
+const sun: Drawing = [["paille", disc(100, 100, 98, 44, 6)]];
 
 type Props = { state: State; player: (id: string) => Player; onReplay: () => void; onSetup: () => void };
 
@@ -14,23 +19,25 @@ export function End({ state, player, onReplay, onSetup }: Props) {
 
   return (
     <>
-      <section className={styles.center}>
-        <h2 className={styles.winner}>
+      <section>
+        <Cut size={4.6} className={styles.winner}>
           {winner === "white" ? "Mister White gagne" : winner === "civils" ? "Les Civils gagnent" : "Les infiltrés gagnent"}
-        </h2>
-        <p>
+        </Cut>
+        <p className={styles.lead}>
           {winner === "white"
             ? `${last} a trouvé le mot : ${state.words.civil}.`
             : winner === "civils"
               ? "Tous les infiltrés sont démasqués."
               : "Il ne reste plus assez de Civils pour les arrêter."}
         </p>
+        <div className={styles.stage}>
+          <Art box="200 200" className={styles.sun}><Shapes of={sun} /></Art>
+          {players.filter(won).slice(0, 4).map(player).map((p) => <Head key={p.id} player={p} className={styles.star} />)}
+        </div>
       </section>
-      <button type="button" className="btn btn-wide" onClick={onReplay}>Rejouer avec les mêmes</button>
-      <button type="button" className="btn btn-wide btn-quiet" onClick={onSetup}>Changer les réglages</button>
       <ul className={styles.results}>
         {players.map(player).map((p) => (
-          <li key={p.id} className={won(p.id) ? styles.won : undefined}>
+          <li key={p.id} className={`strip ${won(p.id) ? styles.won : ""}`}>
             <Avatar player={p} />
             <span>{p.name}{won(p.id) && <span className="visually-hidden">, gagnant</span>}</span>
             <span className={styles.role}>{roleName[roles[p.id]]}</span>
@@ -43,6 +50,10 @@ export function End({ state, player, onReplay, onSetup }: Props) {
           <p key={i}>Civils : <strong>{w.civil}</strong><br />Undercover : <strong>{w.undercover}</strong></p>
         ))}
       </section>
+      <div className={styles.dock}>
+        <button type="button" className="btn btn-wide" onClick={onReplay}>Rejouer avec les mêmes</button>
+        <button type="button" className="btn btn-wide btn-text" onClick={onSetup}>Changer les réglages</button>
+      </div>
     </>
   );
 }

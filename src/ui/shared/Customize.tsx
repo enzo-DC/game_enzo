@@ -1,3 +1,4 @@
+import { Icon } from "@/ui/art/Icon";
 import styles from "./game.module.css";
 
 type Props = { summary: string; open: boolean; onToggle: (open: boolean) => void; children: React.ReactNode };
@@ -6,7 +7,7 @@ type Props = { summary: string; open: boolean; onToggle: (open: boolean) => void
 export function Customize({ summary, open, onToggle, children }: Props) {
   return (
     <details className={styles.group} open={open} onToggle={(e) => e.target === e.currentTarget && onToggle(e.currentTarget.open)}>
-      <summary><span>Personnaliser</span><small>{summary}</small></summary>
+      <summary className="strip"><span>Personnaliser</span><small>{summary}</small><Icon name="suite" /></summary>
       <div className={styles.custom}>{children}</div>
     </details>
   );

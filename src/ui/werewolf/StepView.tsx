@@ -5,8 +5,12 @@ import { canVote, scapegoatOf } from "@/engine/werewolf/day";
 import { roleOf } from "@/engine/werewolf/roles";
 import type { RoleId, State, Step } from "@/engine/werewolf/types";
 import type { Player } from "@/lib/players";
+import { Art, Shapes } from "@/ui/art/Art";
+import { Cut } from "@/ui/art/Cut";
+import { fit } from "@/ui/art/fit";
+import { mawTeeth, mawTop } from "@/ui/art/scenes";
 import { Avatar } from "@/ui/shared/players/Avatar";
-import { RoleArt } from "./art";
+import { RoleArt, RoleFigure } from "./art";
 import { Count } from "./Count";
 import { actionLabel, callerName, causeName, list, newsText, optionLabel, outcomeText, roleForStep, spoken, targetsTitle, tieLabel } from "./labels";
 import { Ready } from "./Ready";
@@ -68,7 +72,7 @@ function Phase(props: Props) {
     case "resume":
       return (
         <>
-          <h2 className={styles.subtitle}>Pour toi seulement</h2>
+          <Cut size={2.8} className={styles.heading}>Pour toi seulement</Cut>
           <Summary state={state} player={player} />
           {next("Réveiller le village")}
         </>
@@ -76,7 +80,7 @@ function Phase(props: Props) {
     case "debat":
       return (
         <>
-          <h2 className={styles.say}>Le village débat</h2>
+          <Cut size={3.8} className={styles.heading}>Le village débat</Cut>
           <p className={styles.note}>Qui se cache parmi vous ? Lance un minuteur si vous voulez.</p>
           <Timer />
           {next("Passer au vote")}
@@ -85,7 +89,10 @@ function Phase(props: Props) {
     case "preparer":
       return (
         <>
-          <section className={styles.center}><h2>{step.say}</h2></section>
+          <section className={styles.center}>
+            {roleForStep(step.key) && <div className={styles.shown}><RoleArt role={roleForStep(step.key)!} /></div>}
+            <h2 className={styles.say}>{step.say}</h2>
+          </section>
           {next(`Afficher la carte de ${player(step.show!.player).name}`)}
         </>
       );
@@ -93,9 +100,9 @@ function Phase(props: Props) {
       return (
         <>
           <section className={styles.center}>
-            <p>{player(step.show!.player).name}</p>
+            <p className={styles.shownName}>{player(step.show!.player).name}</p>
             <div className={styles.shown}><RoleArt role={step.show!.role} /></div>
-            <h2 className={styles.roleTitle}>{roleOf(step.show!.role).name}</h2>
+            <Cut size={3.4}>{roleOf(step.show!.role).name}</Cut>
           </section>
           {next("C’est vu")}
         </>
@@ -140,11 +147,11 @@ function Deaths({ state, step, player, onNext, onReview }: Props) {
     <>
       <section className={styles.center}>
         <h2 className={styles.say}>{spoken(step.say)}</h2>
-        <ul className={styles.dead}>
+        <ul className={styles.dead} data-many={step.deaths!.length > 1 || undefined}>
           {step.deaths!.map(player).map((p) => (
             <li key={p.id}>
-              {shown(p.id) ? <div className={styles.deadArt}><RoleArt role={state.roles[p.id]} /></div> : <Avatar player={p} large />}
-              <strong>{p.name}</strong>
+              {shown(p.id) ? <RoleArt role={state.roles[p.id]} out /> : <Avatar player={p} large out />}
+              <strong style={fit(p.name)}>{p.name}</strong>
               <span>{shown(p.id) ? roleOf(state.roles[p.id]).name : "Son rôle reste secret."}</span>
             </li>
           ))}
@@ -157,12 +164,15 @@ function Deaths({ state, step, player, onNext, onReview }: Props) {
       </section>
       {turned.map((id) => <p key={id} className={styles.note}>Pour toi seulement : {player(id).name}, {turnedText}.</p>)}
       <Ready dock>
-        {step.maid && <button type="button" className="btn btn-wide btn-quiet" onClick={() => onReview(step.maid!)}>Montrer sa nouvelle carte à {player(step.maid).name}</button>}
         <button type="button" className="btn btn-wide" onClick={() => onNext([])}>Continuer</button>
+        {step.maid && <button type="button" className="btn btn-wide btn-text" onClick={() => onReview(step.maid!)}>Montrer sa nouvelle carte à {player(step.maid).name}</button>}
       </Ready>
     </>
   );
 }
+
+/** Étapes où l'écran devient la gueule du loup. */
+const devouring = ["loups", "grand-mechant", "loup-blanc", "infect-pere"];
 
 function Act({ state, step, picked: initial, player, onNext, onJudge }: Props) {
   const { choice, key } = step;
@@ -179,6 +189,8 @@ function Act({ state, step, picked: initial, player, onNext, onJudge }: Props) {
   }
 
   const art = roleForStep(key);
+  const actors = list(step.actors.map((id) => player(id).name));
+  const devours = devouring.includes(key);
   const names = choice.type === "options" ? "" : list(picked.map((id) => (choice.type === "roles" ? roleOf(id as RoleId).name : player(id).name)));
   const empty = choice.type === "ack" || choice.max === 0;
   const max = empty ? 0 : voting && !tie ? 1 : choice.max;
@@ -198,10 +210,11 @@ function Act({ state, step, picked: initial, player, onNext, onJudge }: Props) {
 
   return (
     <>
+      {devours && <Art box="0 0 390 344" fit="xMidYMax slice" className={styles.maw}><Shapes of={mawTop} /></Art>}
       {(art || step.actors.length > 0) && (
-        <div className={styles.caller}>
-          {art && <div className={styles.callArt}><RoleArt role={art} /></div>}
-          <p>{callerName(state, step)}{step.actors.length > 0 && <strong>{list(step.actors.map((id) => player(id).name))}</strong>}</p>
+        <div className={devours ? styles.pack : `strip ${styles.caller}`}>
+          {art && !devours && <RoleFigure role={art} className={styles.figure} />}
+          <p>{callerName(state, step)}{step.actors.length > 0 && <strong style={fit(actors)}>{actors}</strong>}</p>
         </div>
       )}
       <h2 className={styles.say}>{spoken(step.say)}</h2>
@@ -215,7 +228,7 @@ function Act({ state, step, picked: initial, player, onNext, onJudge }: Props) {
       {choice.type === "players" && choice.from.length > 0 && (
         <div className={styles.aim}>
           {step.actors.length > 0 && <h3>{targetsTitle(step, max, choice.from.length)}</h3>}
-          <Targets players={choice.from.map(player)} picked={picked} max={max} onChange={setPicked} />
+          <Targets players={choice.from.map(player)} picked={picked} max={max} prey={devours} onChange={setPicked} />
         </div>
       )}
       {choice.type === "roles" && (
@@ -252,6 +265,7 @@ function Act({ state, step, picked: initial, player, onNext, onJudge }: Props) {
       )}
 
       <Ready dock>
+        {devours && <Art box="0 658 390 66" fit="none" className={styles.fangs}><Shapes of={mawTeeth} /></Art>}
         {choice.type === "options" && !longOptions ? (
           [...choice.from].reverse().map((id, i) => (
             <button key={id} type="button" className={`btn btn-wide ${i ? "" : "btn-quiet"}`} onClick={() => onNext([id])}>{optionLabel[id] ?? id}</button>
@@ -260,12 +274,12 @@ function Act({ state, step, picked: initial, player, onNext, onJudge }: Props) {
           <button type="button" className="btn btn-wide" onClick={() => onNext([])}>Continuer</button>
         ) : (
           <>
-            {choice.min === 0 && !voting && <button type="button" className="btn btn-wide btn-quiet" onClick={() => onNext([])}>Ne rien faire</button>}
             <button type="button" className="btn btn-wide" disabled={picked.length < min} onClick={() => onNext(picked)}>
               {picked.length < min
                 ? choice.type === "roles" ? "Choisis une carte" : longOptions ? "Choisis une question" : min > 1 ? `Choisis ${max > min && !tie ? "au moins " : ""}${min} joueurs` : "Choisis un joueur"
                 : tie ? tieLabel(scapegoat) : longOptions ? "Poser cette question" : actionLabel(key, names)}
             </button>
+            {choice.min === 0 && !voting && <button type="button" className="btn btn-wide btn-text" onClick={() => onNext([])}>Ne rien faire</button>}
           </>
         )}
       </Ready>

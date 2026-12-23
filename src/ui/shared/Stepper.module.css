@@ -1,31 +1,40 @@
 .stepper {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--button, 3.5rem) 2.5rem var(--button, 3.5rem);
+  grid-template-columns: minmax(0, 1fr) var(--button, 3.25rem) 2.75rem var(--button, 3.25rem);
   align-items: center;
   text-align: center;
 }
 
 .stepper > span {
   text-align: start;
+  font-weight: 700;
 }
 
 .stepper button {
-  block-size: var(--button, 3.5rem);
+  --paper: var(--main);
+  block-size: var(--button, 3.25rem);
   padding: 0;
-  border: 2px solid var(--line);
-  border-radius: 0.9rem;
-  background: var(--surface);
-  font-size: 1.75rem;
+  color: var(--on-main);
+  font-family: var(--font-title), Impact, sans-serif;
+  font-size: 2rem;
+  font-weight: 900;
   line-height: 1;
 }
 
 .stepper button:disabled {
-  opacity: 0.35;
+  --paper: color-mix(in srgb, var(--main) 25%, var(--around-paper, var(--bg)));
+  color: inherit;
+}
+
+.stepper button:disabled::before {
+  display: none;
 }
 
 .stepper output {
-  font-size: 1.5rem;
-  font-weight: 700;
+  font-family: var(--font-title), Impact, sans-serif;
+  font-size: 2.1rem;
+  font-weight: 900;
+  line-height: 1;
 }
 
 .stepper small {

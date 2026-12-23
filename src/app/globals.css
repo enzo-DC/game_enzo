@@ -1,46 +1,75 @@
+/* Papier découpé : des feuilles de couleur posées les unes sur les autres, ombre nette. Voir docs/charte-graphique.md. */
 :root {
-  --night: #17121f;
-  --wall: #251d33;
-  --line: #4a3d61;
-  --text: #f5ecdd;
-  --muted: #b9acc9;
-  --accent: #f4b860;
-  --on-accent: #2a1a05;
-  --danger: #ff9385;
-  --bg: var(--night);
-  --surface: var(--wall);
+  --vermillon: #f0371a;
+  --rose: #ffb9c6;
+  --paille: #ffd355;
+  --corail: #ff7658;
+  --blanc: #ffffff;
+  --encre: #120d10;
+  --aubergine: #260f2b;
+  --prune: #4b1f4f;
+  --grenat: #5e0f1c;
+  --shadow: rgb(18 13 16 / 0.32);
+
+  /* Coups de ciseaux : quatre coins de travers et un raté sur chaque grand côté. */
+  --cut-1: polygon(3px 5px, 46% 0, calc(100% - 1px) 3px, calc(100% - 4px) calc(100% - 2px), 61% 100%, 0 calc(100% - 4px));
+  --cut-2: polygon(0 2px, 38% 4px, calc(100% - 4px) 0, 100% calc(100% - 5px), 52% calc(100% - 1px), 4px 100%);
+  --cut-3: polygon(4px 0, 57% 3px, 100% 1px, calc(100% - 2px) 100%, 40% calc(100% - 3px), 0 calc(100% - 1px));
+  /* Bande sur toute la largeur : seul le bord du haut est de travers. */
+  --edge-1: polygon(0 7px, 40% 3px, 100% 0, 100% 100%, 0 100%);
+  --edge-2: polygon(0 0, 58% 5px, 100% 8px, 100% 100%, 0 100%);
+  --edge-3: polygon(0 5px, 30% 0, 100% 6px, 100% 100%, 0 100%);
+
+  --side: 1rem;
   --gap: 1rem;
-  color-scheme: dark;
+  --bg: var(--rose);
+  --text: var(--encre);
+  --muted: var(--grenat);
+  --title: var(--encre);
+  /* Feuille claire posée sur le fond : champs, petits boutons, fenêtres. */
+  --surface: var(--blanc);
+  --on-surface: var(--encre);
+  --on-surface-muted: var(--grenat);
+  /* Bouton principal. */
+  --main: var(--encre);
+  --on-main: var(--blanc);
+  /* Ce qui est choisi. */
+  --mark: var(--paille);
+  --on-mark: var(--encre);
+  color-scheme: light;
 }
 
 [data-world="undercover"] {
-  --bg: #0f1330;
-  --surface: #1b2150;
-  --line: #3f4a96;
-  --text: #f0f2ff;
-  --muted: #aab3e6;
-  --accent: #ff6cb0;
-  --on-accent: #35051d;
+  --bg: var(--vermillon);
+  --muted: var(--encre);
+  --title: var(--blanc);
 }
 
 [data-world="loup-garou"] {
-  --bg: #0e211f;
-  --surface: #18332f;
-  --line: #3a625a;
-  --text: #eaf1e4;
-  --muted: #a7c2b6;
-  --accent: #e4ebff;
-  --on-accent: #10222b;
+  --bg: var(--aubergine);
+  --text: var(--blanc);
+  --muted: var(--rose);
+  --title: var(--paille);
+  --surface: var(--prune);
+  --on-surface: var(--blanc);
+  --on-surface-muted: var(--rose);
+  --main: var(--paille);
+  --on-main: var(--encre);
+  color-scheme: dark;
 }
 
 [data-world="loup-garou"][data-time="jour"] {
-  --bg: #35231c;
-  --surface: #4b332a;
-  --line: #8a6651;
-  --text: #fbf0e0;
-  --muted: #dcc2aa;
-  --accent: #f7a83e;
-  --on-accent: #2a1704;
+  --bg: var(--paille);
+  --text: var(--encre);
+  --muted: var(--grenat);
+  --title: var(--encre);
+  --surface: var(--blanc);
+  --on-surface: var(--encre);
+  --on-surface-muted: var(--grenat);
+  --main: var(--encre);
+  --on-main: var(--blanc);
+  --mark: var(--vermillon);
+  color-scheme: light;
 }
 
 *,
@@ -50,9 +79,21 @@
 }
 
 html {
-  background: var(--night);
+  background: var(--rose);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+}
+
+html:has([data-world="undercover"]) {
+  background: var(--vermillon);
+}
+
+html:has([data-world="loup-garou"]) {
+  background: var(--aubergine);
+}
+
+html:has([data-time="jour"]) {
+  background: var(--paille);
 }
 
 html:has(dialog[open]) {
@@ -64,20 +105,24 @@ body {
   color: var(--text);
   font-family: var(--font-body), system-ui, sans-serif;
   font-size: 1.125rem;
-  line-height: 1.45;
+  font-weight: 500;
+  line-height: 1.4;
   overflow-wrap: break-word;
   -webkit-tap-highlight-color: transparent;
 }
 
 h1,
 h2,
+h3,
 p {
   margin: 0;
 }
 
 h1,
 h2 {
-  line-height: 1.1;
+  font-family: var(--font-title), Impact, sans-serif;
+  font-weight: 900;
+  line-height: 1.05;
   text-wrap: balance;
 }
 
@@ -97,28 +142,102 @@ button {
 }
 
 :focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--text);
   outline-offset: 3px;
 }
 
+/* Feuille découpée derrière un élément, avec son ombre. `--paper` : couleur, `--cut` : forme. */
+.paper,
+.btn,
+.strip {
+  position: relative;
+  isolation: isolate;
+  border: 0;
+  background: none;
+}
+
+.paper::before,
+.paper::after,
+.btn::before,
+.btn::after,
+.strip::before,
+.strip::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: var(--cut);
+}
+
+.paper::before,
+.btn::before,
+.strip::before {
+  background: var(--shadow);
+  translate: 4px 5px;
+}
+
+.paper::after,
+.btn::after,
+.strip::after {
+  background: var(--paper);
+}
+
+.paper {
+  --cut: var(--cut-1);
+  --paper: var(--surface);
+  color: var(--on-surface);
+}
+
+/* Bande de couleur d'un bord à l'autre de l'écran, posée sur ce qui est au-dessus. */
+.strip {
+  --cut: var(--edge-1);
+  --paper: var(--surface);
+  margin-inline: calc(-1 * var(--side));
+  padding-inline: var(--side);
+  color: var(--on-surface);
+}
+
+.strip::before {
+  translate: 0 -6px;
+}
+
 .btn {
+  --cut: var(--cut-1);
+  --paper: var(--main);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.6rem;
-  min-block-size: 3.5rem;
-  padding: 0.7rem 1.4rem;
-  border: 2px solid transparent;
-  border-radius: 0.9rem;
-  background: var(--accent);
-  color: var(--on-accent);
-  font-weight: 700;
+  min-block-size: 3.75rem;
+  padding: 0.6rem 1.25rem;
+  color: var(--on-main);
+  font-family: var(--font-title), Impact, sans-serif;
+  font-size: 1.65rem;
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: 0.01em;
   text-align: center;
   text-decoration: none;
+  overflow-wrap: anywhere;
 }
 
-.btn:active {
-  transform: translateY(2px);
+/* Appuyé : la feuille se plaque, l'ombre disparaît. */
+.btn:active:not(:disabled) {
+  translate: 3px 4px;
+}
+
+.btn:active:not(:disabled)::before {
+  visibility: hidden;
+}
+
+.btn:disabled:not([data-waiting] *) {
+  --paper: color-mix(in srgb, var(--main) 30%, var(--bg));
+  color: color-mix(in srgb, var(--text) 75%, var(--bg));
+  cursor: default;
+}
+
+.btn:disabled:not([data-waiting] *)::before {
+  display: none;
 }
 
 .btn-wide {
@@ -126,16 +245,71 @@ button {
 }
 
 .btn-quiet {
-  background: transparent;
-  border-color: var(--line);
-  color: var(--text);
-  font-weight: 600;
+  --cut: var(--cut-2);
+  --paper: var(--surface);
+  min-block-size: 3.25rem;
+  color: var(--on-surface);
+  font-family: inherit;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0;
 }
 
 .btn-danger {
-  background: transparent;
-  border-color: var(--danger);
-  color: var(--danger);
+  --cut: var(--cut-3);
+  --paper: var(--vermillon);
+  color: var(--encre);
+}
+
+/* Choix secondaire, sans feuille : un texte souligné, avec une vraie surface à toucher. */
+.btn-text {
+  min-block-size: 3rem;
+  padding-block: 0.4rem;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-decoration: underline 3px;
+  text-underline-offset: 4px;
+}
+
+.btn-text::before,
+.btn-text::after {
+  content: none;
+}
+
+/* Case à cocher : un carré de papier et une coche découpée. */
+input[type="checkbox"] {
+  appearance: none;
+  position: relative;
+  flex: none;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  margin: 0;
+  background: var(--box, var(--blanc));
+  clip-path: polygon(2% 9%, 95% 0, 100% 92%, 6% 100%);
+  cursor: pointer;
+}
+
+input[type="checkbox"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--tick, var(--encre));
+  /* Vide : un cadre. */
+  clip-path: polygon(evenodd, 14% 18%, 84% 12%, 88% 82%, 17% 87%, 14% 18%, 24% 27%, 26% 78%, 79% 73%, 76% 21%, 24% 27%);
+}
+
+input[type="checkbox"]:checked::before {
+  clip-path: polygon(14% 50%, 33% 39%, 44% 57%, 77% 16%, 90% 29%, 47% 86%);
+}
+
+input[type="checkbox"]:focus-visible {
+  --box: var(--encre);
+  --tick: var(--paille);
 }
 
 .visually-hidden {

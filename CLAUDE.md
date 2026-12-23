@@ -37,6 +37,11 @@ App web en français pour jouer à l'Undercover et au Loup-Garou avec un seul t�
 - Une page `page.e2e.tsx` n'existe que dans la version de test (exemple : `/demo-distribution/`).
 - `scripts/build-sw.mjs` corrige aussi des noms de fichiers mal exportés par Next.js sous Windows : toujours passer par `npm run build`.
 
+## Loup-Garou
+
+- `src/engine/werewolf/` : moteur, sans écran. Même principe d'événements ; `currentStep()` dit quoi afficher, l'écran renvoie un événement `answer`.
+- Ajouter un rôle : une fiche dans `roles/`, son identifiant dans `types.ts`, une ligne dans `roles/index.ts`, son poids dans `weights.ts`.
+
 ## Undercover
 
 - `src/engine/undercover/` : règles, `src/data/words.ts` : paires de mots, `src/ui/undercover/` : écrans.

@@ -45,6 +45,13 @@
   color-scheme: light;
 }
 
+/* Navigateur d'un petit téléphone : chaque ligne compte. */
+@media (max-height: 600px) {
+  :root {
+    --gap: 0.65rem;
+  }
+}
+
 [data-world="undercover"] {
   --bg: var(--vermillon);
   --muted: var(--encre);

@@ -40,6 +40,14 @@
   translate: 0 -6px;
 }
 
+/* Navigateur d'un petit téléphone : chaque ligne compte. */
+@media (max-height: 600px) {
+  .dock {
+    gap: 0;
+    padding-block-start: 0.6rem;
+  }
+}
+
 /* Descend plus bas que l'écran : rien ne dépasse dessous pendant le défilement. */
 .dock::after {
   inset-block-end: -1rem;
@@ -129,8 +137,22 @@
 
 .targets {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(5.3rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(var(--tile, 5.3rem), 1fr));
   gap: 0.9rem 0.8rem;
+}
+
+/* Plus de six joueurs : quatre par rangée, pour tous les voir. */
+.targets:has(> :nth-child(7)) {
+  --tile: min(4.4rem, 20vw);
+  gap: 0.7rem 0.6rem;
+}
+
+@media (max-height: 700px) {
+  .targets:has(> :nth-child(4)) {
+    --tile: min(4.4rem, 20vw);
+    --portrait: 1 / 0.78;
+    gap: 0.6rem;
+  }
 }
 
 /* Une bande par joueur ; ceux qui gagnent ont la couleur vive. */

@@ -12,7 +12,7 @@
 
 .tile > :first-child {
   inline-size: 100%;
-  aspect-ratio: 1 / 0.94;
+  aspect-ratio: var(--portrait, 1 / 0.94);
 }
 
 .name {

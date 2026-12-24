@@ -106,10 +106,10 @@ fieldset.dock,
 .maw {
   z-index: -1;
   flex: none;
-  /* Le haut du crâne passe derrière l'en-tête ; sur un petit écran, il est coupé avant les dents. */
-  block-size: min(88vw, 21rem, 36dvh);
+  /* Le haut du crâne passe derrière l'en-tête. Le loup s'aplatit : les victimes à toucher doivent se voir. */
+  block-size: min(52vw, 13rem, 26dvh);
   inline-size: calc(100% + 2 * var(--side));
-  margin-block: -4.4rem -2.6rem;
+  margin-block: -4.4rem -0.9rem;
   margin-inline: calc(-1 * var(--side));
 }
 
@@ -138,6 +138,11 @@ fieldset.dock,
 .aim {
   display: grid;
   gap: 0.6rem;
+}
+
+/* Quatre victimes possibles par rangée, dès que trois ne suffisent pas. */
+:global(main):has(.maw) .targets:has(> :nth-child(4)) {
+  --tile: min(4.4rem, 20vw);
 }
 
 /* Les crocs du bas ne cachent pas le dernier nom. */
@@ -242,16 +247,25 @@ fieldset.dock,
 
 .offers {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 10rem));
+  /* Deux ou trois cartes, toujours sur une rangée : on choisit en les voyant toutes. */
+  grid-auto-columns: minmax(0, 8rem);
+  grid-auto-flow: column;
   justify-content: center;
-  gap: 0.9rem;
+  gap: 0.6rem;
+}
+
+.power {
+  min-block-size: 2.6em;
+  color: var(--muted);
+  font-weight: 700;
+  line-height: 1.3;
 }
 
 .offer {
   display: grid;
   align-content: start;
   gap: 0.4rem;
-  padding: 0.75rem;
+  padding: 0.5rem 0.4rem 0.6rem;
   border: 0;
   background: var(--surface);
   color: var(--on-surface);
@@ -262,7 +276,7 @@ fieldset.dock,
 
 .offer strong {
   font-family: var(--font-title), Impact, sans-serif;
-  font-size: 1.5rem;
+  font-size: min(1.4rem, 5.4rem / (var(--longest) * 0.47));
   font-weight: 900;
   line-height: 1;
 }
@@ -457,6 +471,72 @@ fieldset.dock,
     min-block-size: 6.5rem;
     --figure: 8.5rem;
     padding-inline-end: 7.25rem;
+  }
+}
+
+/* Petit écran : ce qu'il faut toucher passe avant les dessins. */
+@media (max-height: 700px) {
+  .caller {
+    --figure: 7.5rem;
+    min-block-size: 5.5rem;
+    padding-block: 0.5rem;
+    padding-inline-end: 6.5rem;
+  }
+
+  .figure {
+    inline-size: 6rem;
+    block-size: 6rem;
+  }
+
+  .maw {
+    block-size: min(46vw, 19.5dvh);
+    margin-block-end: -0.6rem;
+  }
+
+  :global(main):has(.maw)::before {
+    block-size: 12dvh;
+  }
+
+  .fangs {
+    display: none;
+  }
+
+  .pack p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0 0.6rem;
+  }
+
+  :global(main):has(.maw) {
+    --gap: 0.55rem;
+  }
+
+  :global(main):has(.maw) .aim {
+    padding-block-end: 0;
+  }
+
+  :global(main):has(.maw) .say {
+    font-size: 1.25rem;
+  }
+}
+
+@media (max-height: 600px) {
+  .caller {
+    min-block-size: 4.75rem;
+  }
+
+  .offers {
+    grid-auto-columns: minmax(0, 6rem);
+  }
+
+  .offer strong {
+    font-size: 1.1rem;
+  }
+
+  :global(main):has(.offers, .maw) .say {
+    font-size: 1.2rem;
   }
 }
 

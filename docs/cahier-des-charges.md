@@ -134,7 +134,7 @@ Options :
 1. Distribution des cartes.
 2. L'app tire le premier joueur et le sens (horaire ou antihoraire). Mister White ne commence jamais, sauf s'il ne reste que des Mister White. L'ordre de parole complet est affiché.
 3. Chacun donne un indice à l'oral.
-4. Vote à main levée. On touche le joueur désigné, puis on confirme. En cas d'égalité, on revote ; « Personne n'est éliminé » passe à la manche suivante.
+4. Vote à main levée. On touche le joueur désigné, puis on confirme. Les joueurs se voient sans défiler, même pendant le compte à rebours. En cas d'égalité, on revote ; « Personne n'est éliminé » passe à la manche suivante.
 5. Mister White éliminé : son rôle est toujours annoncé et il tente de deviner (voir plus bas).
 6. Test de victoire. Sinon, manche suivante avec un nouveau premier joueur et un nouveau sens.
 
@@ -262,7 +262,7 @@ Les poids sont une estimation de départ, à ajuster après de vraies parties. I
 - **Chevalier :** son effet ne se déclenche que s'il est tué par les loups. Le loup visé est fixé à la mort du Chevalier. « Gauche » = joueur suivant dans la liste.
 - **Montreur d'ours :** l'ours grogne aussi si son maître est infecté. Il se tait si le maître est mort.
 - **Juge bègue :** la 1re nuit, il montre son signe au narrateur, qui touchera « Le Juge a fait son signe » pendant un vote.
-- **Voleur :** les deux cartes mises de côté sont un Villageois et un rôle du village au hasard, absent de la partie (hors Sœurs et Frères). Il les voit sur le téléphone et prend le rôle choisi immédiatement, appel de nuit compris.
+- **Voleur :** les deux cartes mises de côté sont un Villageois et un rôle du village au hasard, absent de la partie (hors Sœurs et Frères). Il les voit côte à côte sur le téléphone (toucher une carte affiche son pouvoir) et prend le rôle choisi immédiatement, appel de nuit compris.
 - **Enfant sauvage :** devenu loup, il se réveille avec eux dès la nuit suivante. C'est annoncé au narrateur seulement.
 - **Grand Méchant Loup :** il perd sa 2e victime dès qu'un membre du camp des loups est mort, Loup Blanc, infecté ou transformé compris.
 - **Infecté :** devient loup au matin, garde ses pouvoirs et se réveille avec les loups. Le narrateur lui touche l'épaule. Un solitaire infecté perd son objectif personnel.

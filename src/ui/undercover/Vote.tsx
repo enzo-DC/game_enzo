@@ -52,11 +52,11 @@ export function Vote({ state, player, voting, onVote, onOut, onNobody, onReview 
   return (
     <>
       <section className={styles.ask}>
-        <Cut size={3.4}>{"Qui quitte la partie\u00a0?"}</Cut>
-        <p>Votez à main levée, puis touche le joueur désigné. En cas d’égalité, revotez.</p>
+        <Cut size={2.1}>{"Qui quitte la partie\u00a0?"}</Cut>
+        <p>{"Votez à main levée. Égalité\u00a0? Revotez."}</p>
         <Art box="-16 -30 330 220" className={styles.hand}><Shapes of={hand} at="translate(0 118) rotate(-24) scale(.88)" /></Art>
       </section>
-      <Countdown minutes={[1, 2, 3]} />
+      <Countdown minutes={[1, 2, 3]} compact />
       <div className={styles.targets} role="group" aria-label="Joueurs">
         {state.alive.map(player).map((p) => (
           <PlayerTile key={p.id} player={p} picked={target === p.id} onPick={() => setTarget(p.id)} />

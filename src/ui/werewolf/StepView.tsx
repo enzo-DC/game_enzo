@@ -201,8 +201,10 @@ function Act({ state, step, picked: initial, player, onNext, onJudge }: Props) {
   const scapegoat = key === "vote" && scapegoatOf(state) !== undefined;
   // Plus de deux réponses : dans la page. Sinon, deux gros boutons en bas.
   const longOptions = choice.type === "options" && choice.min === 0;
+  // Le pouvoir de la carte touchée prend la place de la consigne : les cartes restent sous les yeux.
+  const power = choice.type === "roles" && picked.length > 0 ? roleOf(picked[0] as RoleId).power : undefined;
   const notes = [
-    ...step.notes.filter(() => !voting),
+    ...(power ? [power] : step.notes.filter(() => !voting)),
     ...(voting && state.captain ? [`${player(state.captain).name} est Capitaine : sa voix compte double.`] : []),
     ...(voting && state.raven && state.alive.includes(state.raven) ? [`Le Corbeau ajoute deux voix contre ${player(state.raven).name}.`] : []),
     ...(silent.length ? [`Ne ${silent.length > 1 ? "votent" : "vote"} pas : ${list(silent.map((id) => player(id).name))}.`] : []),
@@ -212,7 +214,8 @@ function Act({ state, step, picked: initial, player, onNext, onJudge }: Props) {
 
   return (
     <>
-      {devours && <Art box="0 0 390 344" fit="xMidYMax slice" className={styles.maw}><Shapes of={mawTop} /></Art>}
+      {/* Sans la lune : elle effacerait le titre écrit dessus. */}
+      {devours && <Art box="0 0 390 344" fit="none" className={styles.maw}><Shapes of={mawTop.slice(1)} /></Art>}
       {(art || step.actors.length > 0) && (
         <div className={devours ? styles.pack : `strip ${styles.caller}`}>
           {art && !devours && <RoleFigure role={art} className={styles.figure} />}
@@ -225,11 +228,11 @@ function Act({ state, step, picked: initial, player, onNext, onJudge }: Props) {
           {step.flair.players.map(player).map((p) => <li key={p.id}><Avatar player={p} /><span>{p.name}</span></li>)}
         </ul>
       )}
-      {notes.map((note) => <p key={note} className={styles.note}>{note}</p>)}
+      {choice.type === "roles" ? <p className={styles.power} aria-live="polite">{notes.join(" ")}</p> : notes.map((note) => <p key={note} className={styles.note}>{note}</p>)}
 
       {choice.type === "players" && choice.from.length > 0 && (
         <div className={styles.aim}>
-          {step.actors.length > 0 && <h3>{targetsTitle(step, max, choice.from.length)}</h3>}
+          {step.actors.length > 0 && !devours && <h3>{targetsTitle(step, max, choice.from.length)}</h3>}
           <Targets players={choice.from.map(player)} picked={picked} max={max} prey={devours} onChange={setPicked} />
         </div>
       )}
@@ -239,7 +242,7 @@ function Act({ state, step, picked: initial, player, onNext, onJudge }: Props) {
             const role = roleOf(id as RoleId);
             return (
               <button key={id} type="button" className={styles.offer} aria-pressed={picked.includes(id)} onClick={() => setPicked([id])}>
-                <RoleArt role={role.id} /><strong>{role.name}</strong><span>{role.power}</span>
+                <RoleArt role={role.id} /><strong style={fit(role.name)}>{role.name}</strong>
               </button>
             );
           })}

@@ -76,6 +76,20 @@ for (const [phone, viewport] of Object.entries(phones)) {
       await expect.poll(() => seen(page, "Joueurs", "Choisis un joueur")).toBeGreaterThanOrEqual(viewport.height > 600 ? 6 : 4);
     });
 
+    test("le matin, toutes les annonces se lisent au-dessus du bouton", async ({ page }) => {
+      const roles = ["loup-garou", "loup-garou", "montreur-ours", "gitane", "corbeau", "villageois", "villageois", "villageois"] as const;
+      await resume(page, "/loup-garou/", wolfGame([...roles], "matin", { loups: ["p5"], gitane: ["trois-loups"], corbeau: ["p6"] }));
+      await button(page, "Je suis le narrateur").click();
+      await button(page, "Réveiller le village").click();
+      const last = page.getByText("Le Corbeau accuse Gus");
+      await expect(last).toBeVisible();
+      await expect(page.getByText("Ils répondent")).toBeVisible();
+      const bar = await button(page, "Continuer").evaluate((e) => e.parentElement!.getBoundingClientRect().top);
+      const { y, height } = (await last.boundingBox())!;
+      // Sur les deux plus petits, seule la fin de la dernière annonce peut demander de défiler.
+      expect(viewport.height > 600 ? y + height : y).toBeLessThanOrEqual(bar);
+    });
+
     for (const [role, count] of [["voleur", 2], ["comedien", 3]] as const) {
       test(`toutes les cartes proposées se voient d'un coup : ${role}`, async ({ page }) => {
         await resume(page, "/loup-garou/", wolfGame(["loup-garou", "loup-garou", role, "villageois", "villageois", "chasseur", "villageois", "villageois"]));

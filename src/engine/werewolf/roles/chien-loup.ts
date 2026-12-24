@@ -16,7 +16,7 @@ export const chienLoup: RoleSheet = {
       order: 50,
       nights: (night) => night === 1,
       say: "Le Chien-Loup se réveille et choisit son camp.",
-      notes: () => ["Pouce levé : village. Pouce baissé : loups."],
+      notes: () => ["Pouce levé\u00a0: village. Pouce baissé\u00a0: loups."],
       sleep: "Le Chien-Loup se rendort.",
       choice: () => ({ type: "options", from: ["village", "loups"], min: 1, max: 1 }),
       apply: (state, [camp], [id]) => ({ ...state, camps: { ...state.camps, [id]: camp as Camp } }),

@@ -17,6 +17,7 @@ import { PassPhone } from "@/ui/shared/PassPhone";
 import { PlayerTile } from "@/ui/shared/players/PlayerTile";
 import { Screen } from "@/ui/shared/Screen";
 import { SecretCard } from "@/ui/shared/SecretCard";
+import { useBackGesture } from "@/ui/shared/useBackGesture";
 import { End } from "./End";
 import { Guess, Missed } from "./Guess";
 import { roleName } from "./roleName";
@@ -57,6 +58,9 @@ export function Game({ game, state, onSetup }: Props) {
     if (state.phase !== "missed") setVotingAt(game.moves - 1);
     game.undo();
   }
+
+  const back = () => (reviewing ? setReviewing(false) : setQuitting(!quitting));
+  useBackGesture(back);
 
   function content() {
     if (reviewing) {
@@ -112,16 +116,16 @@ export function Game({ game, state, onSetup }: Props) {
   }
 
   return (
-    <Screen title={title} world="undercover" actions={(voting || game.canUndo) && !reviewing && <button type="button" className="paper" onClick={undo}>Annuler</button>} onBack={() => (reviewing ? setReviewing(false) : setQuitting(true))}>
+    <Screen title={title} world="undercover" actions={(voting || game.canUndo) && !reviewing && <button type="button" className="paper" onClick={undo}>Annuler</button>} onBack={back}>
       {game.unsaved && <p role="alert" className={styles.problem}>Le téléphone n’arrive pas à sauvegarder. Ne ferme pas l’app avant la fin.</p>}
       {content()}
       <Scenes scenes={scenes} />
-      {state.phase !== "end" && <KeepAwake />}
+      {state.phase !== "end" && <KeepAwake quiet={state.phase !== "deal" || state.round > 0 || state.deal.seen.length > 0} />}
       {quitting && (
         <Modal title="Quitter la partie ?" onClose={() => setQuitting(false)}>
           {state.phase !== "end" && <p>Si tu reviens à l’accueil, tu pourras la reprendre plus tard.</p>}
           <button type="button" className="btn btn-wide" onClick={() => setQuitting(false)}>Continuer à jouer</button>
-          <Link href="/" className="btn btn-wide btn-quiet">Revenir à l’accueil</Link>
+          <Link href="/" replace className="btn btn-wide btn-quiet">Revenir à l’accueil</Link>
           <SoundToggle />
           <button type="button" className="btn btn-wide btn-danger" onClick={onSetup}>Abandonner la partie</button>
         </Modal>

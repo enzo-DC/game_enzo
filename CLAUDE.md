@@ -22,6 +22,7 @@ App web en français pour jouer à l'Undercover et au Loup-Garou avec un seul t�
 - `src/lib/` : logique commune (joueurs, hasard, distribution)
 - `src/storage/` : seul endroit qui touche à IndexedDB
 - `src/ui/shared/` : composants communs aux deux jeux
+- `useBackGesture(back)` (dans `ui/shared/`) : le geste « retour » du téléphone appelle la même fonction que la flèche de `Screen`
 - `src/ui/art/` : dessins en papier découpé et titres. Style : `docs/charte-graphique.md`
 - `src/ui/scenes/` : grandes scènes plein écran (nuit, matin, explosion, éliminations), lancées par `useScenes().cue()`. Planche : `/demo-scenes/`. Une nouvelle façon de mourir s'ajoute dans `manners.ts`
 - `src/ui/motion/` : animations, sons et musiques. `Motion` fige puis termine les animations au moindre appui
@@ -48,7 +49,7 @@ App web en français pour jouer à l'Undercover et au Loup-Garou avec un seul t�
 
 - Importer `test` depuis `tests/e2e/test.ts`, qui sert `out-e2e/` depuis le disque : sous Windows, un vrai serveur peut se figer plusieurs secondes à chaque connexion fermée.
 - `settle(page)` avant de mesurer ou de maintenir un appui : image par image, Playwright croit immobile un élément qui bouge encore.
-- `small.spec.ts` vérifie que l'essentiel se voit sans défiler dans le navigateur de petits téléphones (dès 553 px de haut). `saved.ts` ouvre une partie à un moment précis.
+- `small.spec.ts` vérifie que l'essentiel se voit sans défiler dans le navigateur de petits téléphones (dès 553 px de haut). `comfort.spec.ts` : geste « retour », partie en cours, vrais choix, texte agrandi, téléphone couché. `saved.ts` ouvre une partie à un moment précis.
 - Une page `page.e2e.tsx` n'existe que dans la version de test (exemple : `/demo-distribution/`).
 - `scripts/build-sw.mjs` corrige aussi des noms de fichiers mal exportés par Next.js sous Windows : toujours passer par `npm run build`.
 

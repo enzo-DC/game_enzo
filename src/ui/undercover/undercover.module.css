@@ -223,15 +223,23 @@
 
 .order li::before {
   content: counter(rank);
-  inline-size: 1.4rem;
+  flex: none;
+  min-inline-size: 1.4rem;
   font-family: var(--font-title), Impact, sans-serif;
   font-size: 1.6rem;
   font-weight: 900;
   text-align: end;
 }
 
+/* À partir de dix, les numéros s'alignent sur deux chiffres. */
+.order:has(> :nth-child(9)) li::before {
+  min-inline-size: 1.7rem;
+}
+
 .order li > span:last-child {
   min-inline-size: 0;
+  /* La place qui reste à côté du numéro et du visage, sur un écran de 360 px. */
+  font-size: clamp(0.8rem, 4.4rem / (var(--longest) * 0.6), 1em);
   overflow-wrap: anywhere;
 }
 

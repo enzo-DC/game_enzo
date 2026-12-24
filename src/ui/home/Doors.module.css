@@ -82,6 +82,12 @@
   rotate: 1.5deg;
 }
 
+/* Une partie attend : l'étiquette change de papier et grandit. */
+.door .pitch > [data-waiting] {
+  --paper: var(--paille);
+  font-size: 1.3rem;
+}
+
 /*
  * Vie des affiches, en boucle et image par image. Chaque mouvement est court, avec de longues pauses :
  * l'œil est attiré de temps en temps, jamais dérangé.

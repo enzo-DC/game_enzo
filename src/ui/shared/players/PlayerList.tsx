@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { movePlayer, setPresent, type Player } from "@/lib/players";
+import { fit } from "@/ui/art/fit";
 import { Icon } from "@/ui/art/Icon";
 import { faceOf, Head } from "./Avatar";
 import styles from "./players.module.css";
@@ -152,7 +153,7 @@ export function PlayerList({ players, change, onOpen }: Props) {
             </button>
             <button type="button" className={styles.identity} onClick={() => onOpen(player.id)} aria-label={`Modifier ${player.name}`}>
               <Head player={player} className={styles.head} />
-              <span className={styles.name}>{player.name}</span>
+              <span className={styles.name} style={fit(player.name)}>{player.name}</span>
             </button>
             <label className={styles.presence}>
               <input

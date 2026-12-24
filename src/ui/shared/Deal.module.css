@@ -60,6 +60,18 @@
   --on-main: var(--encre);
 }
 
+.to {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 1rem;
+}
+
+.count {
+  color: var(--muted);
+}
+
 /* Le joueur attendu, en grand, posé sur le bas de l'écran. */
 .pass {
   display: flex;

@@ -12,10 +12,11 @@ import { mawTeeth, mawTop } from "@/ui/art/scenes";
 import { Fallen } from "@/ui/scenes/Fallen";
 import { mannerOf } from "@/ui/scenes/manners";
 import { Countdown } from "@/ui/shared/Countdown";
+import { Modal } from "@/ui/shared/Modal";
 import { Avatar } from "@/ui/shared/players/Avatar";
 import { RoleArt, RoleFigure } from "./art";
 import { Count } from "./Count";
-import { actionLabel, callerName, causeName, list, newsText, optionLabel, outcomeText, roleForStep, spoken, targetsTitle, tieLabel } from "./labels";
+import { actionLabel, callerName, causeName, list, newsText, optionLabel, outcomeText, passLabel, roleForStep, spoken, targetsTitle, tieLabel } from "./labels";
 import { Ready } from "./Ready";
 import { Targets } from "./Targets";
 import styles from "./werewolf.module.css";
@@ -149,7 +150,7 @@ function Deaths({ state, step, player, onNext, onReview }: Props) {
     <>
       <section className={styles.center}>
         <h2 className={styles.say}>{spoken(step.say)}</h2>
-        <ul className={styles.dead} data-many={step.deaths!.length > 1 || undefined}>
+        <ul className={styles.dead} data-many={step.deaths!.length > 1 || undefined} data-news={!!step.news?.length || undefined}>
           {step.deaths!.map(player).map((p) => (
             <li key={p.id}>
               <Fallen player={p} manner={mannerOf[state.deaths.find((d) => d.id === p.id)!.cause]} />
@@ -182,6 +183,8 @@ function Act({ state, step, picked: initial, player, onNext, onJudge }: Props) {
   const [picked, setPicked] = useState<readonly string[]>(initial.length ? initial : only ? choice.from : []);
   const [tie, setTie] = useState(initial.length > 1);
   const [counting, setCounting] = useState(false);
+  /** Fenêtre « Autre résultat » du vote. */
+  const [other, setOther] = useState(false);
   const voting = key === "vote" || key === "second-vote";
 
   if (counting && choice.type === "players") {
@@ -199,7 +202,7 @@ function Act({ state, step, picked: initial, player, onNext, onJudge }: Props) {
   const min = empty ? 0 : tie ? 2 : Math.max(1, choice.min);
   const silent = voting ? state.alive.filter((id) => !canVote(state, id)) : [];
   const scapegoat = key === "vote" && scapegoatOf(state) !== undefined;
-  // Plus de deux réponses : dans la page. Sinon, deux gros boutons en bas.
+  // Une question à choisir puis à valider. Sinon, deux réponses de même poids, loin de la place habituelle de « Continuer ».
   const longOptions = choice.type === "options" && choice.min === 0;
   // Le pouvoir de la carte touchée prend la place de la consigne : les cartes restent sous les yeux.
   const power = choice.type === "roles" && picked.length > 0 ? roleOf(picked[0] as RoleId).power : undefined;
@@ -257,25 +260,16 @@ function Act({ state, step, picked: initial, player, onNext, onJudge }: Props) {
         </div>
       )}
 
-      {voting && (
-        <div className={styles.block}>
-          {!tie && key === "vote" && <button type="button" className="btn btn-wide btn-quiet" onClick={() => setTie(true)}>Il y a égalité</button>}
-          {tie && <button type="button" className="btn btn-wide btn-quiet" onClick={() => { setTie(false); setPicked([]); }}>Pas d’égalité</button>}
-          {step.judge && <button type="button" className="btn btn-wide btn-quiet" onClick={onJudge}>Le Juge a fait son signe</button>}
-          <button type="button" className="btn btn-wide btn-quiet" onClick={() => setCounting(true)}>Compter les voix dans l’app</button>
-          <button type="button" className="btn btn-wide btn-quiet" onClick={() => onNext([])}>
-            {key === "second-vote" ? "Encore égalité, personne ne meurt" : "Personne ne meurt"}
-          </button>
+      {choice.type === "options" && !longOptions ? (
+        <div className={styles.answers}>
+          <Ready>
+            {choice.from.map((id) => <button key={id} type="button" className="btn btn-wide btn-quiet" onClick={() => onNext([id])}>{optionLabel[id] ?? id}</button>)}
+          </Ready>
         </div>
-      )}
-
+      ) : (
       <Ready dock>
         {devours && <Art box="0 658 390 66" fit="none" className={styles.fangs}><Shapes of={mawTeeth} /></Art>}
-        {choice.type === "options" && !longOptions ? (
-          [...choice.from].reverse().map((id, i) => (
-            <button key={id} type="button" className={`btn btn-wide ${i ? "" : "btn-quiet"}`} onClick={() => onNext([id])}>{optionLabel[id] ?? id}</button>
-          ))
-        ) : empty ? (
+        {empty ? (
           <button type="button" className="btn btn-wide" onClick={() => onNext([])}>Continuer</button>
         ) : (
           <>
@@ -284,10 +278,27 @@ function Act({ state, step, picked: initial, player, onNext, onJudge }: Props) {
                 ? choice.type === "roles" ? "Choisis une carte" : longOptions ? "Choisis une question" : min > 1 ? `Choisis ${max > min && !tie ? "au moins " : ""}${min} joueurs` : "Choisis un joueur"
                 : tie ? tieLabel(scapegoat) : longOptions ? "Poser cette question" : actionLabel(key, names)}
             </button>
-            {choice.min === 0 && !voting && <button type="button" className="btn btn-wide btn-text" onClick={() => onNext([])}>Ne rien faire</button>}
+            {choice.min === 0 && !voting && <button type="button" className="btn btn-wide btn-text" onClick={() => onNext([])}>{passLabel(key)}</button>}
+            {voting && !tie && <button type="button" className="btn btn-wide btn-text" onClick={() => setOther(true)}>Autre résultat</button>}
+            {tie && <button type="button" className="btn btn-wide btn-text" onClick={() => { setTie(false); setPicked([]); }}>Pas d’égalité</button>}
           </>
         )}
       </Ready>
+      )}
+
+      {other && (
+        <Modal title="Autre résultat" onClose={() => setOther(false)}>
+          <Ready>
+            {key === "vote" && <button type="button" className="btn btn-wide btn-quiet" onClick={() => { setTie(true); setOther(false); }}>Il y a égalité</button>}
+            {step.judge && <button type="button" className="btn btn-wide btn-quiet" onClick={onJudge}>Le Juge a fait son signe</button>}
+            <button type="button" className="btn btn-wide btn-quiet" onClick={() => { setOther(false); setCounting(true); }}>Compter les voix dans l’app</button>
+            <button type="button" className="btn btn-wide btn-quiet" onClick={() => onNext([])}>
+              {key === "second-vote" ? "Encore égalité, personne ne meurt" : "Personne ne meurt"}
+            </button>
+            <button type="button" className="btn btn-wide btn-text" onClick={() => setOther(false)}>Revenir au vote</button>
+          </Ready>
+        </Modal>
+      )}
     </>
   );
 }

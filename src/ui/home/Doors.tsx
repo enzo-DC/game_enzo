@@ -5,6 +5,7 @@ import { howl, spy } from "@/ui/art/scenes";
 import { Wordmark } from "@/ui/art/Wordmark";
 import { at, enter } from "@/ui/motion/enter";
 import styles from "./Doors.module.css";
+import { Pitch } from "./Pitch";
 
 const moon: Drawing = [["paille", disc(112, 128, 92, 40, 5)]];
 const ground: Drawing = [["encre", "M0,170 L150,160 L390,168 L390,400 L0,400Z"]];
@@ -43,7 +44,7 @@ export function Doors() {
         </Art>
         <span className="visually-hidden">Undercover</span>
         <Wordmark text="UNDERCOVER" seed={2} ink="blanc" play={480} className={styles.name} />
-        <span className={styles.pitch}><span className="paper">Démasque l’intrus</span></span>
+        <span className={styles.pitch}><Pitch game="undercover">Démasque l’intrus</Pitch></span>
       </Link>
       <Link href="/loup-garou" className={`${styles.door} ${styles.wolf} ${enter.right}`} style={at(240)}>
         <Art box="390 290" fit="xMidYMax slice" className={styles.scene}>
@@ -66,7 +67,7 @@ export function Doors() {
         </Art>
         <span className="visually-hidden">Loup-Garou</span>
         <Wordmark text="LOUP-GAROU" seed={8} ink="paille" play={680} className={styles.name} />
-        <span className={styles.pitch}><span className="paper">Survis à la nuit</span></span>
+        <span className={styles.pitch}><Pitch game="loup-garou">Survis à la nuit</Pitch></span>
       </Link>
     </nav>
   );

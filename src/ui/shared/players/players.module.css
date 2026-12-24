@@ -210,7 +210,8 @@ span.head {
   min-inline-size: 0;
   overflow-wrap: anywhere;
   font-family: var(--font-title), Impact, sans-serif;
-  font-size: 1.9rem;
+  /* Un nom long rétrécit au lieu de se couper : la place entre la tête et la case. */
+  font-size: clamp(1.1rem, (min(100vw, 34rem) - 12.5rem) / (var(--longest) * 0.5), 1.9rem);
   font-weight: 900;
   line-height: 0.95;
 }

@@ -69,11 +69,17 @@ test("Renard, Ours, Corbeau, Juge et Servante dans la même partie", async ({ pa
   await says(page, "Le Corbeau ajoute deux voix contre Cléo.");
 
   // Signe du Juge : annulé, puis refait, sans quitter l'écran du vote.
+  await tap(page, "Autre résultat");
   await tap(page, "Le Juge a fait son signe");
   await says(page, "un second vote suivra");
   await tap(page, "Annuler");
+  await tap(page, "Autre résultat");
   await tap(page, "Le Juge a fait son signe");
+  await says(page, "un second vote suivra");
+  await tap(page, "Autre résultat");
+  await expect(button(page, "Il y a égalité")).toBeVisible();
   await expect(button(page, "Le Juge a fait son signe")).toBeHidden();
+  await tap(page, "Revenir au vote");
   await choose(page, "Bob", "Éliminer Bob");
 
   // La Servante prend la carte du Renard, qui n'est pas révélée.

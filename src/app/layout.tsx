@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Londrina_Solid, Schibsted_Grotesk } from "next/font/google";
 import { Motion } from "@/ui/motion/Motion";
 import { ServiceWorker } from "@/ui/shared/ServiceWorker";
+import { TurnPhone } from "@/ui/shared/TurnPhone";
 import "./globals.css";
 
 const body = Schibsted_Grotesk({ subsets: ["latin"], variable: "--font-body" });
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="fr" className={`${body.variable} ${title.variable}`}>
       <body>
+        <TurnPhone />
         {children}
         <Motion />
         <ServiceWorker />

@@ -64,6 +64,16 @@ export const tieLabel = (scapegoat: boolean) => (scapegoat ? "Égalité, le Bouc
 
 export const actionLabel = (key: string, names: string) => (actions[key] ?? ((n: string) => `Choisir ${n}`))(names);
 
+/** Bouton pour ne pas agir : il répond à la question posée. */
+const passes: Record<string, string> = {
+  "potion-vie": "Garder la potion",
+  "potion-mort": "Garder la potion",
+  voleur: "Garder sa carte",
+  comedien: "Ne rien jouer",
+  "infect-pere": "Ne pas infecter",
+};
+export const passLabel = (key: string) => passes[key] ?? "Ne rien faire";
+
 export const optionLabel: Record<string, string> = {
   terminer: "Terminer, les loups gagnent",
   continuer: "Continuer la partie",

@@ -99,7 +99,7 @@ test("la Sorcière sauve la victime, avec une annulation et un rechargement en p
   await tap(page, "Reprendre la partie");
   await tap(page, "Je suis le narrateur");
   await tap(page, `Sauver ${victim}`);
-  await tap(page, "Ne rien faire");
+  await tap(page, "Garder la potion");
 
   await expect(page.getByText("sa potion de vie")).toBeVisible();
   await tap(page, "Réveiller le village");
@@ -153,6 +153,7 @@ test("le Chasseur Capitaine meurt au vote compté dans l'app, puis tire", async 
   await expect(page.getByRole("timer")).toHaveText(/^[45]:\d\d$/);
   await tap(page, "Passer au vote");
 
+  await tap(page, "Autre résultat");
   await tap(page, "Compter les voix dans l’app");
   const voters = table.filter((n) => n !== first);
   for (const [i, voter] of voters.entries()) {
@@ -176,6 +177,7 @@ test("le Chasseur Capitaine meurt au vote compté dans l'app, puis tire", async 
   await tap(page, "Réveiller le village");
   await tap(page, "Continuer");
   await tap(page, "Passer au vote");
+  await tap(page, "Autre résultat");
   await tap(page, "Il y a égalité");
   await pick(page, wolf2);
   await pick(page, heir);
@@ -221,7 +223,7 @@ test("première nuit avec Voleur, Cupidon et rôles cachés, puis corrections à
   await tap(page, "Je suis le narrateur");
 
   await choose(page, roles.Cupidon[0], "Dévorer");
-  const night = page.getByRole("button", { name: /^(Ne rien faire|Continuer|Suivant)$/ });
+  const night = page.getByRole("button", { name: /^(Ne rien faire|Garder la potion|Continuer|Suivant)$/ });
   await expect(night.or(button(page, "Réveiller le village")).first()).toBeVisible();
   while (!(await button(page, "Réveiller le village").isVisible())) await night.click();
   await tap(page, "Réveiller le village");

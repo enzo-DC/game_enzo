@@ -4,11 +4,11 @@ import { at, enter } from "@/ui/motion/enter";
 import styles from "./Deal.module.css";
 import { faceOf, Head } from "./players/Avatar";
 
-export function PassPhone({ player, onReady }: { player: Player; onReady: () => void }) {
+export function PassPhone({ player, turn, onReady }: { player: Player; /** Pendant la distribution : « 3 sur 8 ». */ turn?: string; onReady: () => void }) {
   const { field } = faceOf(player);
   return (
     <section className={styles.pass}>
-      <p>Passe le téléphone à</p>
+      <p className={styles.to}><span>Passe le téléphone à</span>{turn && <span className={styles.count}>{turn}</span>}</p>
       <Cut size={5} className={`${styles.name} ${enter.left}`}>{player.name}</Cut>
       <div className={styles.portrait}>
         <div className={styles.bust}>

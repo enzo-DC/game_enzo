@@ -29,7 +29,8 @@ export function Deal({ players, cardCount, deal, onPick, onSeen, renderCard, loo
     <Turn
       key={player.id}
       player={player}
-      isLast={deal.seen.length === players.length - 1}
+      turn={deal.seen.length + 1}
+      count={players.length}
       cardCount={cardCount}
       deal={deal}
       onPick={onPick}
@@ -40,9 +41,9 @@ export function Deal({ players, cardCount, deal, onPick, onSeen, renderCard, loo
   );
 }
 
-type TurnProps = Omit<Props, "players"> & { player: Player; isLast: boolean };
+type TurnProps = Omit<Props, "players"> & { player: Player; turn: number; count: number };
 
-function Turn({ player, isLast, cardCount, deal, onPick, onSeen, renderCard, look }: TurnProps) {
+function Turn({ player, turn, count, cardCount, deal, onPick, onSeen, renderCard, look }: TurnProps) {
   const [ready, setReady] = useState(false);
   const [seen, setSeen] = useState(false);
   const card = deal.picks[player.id];
@@ -54,7 +55,7 @@ function Turn({ player, isLast, cardCount, deal, onPick, onSeen, renderCard, loo
     return () => window.removeEventListener("pagehide", reset);
   }, []);
 
-  if (!ready) return <PassPhone player={player} onReady={() => setReady(true)} />;
+  if (!ready) return <PassPhone player={player} turn={`${turn} sur ${count}`} onReady={() => setReady(true)} />;
 
   if (card === undefined) {
     const taken = new Set(Object.values(deal.picks));
@@ -86,7 +87,7 @@ function Turn({ player, isLast, cardCount, deal, onPick, onSeen, renderCard, loo
       <div className={styles.next}>
         {seen && (
           <button type="button" className="btn btn-wide" onClick={() => onSeen(player.id)}>
-            {isLast ? "J’ai vu, on commence" : "J’ai vu, au suivant"}
+            {turn === count ? "J’ai vu, on commence" : "J’ai vu, au suivant"}
           </button>
         )}
       </div>

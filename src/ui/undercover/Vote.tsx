@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { State } from "@/engine/undercover/game";
 import type { Player } from "@/lib/players";
+import { fit } from "@/ui/art/fit";
 import { Art, Shapes } from "@/ui/art/Art";
 import { Cut } from "@/ui/art/Cut";
 import { hand } from "@/ui/art/scenes";
@@ -39,7 +40,7 @@ export function Vote({ state, player, voting, onVote, onOut, onNobody, onReview 
           <Head player={first} />
         </section>
         <ol className={styles.order}>
-          {others.map((p) => <li key={p.id}><Avatar player={p} /><span>{p.name}</span></li>)}
+          {others.map((p) => <li key={p.id}><Avatar player={p} /><span style={fit(p.name)}>{p.name}</span></li>)}
         </ol>
         <div className={styles.dock}>
           <button type="button" className="btn btn-wide" onClick={onVote}>Passer au vote</button>

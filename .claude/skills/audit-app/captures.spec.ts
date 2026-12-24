@@ -26,7 +26,7 @@ class Visit {
     const id = `${String(this.next++).padStart(2, "0")}-${name}`;
     await this.page.screenshot({ path: path.join(dir, `${id}.png`) });
     const measures = await this.page.evaluate(measure);
-    if (measures.ecrans > 1.05) await this.page.screenshot({ path: path.join(dir, `${id}-entier.png`), fullPage: true, style: "[class*=dock] { position: static !important }" });
+    if (measures.ecrans > 1.05) await this.page.screenshot({ path: path.join(dir, `${id}-entier.png`), fullPage: true, style: "[class*=dock] { position: relative !important }" });
     this.shots.push({ ecran: id, appuis: this.taps, ...measures });
     writeFileSync(path.join(dir, `mesures-${this.file}.json`), JSON.stringify(this.shots));
   }
@@ -233,7 +233,10 @@ test("Loup-Garou", async ({ page }) => {
     const dock = page.locator("fieldset").last();
     const main = dock.locator(".btn:not(.btn-text)").last();
     await expect(page.locator("fieldset[data-waiting]")).toHaveCount(0);
-    if (when === "jour-1" && (await v.button("Compter les voix dans l’app").isVisible()) && !day++) {
+    if (when === "jour-1" && (await v.button("Autre résultat").isVisible()) && !day++) {
+      await v.tap("Autre résultat");
+      await v.shot("lg-autre-resultat");
+      await expect(page.locator("fieldset[data-waiting]")).toHaveCount(0);
       await v.tap("Compter les voix dans l’app");
       await v.shot("lg-compter-les-voix");
       while (await v.button("Ne vote pas").isVisible()) {

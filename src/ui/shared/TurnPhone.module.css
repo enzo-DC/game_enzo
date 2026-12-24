@@ -1,0 +1,33 @@
+.turn {
+  display: none;
+}
+
+/*
+ * Largeur minimale : quand le clavier s'ouvre, certains navigateurs croient le téléphone couché.
+ * Doigt seulement : une fenêtre basse sur un ordinateur reste utilisable.
+ */
+@media (orientation: landscape) and (min-width: 33rem) and (max-width: 60rem) and (max-height: 30rem) and (pointer: coarse) {
+  .turn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+    min-block-size: 100dvh;
+    padding: 1rem 2rem;
+    background: var(--rose);
+  }
+
+  .turn h2 {
+    max-inline-size: 16rem;
+  }
+
+  /* La partie reste où elle en est, avec ses fenêtres ouvertes. */
+  .turn ~ :global(main) {
+    display: none;
+  }
+}
+
+.phone {
+  flex: none;
+  block-size: min(12rem, 60dvh);
+}

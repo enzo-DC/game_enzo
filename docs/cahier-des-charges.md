@@ -78,6 +78,9 @@ Aucun indice ne doit trahir le rôle vu de loin : même fond, même durée d'ani
 
 ### Pendant la partie
 - « Revoir ma carte », protégé par le même écran de passage.
+- Le geste « retour » du téléphone fait comme la flèche de l'écran : il ne quitte jamais une partie sans demander.
+- L'accueil montre « Partie en cours » sur l'affiche du jeu concerné. La distribution montre « 3 sur 8 ».
+- Téléphone couché dans un navigateur : l'app demande de le remettre droit.
 - « Quitter » et l'abandon d'une partie sauvegardée demandent une confirmation.
 - « Annuler » dans les deux jeux, sauf pour une carte déjà vue.
 - Au lancement : « Reprendre la partie » s'il y en a une en cours.
@@ -307,7 +310,7 @@ Les poids sont une estimation de départ, à ajuster après de vraies parties. I
 | 21 | Joueurs charmés | s'il y a de nouveaux charmés |
 | 22 | Corbeau | chaque nuit |
 
-Chaque étape affiche : la phrase à lire, les noms concernés, l'action à toucher, « Ne rien faire » quand c'est permis. La phrase pour rendormir se lit en haut de l'étape suivante. Si un joueur vient de regarder l'écran (Voyante, Voleur, Comédien, Gitane), elle garde un écran à part, pour qu'il ne voie pas la suite.
+Chaque étape affiche : la phrase à lire, les noms concernés, l'action à toucher, un bouton pour ne pas agir quand c'est permis (« Ne rien faire », « Garder la potion »…). La phrase pour rendormir se lit en haut de l'étape suivante. Si un joueur vient de regarder l'écran (Voyante, Voleur, Comédien, Gitane), elle garde un écran à part, pour qu'il ne voie pas la suite.
 
 **Rôles cachés :** si l'option « Révéler les rôles » est désactivée, l'app continue d'appeler les rôles morts ou sans pouvoir, avec la mention « Fais semblant, attends quelques secondes ». Si l'option est activée, elle les saute. Exception dans les deux cas : un pouvoir perdu ou épuisé sans que la table le sache (Renard, Sorcière, Infect Père) est appelé en faisant semblant.
 
@@ -334,7 +337,7 @@ Le narrateur voit d'abord un **résumé privé** (« Tom : attaqué, sauvé par 
 1. Annonce du matin.
 2. **1er jour :** élection du Capitaine (option, activée par défaut). Sa voix compte double. En mourant, il désigne son successeur.
 3. Débat, avec compte à rebours optionnel (2, 3 ou 5 min ; 1, 2 ou 3 min pour le vote de l'Undercover) : une bombe, un tic-tac les dix dernières secondes, puis une explosion. Elle n'arrête pas la partie.
-4. Vote. Deux façons : toucher directement le désigné (par défaut), ou compter les voix dans l'app. L'app rappelle le bonus du Corbeau, la voix double, et qui n'a pas le droit de voter.
+4. Vote. Deux façons : toucher directement le désigné (par défaut), ou compter les voix dans l'app. Égalité, comptage, signe du Juge et « Personne ne meurt » sont derrière « Autre résultat ». L'app rappelle le bonus du Corbeau, la voix double, et qui n'a pas le droit de voter.
 5. **Égalité :** le Bouc émissaire vivant meurt. Sinon, second vote entre les ex æquo. Nouvelle égalité : personne ne meurt.
 6. Avant la révélation : proposer la Servante, si elle est en jeu et vivante.
 7. Élimination, effets de l'Idiot et de l'Ancien, morts en chaîne, test de victoire.

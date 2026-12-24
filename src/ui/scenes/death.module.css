@@ -1,0 +1,258 @@
+/*
+ * Éliminations, image par image. `--hit` : moment du choc, donné par `manners.ts`.
+ * Avant : le joueur a peur (`.alive`). Après : son nouveau visage (`.dead`).
+ */
+.death {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.stage {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 50%;
+  aspect-ratio: 390 / 700;
+  translate: 0 -50%;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+}
+
+/* Milieu du portrait : 195,300 dans une scène de 390 × 700. */
+.victim,
+.cutting,
+.disguise,
+.sheet {
+  position: absolute;
+  inset-inline: 22%;
+  inset-block-start: 42.86%;
+  aspect-ratio: 1;
+  translate: 0 -50%;
+}
+
+.disguise svg,
+.sheet svg {
+  display: block;
+  inline-size: 100%;
+  overflow: visible;
+}
+
+.alive,
+.dead {
+  position: absolute;
+  inset: 0;
+}
+
+.tremble > span,
+.fallen > span {
+  inline-size: 100%;
+}
+
+.alive {
+  animation: gone var(--hit) steps(1, end) forwards;
+}
+
+.tremble {
+  filter: drop-shadow(5px 7px 0 var(--shadow));
+  animation: tremble 166ms steps(1, end) 6;
+}
+
+.dead {
+  animation: jolt 330ms var(--poses-jump) var(--hit), absent var(--hit);
+}
+
+.fallen {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+}
+
+.fallen > span {
+  filter: drop-shadow(5px 7px 0 var(--shadow));
+}
+
+.fallen > svg {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+}
+
+/* Deux coups de dents. */
+.fallen[data-manner="devore"] > span > span {
+  clip-path: polygon(0 3%, 58% 0, 60% 9%, 68% 11%, 71% 20%, 80% 21%, 83% 31%, 92% 31%, 100% 38%, 97% 98%, 43% 100%, 39% 92%, 29% 91%, 24% 82%, 13% 82%, 0 74%);
+}
+
+.fallen[data-manner="chute"] > span {
+  rotate: 168deg;
+  filter: drop-shadow(-5px -7px 0 var(--shadow));
+}
+
+.word {
+  position: absolute;
+  inset-inline: 1rem;
+  inset-block-start: 66%;
+  color: inherit;
+  text-align: center;
+  animation: slam 250ms var(--poses-short) calc(var(--hit) + 80ms), absent calc(var(--hit) + 80ms);
+}
+
+.who {
+  position: absolute;
+  inset-inline: 1rem;
+  inset-block-start: 13%;
+  color: var(--encre);
+  font-size: 1.5rem;
+  font-weight: 700;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.who > span {
+  --paper: var(--blanc);
+  display: inline-block;
+  padding: 0.2rem 0.9rem;
+  color: var(--encre);
+}
+
+/* Un portrait ne se perd jamais sur un fond de sa couleur. */
+.death[data-paper="paille"] [data-field="paille"],
+.death[data-paper="rose"] [data-field="rose"],
+.death[data-paper="corail"] [data-field="corail"],
+.death[data-paper="prune"] [data-field="prune"],
+.death[data-paper="aubergine"] [data-field="aubergine"],
+.death[data-paper="vermillon"] [data-field="vermillon"] {
+  background: var(--blanc) !important;
+}
+
+/* Les loups */
+.top,
+.bottom {
+  --width: min(100vw, 34rem);
+  position: absolute;
+  /* Déborde un peu : la secousse ne découvre pas les bords. */
+  inset-inline: -8px;
+  display: flex;
+  flex-direction: column;
+}
+
+.top {
+  inset-block: -50vh 44%;
+  justify-content: flex-end;
+  background: linear-gradient(var(--aubergine), var(--aubergine)) no-repeat top / 100% calc(100% - var(--width) * 0.4);
+  animation: bite-top 900ms 460ms both;
+}
+
+.bottom {
+  /* Le noir du bas remonte jusqu'aux dents du milieu : fermée, la gueule cache tout. */
+  inset-block: calc(56% - var(--width) * 0.4) -50vh;
+  animation: bite-bottom 900ms 460ms both;
+}
+
+.bottom::after {
+  content: "";
+  flex: 1;
+  margin-block-start: -1px;
+  background: var(--encre);
+}
+
+.top svg,
+.bottom svg {
+  display: block;
+  flex: none;
+  inline-size: 100%;
+}
+
+/* La potion */
+.pour {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: pour 330ms var(--poses-slide) 80ms backwards, leave-right 250ms steps(3, end) 950ms forwards;
+}
+
+.drip {
+  visibility: hidden;
+  animation: drip 250ms steps(3, end) calc(380ms + var(--turn) * 130ms);
+}
+
+/* Le vote */
+.point {
+  animation: point 330ms var(--poses-jump) calc(var(--turn) * 90ms) backwards, unpoint 166ms steps(2, end) 700ms forwards;
+}
+
+.cutting {
+  --cut-at: calc(var(--hit) - 580ms);
+}
+
+/* Le tir */
+.pop { animation: pop 330ms var(--poses-jump) backwards; }
+.aim { animation: aim 620ms steps(7, end) backwards, gone var(--hit) steps(1, end) forwards; }
+.flash { visibility: hidden; animation: flash 250ms steps(3, end) calc(var(--hit) - 40ms); }
+
+/* Le chagrin */
+.beat { animation: beat 332ms steps(1, end) 2; }
+.tearLeft { animation: tear-left 330ms var(--poses-jump) var(--hit) both; }
+.tearRight { animation: tear-right 330ms var(--poses-jump) var(--hit) both; }
+
+/* L'épée */
+.stab { animation: stab 250ms steps(3, end) calc(var(--hit) - 250ms) both, gone var(--hit) steps(1, end) forwards; }
+
+/* La chute */
+.death[data-manner="chute"] .alive { animation: drop-out 500ms steps(6, end) 300ms both; }
+.death[data-manner="chute"] .dead { animation: drop-in 330ms var(--poses-jump) calc(var(--hit) - 160ms) backwards; }
+
+/* Le masque */
+.light { transform-origin: 195px -60px; animation: search 660ms steps(8, end) backwards; }
+.disguise { animation: fly 415ms steps(5, end) var(--hit) forwards; }
+
+/* La page blanche */
+.sheet { animation: flutter 500ms steps(6, end) calc(var(--hit) - 500ms) both, gone calc(var(--hit) + 40ms) steps(1, end) forwards; }
+
+@keyframes gone { from { visibility: visible; } to { visibility: hidden; } }
+@keyframes tremble { from { transform: translate(-3px, 0) rotate(-1.5deg); } 50% { transform: translate(3px, 2px) rotate(1.5deg); } }
+/* Pas encore là. */
+@keyframes absent { from, to { visibility: hidden; } }
+@keyframes jolt { from { transform: scale(1.35) rotate(-9deg); } }
+@keyframes slam { from { transform: scale(2) rotate(-8deg); } }
+@keyframes pour { from { transform: translate(-120px, 150px) rotate(120deg); } }
+@keyframes leave-right { to { transform: translate(-90px, 260px); } }
+@keyframes drip { from { visibility: visible; transform: none; } to { visibility: visible; transform: translateY(150px); } }
+@keyframes point { from { transform: translateX(900px); } }
+@keyframes unpoint { to { transform: translateX(900px); } }
+@keyframes pop { from { transform: scale(0); } }
+@keyframes aim { from { transform: translate(-150px, -170px); } 45% { transform: translate(90px, 60px); } 75% { transform: translate(-40px, 20px); } to { transform: none; } }
+@keyframes flash { from { visibility: visible; transform: scale(0.5); } to { visibility: visible; transform: scale(1.5) rotate(20deg); } }
+@keyframes beat { from { transform: none; } 50% { transform: scale(1.12); } }
+@keyframes tear-left { from { transform: none; } to { transform: translate(-13px, 3px) rotate(-16deg); } }
+@keyframes tear-right { from { transform: none; } to { transform: translate(13px, 3px) rotate(16deg); } }
+@keyframes stab { from { transform: translateY(-420px); } }
+@keyframes drop-out { from { transform: none; } 20% { transform: translateY(-14%); } to { visibility: hidden; transform: translateY(220%) rotate(150deg); } }
+@keyframes drop-in { from { transform: translateY(-260%); } }
+@keyframes search { from { transform: rotate(38deg); } 45% { transform: rotate(-26deg); } to { transform: none; } }
+@keyframes fly { to { transform: translate(120%, -190%) rotate(220deg); } }
+@keyframes flutter { from { transform: translate(40%, -300%) rotate(70deg); } 50% { transform: translate(-26%, -130%) rotate(-28deg); } to { transform: none; } }
+
+@keyframes bite-top {
+  from { transform: translateY(-102%); animation-timing-function: steps(4, start); }
+  37%, 64% { transform: none; animation-timing-function: steps(1, start); }
+  46% { transform: translate(5px, -6px); }
+  55% { transform: translate(-4px, -2px); animation-timing-function: steps(1, start); }
+  70% { transform: none; animation-timing-function: steps(3, start); }
+  to { transform: translateY(-102%); }
+}
+
+@keyframes bite-bottom {
+  from { transform: translateY(102%); animation-timing-function: steps(4, start); }
+  37%, 64% { transform: none; animation-timing-function: steps(1, start); }
+  46% { transform: translate(5px, -6px); }
+  55% { transform: translate(-4px, -2px); animation-timing-function: steps(1, start); }
+  70% { transform: none; animation-timing-function: steps(3, start); }
+  to { transform: translateY(102%); }
+}

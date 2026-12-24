@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { MAX_PLAYERS, MIN_PLAYERS } from "@/engine/undercover/setup";
 import { presentPlayers } from "@/lib/players";
+import { useMusic } from "@/ui/motion/sound";
 import { PlayersScreen } from "@/ui/shared/players/PlayersScreen";
 import { usePlayers } from "@/ui/shared/players/usePlayers";
 import { Resume } from "@/ui/shared/Resume";
@@ -23,6 +24,7 @@ const rules = [
 ];
 
 export function UndercoverApp() {
+  useMusic("undercover");
   const game = useGame();
   const roster = usePlayers();
   const [chosen, setView] = useState<View | null>(null);

@@ -9,6 +9,7 @@ import { Art, Shapes } from "@/ui/art/Art";
 import { Cut } from "@/ui/art/Cut";
 import { disc, type Drawing } from "@/ui/art/paper";
 import { symbol } from "@/ui/art/scenes";
+import { useMusic } from "@/ui/motion/sound";
 import { SoundToggle } from "@/ui/motion/SoundToggle";
 import { Deal } from "@/ui/shared/Deal";
 import { KeepAwake } from "@/ui/shared/KeepAwake";
@@ -16,11 +17,12 @@ import { Modal } from "@/ui/shared/Modal";
 import { PassPhone } from "@/ui/shared/PassPhone";
 import { Screen } from "@/ui/shared/Screen";
 import { SecretCard } from "@/ui/shared/SecretCard";
+import { mannerOf } from "@/ui/scenes/manners";
+import { Scenes, useScenes } from "@/ui/scenes/Scenes";
 import { End } from "./End";
-import { Interlude, type Scene } from "./Interlude";
 import { Ready } from "./Ready";
 import { RoleCard } from "./RoleCard";
-import { devouring, phasesOf, StepView } from "./StepView";
+import { phasesOf, StepView } from "./StepView";
 import { TableView } from "./TableView";
 import type { WolfGame } from "./useWolfGame";
 import styles from "./werewolf.module.css";
@@ -33,13 +35,12 @@ type Props = { game: WolfGame; state: State; onSetup: () => void };
 type Flow = { key: string; index: number; picked: readonly string[] };
 
 export function Game({ game, state, onSetup }: Props) {
+  useMusic(null);
   const [narrator, setNarrator] = useState(false);
   const [table, setTable] = useState(false);
   const [reviewing, setReviewing] = useState<string | null>(null);
   const [quitting, setQuitting] = useState(false);
-  const [scene, setScene] = useState<Scene | null>(null);
-  /** Écran déjà vu, retrouvé en fermant la table : il ne rejoue pas son animation. */
-  const [calm, setCalm] = useState("");
+  const scenes = useScenes();
   const [saved, setFlow] = useState<Flow | null>(null);
 
   const player = (id: string): Player => game.players.find((p) => p.id === id)!;
@@ -53,10 +54,21 @@ export function Game({ game, state, onSetup }: Props) {
   const asleep = stage === "nuit" || (step?.key === "matin" && flow.index === 0);
   const playing = (stage === "nuit" || stage === "jour") && narrator && !reviewing;
 
+  // La nuit reste sans image ni bruit : ce qui s'y est passé se voit seulement au réveil.
+  if (playing && !table && step) {
+    if (stage === "nuit" && !Object.keys(state.night.answers).length) scenes.cue(`nuit-${state.night.number}`, [{ name: "crepuscule" }]);
+    if (step.deaths && !asleep) {
+      const morning = step.key === "matin";
+      const fallen = step.deaths.map((id) => ({ id, cause: state.deaths.find((d) => d.id === id)!.cause }));
+      scenes.cue(`${step.id}-${fallen.map(({ id, cause }) => id + cause)}`, [
+        ...(morning ? [{ name: "aube" } as const] : []),
+        ...fallen.map(({ id, cause }) => ({ name: "mort", player: player(id), manner: mannerOf[cause], hushed: morning }) as const),
+      ]);
+    }
+  }
+
   function next(picked: readonly string[]) {
     if (!step) return;
-    if (step.key === "matin" && flow.index === 0) setScene({ id: game.events.length, name: "aube" });
-    if (devouring.includes(step.key) && step.choice.type === "players" && picked.length) setScene({ id: game.events.length, name: "gueule", prey: player(picked[0]) });
     if (flow.index < phasesOf(step).length - 1) setFlow({ key, index: flow.index + 1, picked });
     else {
       setFlow(null);
@@ -77,10 +89,6 @@ export function Game({ game, state, onSetup }: Props) {
     else game.undo();
   }
 
-  function closeTable() {
-    setCalm(shown);
-    setTable(false);
-  }
 
   function content() {
     if (stage === "cartes") {
@@ -123,14 +131,13 @@ export function Game({ game, state, onSetup }: Props) {
           player={player}
           onSend={game.send}
           onReview={(id) => { setTable(false); setReviewing(id); }}
-          onClose={closeTable}
+          onClose={() => setTable(false)}
         />
       );
     }
     return (
       <StepView
         key={shown}
-        fresh={calm !== shown}
         state={state}
         step={step!}
         phase={phasesOf(step!)[flow.index]}
@@ -158,11 +165,11 @@ export function Game({ game, state, onSetup }: Props) {
       world="loup-garou"
       day={stage === "jour" && !asleep}
       actions={actions}
-      onBack={() => (table && playing ? closeTable() : reviewing ? (setReviewing(null), setNarrator(false)) : setQuitting(true))}
+      onBack={() => (table && playing ? setTable(false) : reviewing ? (setReviewing(null), setNarrator(false)) : setQuitting(true))}
     >
       {game.unsaved && <p role="alert" className={styles.problem}>Le téléphone n’arrive pas à sauvegarder. Ne ferme pas l’app avant la fin.</p>}
       {content()}
-      {scene && <Interlude key={`${scene.name}-${scene.id}`} scene={scene} onDone={() => setScene(null)} />}
+      <Scenes scenes={scenes} />
       {stage !== "fin" && <KeepAwake quiet={playing} />}
       {quitting && (
         <Modal title="Quitter la partie ?" onClose={() => setQuitting(false)}>

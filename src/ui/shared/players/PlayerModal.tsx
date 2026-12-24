@@ -1,10 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { photoToSquare } from "@/lib/photo";
-import { checkName, movePlayer, nextFace, removePlayer, renamePlayer, setPhoto, type NameProblem, type Player } from "@/lib/players";
+import { useState } from "react";
+import { checkName, movePlayer, removePlayer, renamePlayer, setFace, type NameProblem, type Player } from "@/lib/players";
 import { Modal } from "../Modal";
 import { Avatar } from "./Avatar";
+import { FacePicker } from "./FacePicker";
 import { nameProblemText } from "./nameProblems";
 import styles from "./players.module.css";
 
@@ -16,12 +16,11 @@ type Props = {
 };
 
 export function PlayerModal({ players, player, change, onClose }: Props) {
-  const { id } = player;
+  const { id, face } = player;
   const [name, setName] = useState(player.name);
   const [problem, setProblem] = useState<NameProblem | null>(null);
-  const [photoProblem, setPhotoProblem] = useState(false);
+  const [choosing, setChoosing] = useState(false);
   const [removing, setRemoving] = useState(false);
-  const file = useRef<HTMLInputElement>(null);
   const place = players.findIndex((p) => p.id === id);
 
   function save(event: React.FormEvent) {
@@ -33,36 +32,16 @@ export function PlayerModal({ players, player, change, onClose }: Props) {
     onClose();
   }
 
-  async function takePhoto(event: React.ChangeEvent<HTMLInputElement>) {
-    const picked = event.target.files?.[0];
-    event.target.value = "";
-    if (!picked) return;
-    try {
-      const photo = await photoToSquare(picked);
-      setPhotoProblem(false);
-      change((list) => setPhoto(list, id, photo));
-    } catch {
-      setPhotoProblem(true);
-    }
-  }
-
   return (
     <Modal title={player.name} onClose={onClose}>
-      <div className={styles.photo}>
-        <Avatar player={player} large />
-        <div className={styles.photoActions}>
-          <input ref={file} type="file" accept="image/*" capture="user" hidden onChange={takePhoto} data-testid="photo-input" />
-          <button type="button" className="btn btn-quiet" onClick={() => file.current?.click()}>
-            {player.photo ? "Refaire" : "Prendre en photo"}
-          </button>
-          {player.photo ? (
-            <button type="button" className="btn btn-quiet" onClick={() => change((list) => setPhoto(list, id, undefined))}>Enlever</button>
-          ) : (
-            <button type="button" className="btn btn-quiet" onClick={() => change((list) => nextFace(list, id))}>Autre tête</button>
-          )}
+      {choosing ? (
+        <FacePicker players={players} except={id} value={face} onPick={(picked) => { change((list) => setFace(list, id, picked)); setChoosing(false); }} />
+      ) : (
+        <div className={styles.portrait}>
+          <Avatar player={player} large />
+          <button type="button" className="btn btn-quiet" onClick={() => setChoosing(true)}>Changer d’avatar</button>
         </div>
-      </div>
-      {photoProblem && <p role="alert" className={styles.problem}>Cette photo est illisible. Reprends-en une.</p>}
+      )}
 
       <form onSubmit={save} className={styles.add} noValidate>
         <label htmlFor="player-name">Nom</label>

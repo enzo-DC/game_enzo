@@ -328,8 +328,8 @@ input[type="checkbox"]:focus-visible {
   white-space: nowrap;
 }
 
-/* L'accueil ne s'anime qu'à l'ouverture de l'app : voir ui/motion/Motion.tsx. */
-:root[data-opened] [data-opening] * {
+/* L'accueil ne se monte qu'à l'ouverture de l'app ; ses décors (`data-loop`) vivent toujours : voir ui/motion/Motion.tsx. */
+:root[data-opened] [data-opening] :not([data-loop]) {
   animation: none;
 }
 

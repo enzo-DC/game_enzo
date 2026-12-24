@@ -75,19 +75,17 @@ type Props = {
   secret?: boolean;
   /** Ce joueur est mort. */
   out?: boolean;
-  /** Il vient de mourir : on voit le coup de ciseaux. */
-  snip?: boolean;
 };
 
 /** Dessin d'un rôle sur sa feuille. Prend toute la largeur disponible. Décoratif : le nom du rôle est toujours écrit à côté. */
-export function RoleArt({ role, secret = false, out = false, snip }: Props) {
+export function RoleArt({ role, secret = false, out = false }: Props) {
   const { field, shapes } = drawings[role];
   const sheet = (
     <span className={styles.sheet} data-secret={secret || undefined} data-field={secret ? undefined : field} style={secret ? undefined : { background: `var(--${field})` }}>
       <Art box="120 120"><Shapes of={shapes} /></Art>
     </span>
   );
-  return <span className={styles.art} aria-hidden="true">{out ? <Halves snip={snip}>{sheet}</Halves> : sheet}</span>;
+  return <span className={styles.art} aria-hidden="true">{out ? <Halves>{sheet}</Halves> : sheet}</span>;
 }
 
 /** Personnage sans sa feuille, pour une grande scène. */

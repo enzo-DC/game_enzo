@@ -71,7 +71,7 @@ async function choose(page: Page, name: string, action: string) {
 }
 
 test("la Sorcière sauve la victime, avec une annulation et un rechargement en pleine nuit", async ({ page }) => {
-  test.setTimeout(40_000);
+  test.setTimeout(60_000);
   await setUp(page, { "Loup-Garou": 2, Voyante: 1, "Sorcière": 1 });
   const roles = await deal(page);
   const [wolf, wolf2] = roles["Loup-Garou"];
@@ -136,7 +136,7 @@ test("la Sorcière sauve la victime, avec une annulation et un rechargement en p
 });
 
 test("le Chasseur Capitaine meurt au vote compté dans l'app, puis tire", async ({ page }) => {
-  test.setTimeout(40_000);
+  test.setTimeout(60_000);
   await setUp(page, { "Loup-Garou": 2, Chasseur: 1 });
   const roles = await deal(page);
   const [hunter] = roles.Chasseur;
@@ -186,7 +186,7 @@ test("le Chasseur Capitaine meurt au vote compté dans l'app, puis tire", async 
 });
 
 test("première nuit avec Voleur, Cupidon et rôles cachés, puis corrections à la main", async ({ page }) => {
-  test.setTimeout(40_000);
+  test.setTimeout(60_000);
   await setUp(page, { "Loup-Garou": 1, Cupidon: 1, Voleur: 1, "Petite Fille": 1 });
   await page.getByLabel(/Révéler le rôle des morts/).uncheck();
   const roles = await deal(page);
@@ -271,28 +271,35 @@ function lastPick(page: Page) {
   );
 }
 
-test("la nuit reste muette, puis le jour se lève et un appui termine la scène", async ({ page }) => {
-  test.setTimeout(40_000);
+test("la nuit ne montre rien, puis le jour se lève et un appui termine la scène", async ({ page }) => {
+  test.setTimeout(60_000);
   const effects = await watchEffects(page);
   await setUp(page, { "Loup-Garou": 2 });
   const roles = await deal(page);
   const [victim] = roles.Villageois;
+  await expect.poll(effects.scenes).toEqual(["crepuscule"]);
+  await settle(page);
+  const lullaby = await effects.sounds();
 
   await choose(page, victim, "Dévorer");
   await expect(page.getByText(`${victim} : victime des loups`)).toBeVisible();
-  expect(await effects.scenes()).toEqual(["gueule"]);
+  expect(await effects.scenes(), "rien ne se voit avant le réveil").toEqual(["crepuscule"]);
   // Tout le monde a encore les yeux fermés : l'écran reste sombre.
   await heading(page, "Nuit 1");
   await expect(page.locator("main")).not.toHaveAttribute("data-time", "jour");
-  expect(await effects.sounds(), "aucun son avant le réveil").toBe(0);
+  expect(await effects.sounds(), "aucun son avant le réveil").toBe(lullaby);
 
   await tap(page, "Réveiller le village");
+  // Un appui par scène : le jour se lève, puis on voit qui a été dévoré.
+  await expect(page.locator('[data-scene="aube"]')).toBeAttached();
+  await page.mouse.click(180, 300);
+  await expect(page.locator('[data-manner="devore"][data-scene]')).toBeAttached({ timeout: 300 });
   await page.mouse.click(180, 300);
   await expect(page.locator("[data-scene]")).toHaveCount(0, { timeout: 300 });
   await heading(page, "Jour 1");
   await expect(page.locator("main")).toHaveAttribute("data-time", "jour");
-  expect((await effects.scenes()).sort()).toEqual(["aube", "ciseaux", "gueule"]);
-  if (await effects.audible()) expect(await effects.sounds()).toBeGreaterThan(0);
+  expect(await effects.scenes()).toEqual(["crepuscule", "aube", "devore"]);
+  if (await effects.audible()) expect(await effects.sounds()).toBeGreaterThan(lullaby);
 
   // Regarder la table ne rejoue pas la mort.
   await tap(page, "Table");

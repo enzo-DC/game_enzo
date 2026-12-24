@@ -77,3 +77,33 @@ test("une carte prise n'est plus proposée", async ({ page }) => {
   await page.getByRole("button", { name: "Je suis Tom" }).click();
   await expect(page.getByRole("button", { name: /^Carte \d$/ })).toHaveCount(2);
 });
+
+test("un appui un peu long sur une carte en vol la prend quand même", async ({ page }) => {
+  await page.getByRole("button", { name: /^Je suis / }).click();
+  const card = page.getByRole("button", { name: "Carte 1", exact: true });
+  await expect(card).toBeAttached();
+  // Presque arrêtée en plein vol, loin de sa place, pour que l'essai ne dépende pas de la vitesse du PC.
+  const spot = await card.evaluate((node) => {
+    const [flight] = node.getAnimations();
+    flight.currentTime = Number(flight.effect!.getComputedTiming().delay) + 100;
+    flight.playbackRate = 0.01;
+    const { x, y, width, height } = node.getBoundingClientRect();
+    return { x: x + width / 2, y: y + height / 2 };
+  });
+  await page.mouse.move(spot.x, spot.y);
+  await page.mouse.down();
+  await page.waitForTimeout(400);
+  await page.mouse.up();
+  await expect(page.getByRole("button", { name: "Maintiens pour voir ta carte" })).toBeVisible();
+});
+
+test("un appui compte même si la carte a bougé sous le doigt", async ({ page }) => {
+  await page.getByRole("button", { name: /^Je suis / }).click();
+  await settle(page);
+  const card = page.getByRole("button", { name: "Carte 1", exact: true });
+  await card.hover();
+  await page.mouse.down();
+  await card.evaluate((node) => { node.style.translate = "0 -200px"; });
+  await page.mouse.up();
+  await expect(page.getByRole("button", { name: "Maintiens pour voir ta carte" })).toBeVisible();
+});

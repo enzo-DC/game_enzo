@@ -13,13 +13,18 @@ describe("stockage", () => {
     expect(await loadSettings("undercover")).toBeUndefined();
   });
   it("garde les joueurs dans l'ordre", async () => {
-    const list = [lea, { id: "2", name: "Tom", present: false, photo: "data:image/jpeg;base64,x" }];
+    const list = [lea, { id: "2", name: "Tom", present: false, face: 4 }];
     await savePlayers(list);
     expect(await loadPlayers()).toEqual(list);
   });
   it("garde la dernière de plusieurs sauvegardes rapides", async () => {
     await Promise.all(["A", "B", "C"].map((name) => savePlayers([{ ...lea, name }])));
     expect((await loadPlayers())[0].name).toBe("C");
+  });
+  it("efface les photos d'une ancienne version", async () => {
+    await savePlayers([{ ...lea, photo: "data:image/jpeg;base64,x" } as never]);
+    expect(await loadPlayers()).toEqual([lea]);
+    expect(await loadPlayers()).not.toHaveProperty("0.photo");
   });
   it("ignore des joueurs abîmés", async () => {
     await savePlayers([lea, { id: 3 } as never, null as never]);

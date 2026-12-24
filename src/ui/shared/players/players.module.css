@@ -9,8 +9,8 @@
 
 .addRow {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0.75rem;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.6rem;
 }
 
 .addButton {
@@ -42,6 +42,10 @@
   border: 0;
   background: none;
   font-weight: 700;
+}
+
+.addRow .input {
+  padding-inline: 0.7rem;
 }
 
 .input:focus-visible {
@@ -232,21 +236,96 @@ span.head {
   cursor: pointer;
 }
 
-.photo {
+.portrait {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 1.25rem;
 }
 
-.photo > :first-child {
+.portrait > :first-child {
   inline-size: 8rem;
 }
 
-.photoActions {
-  display: grid;
+.portrait > button {
   flex: 1;
-  gap: 0.75rem;
+}
+
+/* À gauche du nom : la tête que le joueur va porter. */
+.faceButton {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-block-size: 3.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  filter: drop-shadow(3px 4px 0 var(--shadow));
+}
+
+.faceButton > :first-child {
+  inline-size: 3.5rem;
+}
+
+.faceButton > svg {
+  position: absolute;
+  inset: auto -0.35rem -0.35rem auto;
+  box-sizing: content-box;
+  padding: 0.2rem;
+  background: var(--encre);
+  color: var(--blanc);
+  clip-path: var(--cut-1);
+}
+
+.faces {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(3.6rem, 1fr));
+  gap: 0.6rem;
+}
+
+.faces button {
+  position: relative;
+  isolation: isolate;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--encre);
+}
+
+.faces button > span {
+  display: block;
+  aspect-ratio: 1;
+  clip-path: polygon(4% 3%, 55% 0, 98% 4%, 95% 98%, 40% 100%, 0 95%);
+}
+
+.faces svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.faces small {
+  position: absolute;
+  inset: auto 0 0;
+  padding-inline: 0.2rem;
+  background: var(--encre);
+  color: var(--blanc);
+  clip-path: var(--cut-2);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.5;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.faces button[aria-pressed="true"]::before {
+  content: "";
+  position: absolute;
+  inset: -0.35rem;
+  z-index: -1;
+  background: var(--mark);
+  clip-path: polygon(5% 4%, 46% 0, 97% 5%, 100% 60%, 94% 100%, 30% 96%, 0 100%, 3% 41%);
 }
 
 .pair {

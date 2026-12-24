@@ -45,7 +45,7 @@ L'état d'une partie se recalcule à partir d'une liste d'événements : `état 
 
 ### Données gardées sur le téléphone
 
-- Joueurs : nom, photo éventuelle, ordre autour de la table.
+- Joueurs : nom, avatar, ordre autour de la table.
 - Partie en cours de chaque jeu, sauvegardée après chaque action.
 - Réglages, paires de mots ajoutées, paires déjà jouées.
 
@@ -56,7 +56,7 @@ Demander `navigator.storage.persist()`. Prévoir un bouton « Tout effacer ».
 - **iPhone, écran allumé :** l'API Wake Lock ne marche dans une app installée qu'à partir d'iOS 18.4. Avant, afficher un conseil : désactiver le verrouillage automatique.
 - **iPhone, installation :** Safari et l'app installée peuvent avoir des stockages séparés. Proposer l'installation avant la saisie des joueurs.
 - **Appui long :** bloquer la sélection de texte et le menu contextuel sur les cartes.
-- **Photo :** utiliser `<input type="file" accept="image/*" capture="user">`. Recadrer en carré et réduire à 256 px avant de sauvegarder. Si c'est refusé, garder un avatar avec l'initiale.
+- **Avatar :** 20 têtes dessinées. L'app en propose une libre ; on la change en ajoutant un joueur, ou plus tard. Pas de photo : les anciennes sont effacées du téléphone.
 - **Service worker :** la documentation de Serwist ne confirme pas la compatibilité avec `output: 'export'`. Vérifier que `sw.js` et toutes les pages sont bien dans `out/`. Sinon, écrire un petit service worker à la main.
 
 ## 3. Éléments communs
@@ -65,7 +65,6 @@ Demander `navigator.storage.persist()`. Prévoir un bouton « Tout effacer ».
 - Les noms sont saisis **dans l'ordre de la table**, dans le sens des aiguilles d'une montre, et se réordonnent par glisser ou avec des flèches. Cet ordre sert au sens du tour et à plusieurs rôles (Renard, Montreur d'ours, Chevalier).
 - Noms uniques, non vides, 16 caractères maximum.
 - La liste est commune aux deux jeux. On peut décocher un absent sans le supprimer.
-- La photo est proposée dans l'Undercover seulement.
 
 ### Distribution des cartes
 Le téléphone passe dans un **ordre tiré au sort** à chaque distribution, pas dans l'ordre de la liste. L'ordre de la table, lui, ne change pas.
@@ -75,7 +74,7 @@ Le téléphone passe dans un **ordre tiré au sort** à chaque distribution, pas
 3. **Appui maintenu** pour voir la carte. Elle se cache dès qu'on lâche, qu'on change d'app ou que l'écran se verrouille.
 4. « J'ai vu, au suivant » n'apparaît qu'après avoir vu la carte une fois.
 
-Aucun indice ne doit trahir le rôle vu de loin : même fond, même durée d'animation, pas de son ni de vibration propres à un rôle. Les cartes secrètes et la nuit sont muettes. Le bouton retour ne montre jamais la carte d'avant.
+Aucun indice ne doit trahir le rôle vu de loin : même fond, même durée d'animation, pas de son ni de vibration propres à un rôle. Les cartes secrètes et la nuit sont muettes ; seule une berceuse, toujours la même, annonce que le village s'endort. Le bouton retour ne montre jamais la carte d'avant.
 
 ### Pendant la partie
 - « Revoir ma carte », protégé par le même écran de passage.
@@ -89,8 +88,9 @@ Papier découpé : grandes feuilles de couleur, coins de travers, ombre nette. T
 - **Accueil et joueurs :** rose, deux grandes affiches vers les jeux.
 - **Undercover :** vermillon ; chapeau d'espion et col relevé.
 - **Loup-Garou :** aubergine la nuit, pour ne pas éclairer la pièce ; paille le jour.
-- **Animations :** image par image, comme du papier déplacé à la main, moins d'une seconde ou presque. Un appui les termine et compte normalement. Accueil (à l'ouverture seulement), passage du téléphone, cartes lancées, carte qui s'ouvre, joueur choisi, coup de ciseaux, gueule du loup, lever du jour, victoire.
-- **Sons :** ciseaux, coq du matin, fanfare de victoire. « Couper le son » est sur l'accueil et dans « Quitter la partie ? » ; le choix est gardé.
+- **Animations :** image par image, comme du papier déplacé à la main, moins d'une seconde ; deux pour les grandes scènes. Un appui les termine et compte normalement. Affiches de l'accueil (en boucle), passage du téléphone, cartes lancées, carte qui s'ouvre, joueur choisi, village qui s'endort, lever du jour, élimination propre à chaque mort, explosion du compte à rebours, victoire.
+- **Musiques :** une pour l'accueil, une autre dans chaque jeu pendant les réglages. Silence dès que la partie commence.
+- **Sons :** village endormi, cloches du matin, éliminations, compte à rebours, fanfare de victoire. Tous composés dans l'app, donc sans droits à payer ni fichier à charger. « Couper le son » coupe aussi la musique ; il est sur l'accueil et dans « Quitter la partie ? » ; le choix est gardé.
 - « Pour toi seulement » reste sombre : le jour se lève quand le narrateur réveille le village.
 - Gros boutons (48 px minimum), texte lisible à bout de bras et dans le noir, bon contraste, animations réduites si le téléphone le demande.
 
@@ -333,7 +333,7 @@ Le narrateur voit d'abord un **résumé privé** (« Tom : attaqué, sauvé par 
 
 1. Annonce du matin.
 2. **1er jour :** élection du Capitaine (option, activée par défaut). Sa voix compte double. En mourant, il désigne son successeur.
-3. Débat, avec minuteur optionnel (2, 3 ou 5 min).
+3. Débat, avec compte à rebours optionnel (2, 3 ou 5 min ; 1, 2 ou 3 min pour le vote de l'Undercover) : une bombe, un tic-tac les dix dernières secondes, puis une explosion. Elle n'arrête pas la partie.
 4. Vote. Deux façons : toucher directement le désigné (par défaut), ou compter les voix dans l'app. L'app rappelle le bonus du Corbeau, la voix double, et qui n'a pas le droit de voter.
 5. **Égalité :** le Bouc émissaire vivant meurt. Sinon, second vote entre les ex æquo. Nouvelle égalité : personne ne meurt.
 6. Avant la révélation : proposer la Servante, si elle est en jeu et vivante.
@@ -393,7 +393,7 @@ Toujours à portée de main : joueurs dans l'ordre de la table, rôle, vivant ou
 
 **Écrans :** une partie complète de chaque jeu dans un vrai navigateur, en taille mobile ; reprise après rechargement ; lancement hors ligne.
 
-**Sur de vrais téléphones :** installation, mode avion, photo, appui long, écran allumé, sur un iPhone et un Android.
+**Sur de vrais téléphones :** installation, mode avion, musique et sons, appui long, écran allumé, sur un iPhone et un Android.
 
 ## 7. Choix de règles à connaître
 

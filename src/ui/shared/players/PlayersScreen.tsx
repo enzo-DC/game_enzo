@@ -44,7 +44,7 @@ export function PlayersScreen({ roster, game }: Props) {
           )}
         </div>
       )}
-      <AddPlayer players={players} quiet={ready} onAdd={(name) => change((list) => addPlayer(list, name, crypto.randomUUID()))} />
+      <AddPlayer players={players} quiet={ready} onAdd={(name, face) => change((list) => addPlayer(list, name, crypto.randomUUID(), face))} />
       {game?.note && <p className={styles.hint}>{game.note}</p>}
       {players.length === 0 ? (
         <p className={styles.hint}>Ajoute les joueurs dans l’ordre où vous êtes assis, dans le sens des aiguilles d’une montre.</p>
@@ -61,7 +61,7 @@ export function PlayersScreen({ roster, game }: Props) {
       {erasing && (
         <ConfirmModal
           title="Tout effacer ?"
-          message="Les joueurs, leurs photos, les réglages et les parties en cours seront supprimés de ce téléphone."
+          message="Les joueurs, les réglages et les parties en cours seront supprimés de ce téléphone."
           confirmLabel="Tout effacer"
           onCancel={() => setErasing(false)}
           onConfirm={async () => {

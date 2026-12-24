@@ -1,6 +1,6 @@
 import { disc, eye, raised, type RoleDrawing } from "./paper";
 
-/** Têtes des joueurs sans photo, dans une boîte de 100 × 110, coupées en bas. L'ordre ne change jamais : il est enregistré. */
+/** Têtes des joueurs, dans une boîte de 100 × 110, coupées en bas. L'ordre ne change jamais : il est enregistré. */
 export const faces: readonly RoleDrawing[] = [
 /* Ana */ { field: "vermillon", shapes: [
   ["paille", "M2,110 L20,92 L80,90 L98,110Z"],
@@ -288,4 +288,12 @@ export const faces: readonly RoleDrawing[] = [
   ["encre", "M42,75 L64,73 L55,82Z"],
   ["paille", "M16,64 L26,64 L28,78 L22,86 L14,78Z M77,63 L87,62 L90,76 L83,84 L76,77Z"],
 ] },
+];
+
+/** Nom de chaque tête, pour un lecteur d'écran. Même ordre que `faces`. */
+export const faceNames: readonly string[] = [
+  "Cheveux noirs", "Grande moustache", "Mèche rouge de profil", "Lunettes carrées", "Cheveux en pétard",
+  "Masque noir", "Bonnet et barbe", "Banane de profil", "Cache-œil", "Chapeau de paille",
+  "Chignon et lunettes rondes", "Coupe au bol", "Foulard rouge", "Crête rose", "Tresses",
+  "Collier de perles", "Crête rouge", "Voile rose", "Turban", "Lunettes blanches",
 ];

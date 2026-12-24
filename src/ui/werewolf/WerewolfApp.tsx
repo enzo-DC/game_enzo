@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { MAX_PLAYERS, MIN_PLAYERS } from "@/engine/werewolf/composition";
 import { presentPlayers } from "@/lib/players";
+import { useMusic } from "@/ui/motion/sound";
 import { PlayersScreen } from "@/ui/shared/players/PlayersScreen";
 import { usePlayers } from "@/ui/shared/players/usePlayers";
 import { Resume } from "@/ui/shared/Resume";
@@ -16,6 +17,7 @@ type View = "resume" | "setup" | "players" | "game";
 const TITLE = "Loup-Garou";
 
 export function WerewolfApp() {
+  useMusic("loup-garou");
   const game = useWolfGame();
   const roster = usePlayers();
   const [chosen, setView] = useState<View | null>(null);

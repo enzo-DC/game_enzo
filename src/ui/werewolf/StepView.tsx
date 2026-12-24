@@ -9,16 +9,15 @@ import { Art, Shapes } from "@/ui/art/Art";
 import { Cut } from "@/ui/art/Cut";
 import { fit } from "@/ui/art/fit";
 import { mawTeeth, mawTop } from "@/ui/art/scenes";
-import { wait } from "@/ui/motion/enter";
-import { useSound } from "@/ui/motion/sound";
+import { Fallen } from "@/ui/scenes/Fallen";
+import { mannerOf } from "@/ui/scenes/manners";
+import { Countdown } from "@/ui/shared/Countdown";
 import { Avatar } from "@/ui/shared/players/Avatar";
 import { RoleArt, RoleFigure } from "./art";
 import { Count } from "./Count";
-import { DAWN } from "./Interlude";
 import { actionLabel, callerName, causeName, list, newsText, optionLabel, outcomeText, roleForStep, spoken, targetsTitle, tieLabel } from "./labels";
 import { Ready } from "./Ready";
 import { Targets } from "./Targets";
-import { Timer } from "./Timer";
 import styles from "./werewolf.module.css";
 
 export type PhaseName = "resume" | "debat" | "agir" | "preparer" | "montrer" | "dormir";
@@ -39,8 +38,6 @@ type Props = {
   step: Step;
   phase: PhaseName;
   picked: readonly string[];
-  /** Faux quand on revient de la table : les morts ont déjà été vus. */
-  fresh: boolean;
   /** Phrase qui rendort le rôle d'avant, à lire en premier. */
   before?: string;
   player: (id: string) => Player;
@@ -87,7 +84,7 @@ function Phase(props: Props) {
         <>
           <Cut size={3.8} className={styles.heading}>Le village débat</Cut>
           <p className={styles.note}>Qui se cache parmi vous ? Lance un minuteur si vous voulez.</p>
-          <Timer />
+          <Countdown minutes={[2, 3, 5]} />
           {next("Passer au vote")}
         </>
       );
@@ -144,10 +141,7 @@ function Summary({ state, player }: Pick<Props, "state" | "player">) {
   );
 }
 
-function Deaths({ state, step, fresh, player, onNext, onReview }: Props) {
-  // Le matin, les ciseaux attendent la fin du lever du jour.
-  const delay = step.key === "matin" ? DAWN : 0;
-  useSound(fresh && step.deaths!.length > 0 ? "ciseaux" : null, delay);
+function Deaths({ state, step, player, onNext, onReview }: Props) {
   const shown = (id: string) => state.options.revealRoles && !state.veiled.includes(id);
   // Le matin, le narrateur l'a déjà lu sur l'écran d'avant.
   const turned = step.key === "matin" ? [] : (step.turned ?? []);
@@ -155,12 +149,12 @@ function Deaths({ state, step, fresh, player, onNext, onReview }: Props) {
     <>
       <section className={styles.center}>
         <h2 className={styles.say}>{spoken(step.say)}</h2>
-        <ul className={styles.dead} data-many={step.deaths!.length > 1 || undefined} style={wait(delay)}>
+        <ul className={styles.dead} data-many={step.deaths!.length > 1 || undefined}>
           {step.deaths!.map(player).map((p) => (
             <li key={p.id}>
-              {shown(p.id) ? <RoleArt role={state.roles[p.id]} out snip={fresh} /> : <Avatar player={p} large out snip={fresh} />}
+              <Fallen player={p} manner={mannerOf[state.deaths.find((d) => d.id === p.id)!.cause]} />
               <strong style={fit(p.name)}>{p.name}</strong>
-              <span>{shown(p.id) ? roleOf(state.roles[p.id]).name : "Son rôle reste secret."}</span>
+              <span className={styles.wasRole}>{shown(p.id) && <RoleArt role={state.roles[p.id]} />}<span>{shown(p.id) ? roleOf(state.roles[p.id]).name : "Son rôle reste secret."}</span></span>
             </li>
           ))}
         </ul>
@@ -180,7 +174,7 @@ function Deaths({ state, step, fresh, player, onNext, onReview }: Props) {
 }
 
 /** Étapes où l'écran devient la gueule du loup. */
-export const devouring = ["loups", "grand-mechant", "loup-blanc", "infect-pere"];
+const devouring = ["loups", "grand-mechant", "loup-blanc", "infect-pere"];
 
 function Act({ state, step, picked: initial, player, onNext, onJudge }: Props) {
   const { choice, key } = step;

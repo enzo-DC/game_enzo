@@ -1,0 +1,106 @@
+/* Grandes scènes, environ 12 poses par seconde. Un appui les termine. */
+.scene {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  max-inline-size: 34rem;
+  margin-inline: auto;
+  overflow: hidden;
+  /* Ne bouge rien : sa fin annonce celle de la scène, et la suivante prend sa place. */
+  animation: stay var(--length) forwards;
+}
+
+/* La dernière feuille se soulève sur la suite de la partie. */
+.scene[data-last] {
+  animation-name: lift;
+}
+
+.scene[data-scene="aube"] { background: var(--aubergine); }
+.scene[data-scene="crepuscule"] { background: var(--paille); }
+.scene[data-scene="boum"] { background: var(--encre); }
+
+.sky {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+/* L'aube */
+.light {
+  transform-box: view-box;
+  transform-origin: 195px 420px;
+  animation: grow 580ms steps(7, end) 80ms backwards;
+}
+
+.sun {
+  animation: rise 580ms var(--poses-jump) 160ms backwards;
+}
+
+/* Le crépuscule */
+.setting { animation: set 580ms steps(7, end) forwards; }
+
+.dark {
+  transform-box: view-box;
+  transform-origin: 195px 420px;
+  animation: grow 580ms steps(7, end) 330ms backwards;
+}
+
+.moonrise { animation: hang 500ms var(--poses-jump) 660ms backwards; }
+.stars { animation: appear 83ms steps(1, end) 1000ms backwards; }
+.shutter { animation: appear 83ms steps(1, end) calc(830ms + var(--turn) * 166ms) backwards; }
+
+.caption {
+  position: absolute;
+  inset-inline: 1rem;
+  inset-block-start: 38%;
+  color: var(--paille);
+  text-align: center;
+  animation: appear 83ms steps(1, end) 580ms backwards;
+}
+
+/* L'explosion */
+.boom {
+  position: absolute;
+  inset: 0;
+  animation: quake 415ms steps(1, end) 2;
+}
+
+.burst { animation: burst 330ms var(--poses-jump) calc(var(--turn) * 83ms) backwards; }
+.shard { visibility: hidden; animation: shard 1000ms steps(12, end) 83ms; }
+
+.bang {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 50%;
+  translate: 0 -50%;
+  color: var(--encre);
+  text-align: center;
+  animation: bang 330ms var(--poses-jump) 250ms backwards;
+}
+
+@keyframes stay { to { outline-color: transparent; } }
+@keyframes lift {
+  from, 86% { transform: none; animation-timing-function: steps(3, start); }
+  to { transform: translateY(-104%); }
+}
+@keyframes grow { from { transform: scale(0.02); } }
+@keyframes rise { from { transform: translateY(400px); } }
+@keyframes hang { from { transform: translateY(-260px); } }
+@keyframes set { to { transform: translateY(330px); } }
+@keyframes appear { from { visibility: hidden; } }
+@keyframes burst { from { transform: scale(0) rotate(-40deg); } }
+@keyframes shard { from { visibility: visible; transform: none; } to { visibility: visible; transform: translate(var(--x), var(--y)) rotate(var(--spin)); } }
+@keyframes bang { from { visibility: hidden; transform: scale(3) rotate(-14deg); } 1% { visibility: visible; } }
+@keyframes quake {
+  from { transform: translate(10px, -8px) rotate(1deg); }
+  20% { transform: translate(-12px, 6px) rotate(-1.4deg); }
+  40% { transform: translate(8px, 10px) rotate(0.8deg); }
+  60% { transform: translate(-6px, -8px) rotate(-0.6deg); }
+  80% { transform: translate(4px, 3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene {
+    display: none;
+  }
+}

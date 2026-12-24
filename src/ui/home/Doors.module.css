@@ -81,3 +81,52 @@
   --paper: var(--vermillon);
   rotate: 1.5deg;
 }
+
+/*
+ * Vie des affiches, en boucle et image par image. Chaque mouvement est court, avec de longues pauses :
+ * l'œil est attiré de temps en temps, jamais dérangé.
+ */
+.glance { animation: glance 6s steps(1, end) 1.5s infinite; }
+.tip { transform-origin: 206px 128px; animation: tip 6s steps(1, end) 1.5s infinite; }
+.sweep { transform-origin: -45px -50px; animation: sweep 7s steps(28, end) infinite alternate; }
+.howl { transform-origin: 190px 190px; animation: howl 5s steps(1, end) 2s infinite; }
+.halo { transform-origin: 112px 128px; animation: halo 5s steps(1, end) 2s infinite both; }
+.twinkle { animation: twinkle 2.6s steps(1, end) calc(var(--turn) * -0.7s) infinite; }
+.drift { animation: drift calc(26s + var(--turn) * 12s) steps(200, end) calc(var(--turn) * -19s - 8s) infinite; }
+.fly { animation: fly calc(11s + var(--turn) * 1.5s) steps(110, end) calc(var(--turn) * 0.5s + 1s) infinite both; }
+.flap { animation: flap 332ms steps(1, end) infinite; }
+
+@keyframes glance {
+  from, 46%, to { transform: translateX(0); }
+  8% { transform: translateX(-9px); }
+  12%, 30% { transform: translateX(-26px); }
+  34% { transform: translateX(-9px); }
+}
+@keyframes tip {
+  from, 62%, to { transform: none; }
+  38% { transform: rotate(-3deg) translateY(-5px); }
+  41%, 54% { transform: rotate(-8deg) translateY(-15px); }
+  58% { transform: rotate(-3deg) translateY(-4px); }
+}
+@keyframes sweep { from { transform: rotate(-24deg); } to { transform: rotate(26deg); } }
+@keyframes howl {
+  from, 46%, to { transform: none; }
+  3% { transform: rotate(-4deg); }
+  6%, 34% { transform: rotate(7deg) translateY(-6px); }
+  12%, 24% { transform: rotate(9deg) translateY(-8px); }
+  40% { transform: rotate(3deg); }
+}
+@keyframes halo {
+  from, 40%, to { transform: scale(0.7); }
+  8%, 24% { transform: scale(1); }
+  14%, 30% { transform: scale(1.1); }
+}
+@keyframes twinkle { from, to { visibility: visible; } 55% { visibility: hidden; } 72% { visibility: visible; } }
+@keyframes drift { from { transform: translateX(-170px); } to { transform: translateX(400px); } }
+@keyframes fly {
+  from { transform: translate(430px, 20px); }
+  12% { transform: translate(260px, -18px); }
+  22% { transform: translate(110px, 14px); }
+  32%, to { transform: translate(-80px, -30px); }
+}
+@keyframes flap { from { transform: none; } 50% { transform: scaleY(-0.55); } }

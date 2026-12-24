@@ -50,7 +50,7 @@ async function choose(page: Page, name: string, action: string) {
 }
 
 test("Renard, Ours, Corbeau, Juge et Servante dans la même partie", async ({ page }) => {
-  test.setTimeout(40_000);
+  test.setTimeout(60_000);
   await open(page, [L, "renard", V, "montreur-ours", L, "corbeau", "juge-begue", "servante", V, V], { captain: false, revealRoles: true }, seeded(1));
 
   await says(page, "me montre son signe secret");

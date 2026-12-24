@@ -4,8 +4,8 @@ import { test as base, type Page } from "@playwright/test";
 
 export { expect } from "@playwright/test";
 
-/** Attend la fin des animations. Image par image, un élément en mouvement paraît immobile entre deux poses. */
-export const settle = (page: Page) => page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running"));
+/** Attend la fin des animations, sans compter les décors en boucle. Image par image, un élément en mouvement paraît immobile entre deux poses. */
+export const settle = (page: Page) => page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running" || a.effect?.getComputedTiming().endTime === Infinity));
 
 /**
  * Sert les pages depuis `out-e2e/` sans passer par le réseau : sur certains PC Windows,

@@ -280,8 +280,9 @@ test("son coupé : les ciseaux passent sans bruit, même après un rechargement"
   const { civils } = rolesOf(await readCards(page, table, true));
   await eliminate(page, civils[0]);
   await expect(page.getByText("Son rôle : Civil")).toBeVisible();
-  expect(await effects.scenes()).toEqual(["ciseaux"]);
+  expect(await effects.scenes()).toEqual(["innocent"]);
   expect(await effects.sounds()).toBe(0);
+  expect(await effects.music()).toBe(0);
   await page.goto("/");
   await expect(button(page, "Remettre le son")).toBeVisible();
 });
@@ -294,6 +295,42 @@ test("les cartes ne font aucun bruit, l'élimination si", async ({ page }) => {
   expect(await effects.sounds()).toBe(0);
   await eliminate(page, civils[0]);
   if (await effects.audible()) await expect.poll(effects.sounds).toBeGreaterThan(0);
+});
+
+test("le compte à rebours s'emballe, puis explose", async ({ page }) => {
+  await page.clock.install();
+  const effects = await watchEffects(page);
+  await setUp(page);
+  await button(page, "Distribuer les cartes").click();
+  await readCards(page, table, true);
+  await button(page, "Passer au vote").click();
+  await button(page, "1 min").click();
+  await page.clock.runFor(45_000);
+  await expect(page.getByRole("timer")).toHaveText("0:15");
+  expect(await effects.sounds()).toBe(0);
+  await page.clock.runFor(8_000);
+  await expect(page.getByRole("timer")).toHaveText("7");
+  const ticks = await effects.sounds();
+  if (await effects.audible()) expect(ticks).toBeGreaterThan(0);
+  await page.clock.runFor(7_200);
+  await expect.poll(effects.scenes).toEqual(["boum"]);
+  await expect(page.getByText("Temps écoulé !")).toBeVisible();
+  if (await effects.audible()) expect(await effects.sounds()).toBeGreaterThan(ticks);
+  await expect(button(page, "Choisis un joueur")).toBeVisible();
+});
+
+test("chaque jeu a sa musique, et la partie se joue sans", async ({ page }) => {
+  const effects = await watchEffects(page);
+  await page.goto("/");
+  test.skip(!(await effects.audible()), "pas de son dans ce navigateur");
+  await page.getByRole("heading", { name: "Jeux de soirée" }).click();
+  await expect.poll(effects.music).toBe(1);
+  await page.getByRole("link", { name: /Undercover/ }).click();
+  await expect.poll(effects.music).toBe(2);
+  await page.getByLabel("Nom du joueur").click();
+  await page.waitForTimeout(500);
+  expect(await effects.music()).toBe(2);
+  expect(await effects.sounds()).toBe(0);
 });
 
 test("rien ne bouge si le téléphone demande moins d'animations", async ({ page }) => {

@@ -60,17 +60,26 @@ test("réordonne par glisser, et Échap annule", async ({ page }) => {
   expect(await names(page)).toEqual(["Bob", "Cléo", "Ana", "Dan"]);
 });
 
-test("ajoute une photo, la garde, et signale un fichier illisible", async ({ page }) => {
+test("chacun choisit son avatar en s'ajoutant, puis en change", async ({ page }) => {
+  await page.getByRole("button", { name: "Choisir son avatar" }).click();
+  await expect(page.getByRole("group", { name: "Avatars" }).getByRole("button")).toHaveCount(20);
+  await page.getByRole("button", { name: "Turban" }).click();
   await add(page, "Léa");
-  await page.getByRole("button", { name: "Modifier Léa" }).click();
-  await page.getByTestId("photo-input").setInputFiles("public/icons/icon-512.png");
-  await expect(page.getByRole("dialog").locator("img")).toBeVisible();
-  const size = await page.getByRole("dialog").locator("img").evaluate((i: HTMLImageElement) => [i.naturalWidth, i.naturalHeight]);
-  expect(size).toEqual([256, 256]);
-  await page.getByTestId("photo-input").setInputFiles({ name: "x.jpg", mimeType: "image/jpeg", buffer: Buffer.from("non") });
-  await expect(page.getByText("Cette photo est illisible")).toBeVisible();
+  const field = (name: string) => page.locator("li", { hasText: name }).getAttribute("data-field");
+  const turban = await field("Léa");
+  // Le suivant repart d'une tête libre.
+  await add(page, "Tom");
+  expect(await field("Tom")).not.toBe(turban);
+
+  await page.getByRole("button", { name: "Modifier Tom" }).click();
+  await page.getByRole("button", { name: "Changer d’avatar" }).click();
+  await expect(page.getByRole("button", { name: "Turban, déjà pris par Léa" })).toBeVisible();
+  await page.getByRole("button", { name: "Crête rose" }).click();
+  await page.getByRole("button", { name: "Enregistrer" }).click();
+  await expect.poll(() => field("Tom")).toBe("aubergine");
   await page.reload();
-  await expect(page.locator("ol img")).toBeVisible();
+  await expect.poll(() => field("Tom")).toBe("aubergine");
+  expect(await field("Léa")).toBe(turban);
 });
 
 test("renomme, déplace, supprime et efface tout", async ({ page }) => {

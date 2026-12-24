@@ -45,6 +45,10 @@ L'app ressemble à des feuilles de couleur coupées aux ciseaux et posées les u
 - Environ 12 poses par seconde : courbes `--poses-slide`, `--poses-jump` et `--poses-short` dans `globals.css`. Jamais de fondu : du papier n'est pas transparent.
 - Entrées en scène : classes de `src/ui/motion/enter.module.css`, avec `at(ms)` pour le départ et `wait(ms)` pour faire attendre une scène.
 - Un bouton principal ne bouge pas à l'arrivée d'un écran : on peut toujours le toucher tout de suite.
+- Accueil : les affiches vivent en boucle (`data-loop`), par gestes courts et longues pauses. Ce qui se touche ne bouge pas.
+- Élimination : le portrait prend peur, subit sa mort, puis change de tête (peur, K.-O., pleurs, malade). Chaque mort a son fond, son objet et son bruit écrit : loups, poison, vote, tir, chagrin, épée, chute.
+- La nuit ne montre jamais qui est visé : les morts ne se voient qu'au réveil, et elles ont toutes le même son.
+- Une grande scène dure deux secondes au plus, et un appui la termine.
 - Rien ne bouge si le téléphone demande moins d'animations.
 
 ## Secret

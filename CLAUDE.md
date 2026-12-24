@@ -19,11 +19,12 @@ App web en français pour jouer à l'Undercover et au Loup-Garou avec un seul t�
 ## Organisation
 
 - `src/engine/` : règles des jeux, fonctions pures. **N'importe jamais React, le navigateur ni le stockage.**
-- `src/lib/` : logique commune (joueurs, hasard, photo)
+- `src/lib/` : logique commune (joueurs, hasard, distribution)
 - `src/storage/` : seul endroit qui touche à IndexedDB
 - `src/ui/shared/` : composants communs aux deux jeux
 - `src/ui/art/` : dessins en papier découpé et titres. Style : `docs/charte-graphique.md`
-- `src/ui/motion/` : animations et sons. `Motion` fige puis termine les animations au moindre appui
+- `src/ui/scenes/` : grandes scènes plein écran (nuit, matin, explosion, éliminations), lancées par `useScenes().cue()`. Planche : `/demo-scenes/`. Une nouvelle façon de mourir s'ajoute dans `manners.ts`
+- `src/ui/motion/` : animations, sons et musiques. `Motion` fige puis termine les animations au moindre appui
 - `src/app/` : pages
 
 ## Règles
@@ -32,13 +33,14 @@ App web en français pour jouer à l'Undercover et au Loup-Garou avec un seul t�
 - Hasard : `src/lib/random.ts`, jamais `Math.random`.
 - Rien ne doit trahir une carte vue de loin : même fond, même durée, pas de son ni de vibration propres à un rôle.
 - Boutons de 48 px minimum, utilisable à 360 px de large.
-- Son : `useSound()`, jamais sur une carte secrète ni la nuit. Les sons sont fabriqués par `recipes.ts`, sans fichier.
+- Son : `useSound()`, jamais sur une carte secrète ni la nuit. Musique : `useMusic()`, le dernier écran affiché décide, `null` = silence. Tout est fabriqué par `recipes.ts` et `themes.ts`, sans fichier.
+- La nuit, rien à l'écran ni au son ne dit qui est visé. Au réveil, toutes les morts ont le même son.
 - Test d'abord pour toute règle de jeu.
 
 ## Dessins
 
 - Un dessin est une liste de formes pleines `[encre, tracé]` (`ui/art/paper.ts`). Ni trait, ni dégradé, ni flou.
-- `ui/art/faces.ts` : têtes des joueurs sans photo. L'ordre est enregistré avec les joueurs : ajouter à la fin seulement, et changer `FACE_COUNT` dans `lib/players.ts`.
+- `ui/art/faces.ts` : têtes des joueurs, au choix. L'ordre est enregistré avec les joueurs : ajouter à la fin seulement, et changer `FACE_COUNT` dans `lib/players.ts`. Lui donner aussi un nom dans `faceNames` et la place de ses yeux et de sa bouche dans `moods.ts` (`features`), pour ses expressions.
 - Icônes de l'app : `node scripts/icons.mjs`, depuis le logo `symbol` de `ui/art/scenes.ts`.
 - La police des titres n'a pas le signe « × ».
 

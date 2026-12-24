@@ -52,6 +52,7 @@ export function SecretCard({ children, onSeen, title, look = "carte" }: Props) {
       )}
       <button
         type="button"
+        data-hold
         className={styles.card}
         aria-label={visible ? undefined : "Maintiens pour voir ta carte"}
         onPointerDown={(e) => {

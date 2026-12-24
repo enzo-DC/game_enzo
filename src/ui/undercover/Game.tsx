@@ -5,14 +5,15 @@ import { useState } from "react";
 import { wordFor, type State } from "@/engine/undercover/game";
 import type { Player } from "@/lib/players";
 import { Cut } from "@/ui/art/Cut";
-import { at, enter } from "@/ui/motion/enter";
-import { useSound } from "@/ui/motion/sound";
+import { useMusic } from "@/ui/motion/sound";
 import { SoundToggle } from "@/ui/motion/SoundToggle";
+import { Fallen } from "@/ui/scenes/Fallen";
+import type { Manner } from "@/ui/scenes/manners";
+import { Scenes, useScenes } from "@/ui/scenes/Scenes";
 import { Deal } from "@/ui/shared/Deal";
 import { KeepAwake } from "@/ui/shared/KeepAwake";
 import { Modal } from "@/ui/shared/Modal";
 import { PassPhone } from "@/ui/shared/PassPhone";
-import { Avatar } from "@/ui/shared/players/Avatar";
 import { PlayerTile } from "@/ui/shared/players/PlayerTile";
 import { Screen } from "@/ui/shared/Screen";
 import { SecretCard } from "@/ui/shared/SecretCard";
@@ -26,7 +27,17 @@ import { Vote } from "./Vote";
 
 type Props = { game: ReturnType<typeof useGame>; state: State; onSetup: () => void };
 
+/** Sans rôle annoncé, tout le monde part de la même façon : la scène ne doit rien dire. */
+function leaving(state: State, id: string): Manner {
+  const role = state.roles[id];
+  if (role === "white") return "feuille";
+  if (!state.config.revealRoles && state.phase !== "end") return "secret";
+  return role === "civil" ? "innocent" : "masque";
+}
+
 export function Game({ game, state, onSetup }: Props) {
+  useMusic(null);
+  const scenes = useScenes();
   const [quitting, setQuitting] = useState(false);
   const [reviewing, setReviewing] = useState(false);
   /** Moment où la table est passée au vote. Oublié dès qu'il se passe autre chose. */
@@ -35,6 +46,10 @@ export function Game({ game, state, onSetup }: Props) {
   const player = (id: string) => game.players.find((p) => p.id === id)!;
   const alive = state.alive.map(player);
   const title = state.phase === "end" ? "Fin de partie" : state.round === 0 || state.phase === "deal" ? "Les cartes" : `Manche ${state.round}`;
+
+  // Le dernier éliminé a sa scène aussi, avant l'écran de fin.
+  const gone = state.phase === "out" || (state.phase === "end" && state.winner !== "white") ? state.lastOut : null;
+  if (gone) scenes.cue(`${game.moves}-${gone}`, [{ name: "mort", player: player(gone), manner: leaving(state, gone) }]);
 
   function undo() {
     if (voting) return setVotingAt(null);
@@ -91,7 +106,8 @@ export function Game({ game, state, onSetup }: Props) {
       case "out":
         return <Out state={state} player={state.lastOut ? player(state.lastOut) : null} onNext={game.nextRound} />;
       case "end":
-        return <End state={state} player={player} onReplay={game.replayGame} onSetup={onSetup} />;
+        // L'écran de fin attend : sinon sa fête se jouerait cachée derrière la scène.
+        return scenes.queue.length ? null : <End state={state} player={player} onReplay={game.replayGame} onSetup={onSetup} />;
     }
   }
 
@@ -99,6 +115,7 @@ export function Game({ game, state, onSetup }: Props) {
     <Screen title={title} world="undercover" actions={(voting || game.canUndo) && !reviewing && <button type="button" className="paper" onClick={undo}>Annuler</button>} onBack={() => (reviewing ? setReviewing(false) : setQuitting(true))}>
       {game.unsaved && <p role="alert" className={styles.problem}>Le téléphone n’arrive pas à sauvegarder. Ne ferme pas l’app avant la fin.</p>}
       {content()}
+      <Scenes scenes={scenes} />
       {state.phase !== "end" && <KeepAwake />}
       {quitting && (
         <Modal title="Quitter la partie ?" onClose={() => setQuitting(false)}>
@@ -125,15 +142,14 @@ function Word({ state, id }: { state: State; id: string }) {
 
 function Out({ state, player, onNext }: { state: State; player: Player | null; onNext: () => void }) {
   const role = player && state.roles[player.id];
-  useSound(player ? "ciseaux" : null);
   return (
     <>
     <section className={styles.center}>
       {player && role ? (
         <>
-          <Avatar player={player} large out snip />
-          <Cut size={3} className={enter.show} style={at(700)}>{`${player.name} quitte la partie`}</Cut>
-          <p className={`${styles.big} ${enter.show}`} style={at(860)}>
+          <div className={styles.gone}><Fallen player={player} manner={leaving(state, player.id)} /></div>
+          <Cut size={3}>{`${player.name} quitte la partie`}</Cut>
+          <p className={styles.big}>
             {role === "white" ? "Mister White a raté son mot." : state.config.revealRoles ? `Son rôle : ${roleName[role]}` : "Son rôle reste secret."}
           </p>
         </>

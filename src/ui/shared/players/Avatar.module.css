@@ -29,13 +29,8 @@
   background: var(--vermillon) !important;
 }
 
-.sheet svg,
-.sheet img {
+.sheet svg {
   display: block;
   inline-size: 100%;
   block-size: 100%;
-}
-
-.sheet img {
-  object-fit: cover;
 }

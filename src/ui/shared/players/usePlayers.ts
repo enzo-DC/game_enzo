@@ -29,7 +29,7 @@ export function usePlayers() {
     };
   }, []);
 
-  /** Part toujours de la dernière liste, même après une attente (photo). */
+  /** Part toujours de la dernière liste, même si deux changements se suivent de près. */
   const change = useCallback((edit: (players: Player[]) => Player[]) => {
     const next = edit(latest.current);
     latest.current = next;

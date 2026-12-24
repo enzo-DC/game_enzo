@@ -29,7 +29,11 @@ const isPlayer = (value: unknown): value is Player => {
 
 export async function loadPlayers(): Promise<Player[]> {
   const value = await read("players");
-  return Array.isArray(value) ? value.filter(isPlayer) : [];
+  if (!Array.isArray(value)) return [];
+  const players = value.filter(isPlayer).map(({ id, name, present, face }): Player => ({ id, name, present, ...(face !== undefined && { face }) }));
+  // Une ancienne version gardait des photos : elles ne servent plus, on les efface du téléphone.
+  if (value.some((p) => p?.photo)) await savePlayers(players).catch(() => {});
+  return players;
 }
 export const savePlayers = (players: readonly Player[]) => write("players", players);
 

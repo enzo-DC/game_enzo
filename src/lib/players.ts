@@ -10,7 +10,7 @@ export type Player = {
 };
 
 /** Nombre de têtes dessinées dans `ui/art/faces.ts`. */
-export const FACE_COUNT = 20;
+export const FACE_COUNT = 32;
 
 export type NameProblem = "empty" | "long" | "duplicate";
 

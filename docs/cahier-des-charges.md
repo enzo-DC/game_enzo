@@ -56,7 +56,7 @@ Demander `navigator.storage.persist()`. Prévoir un bouton « Tout effacer ».
 - **iPhone, écran allumé :** l'API Wake Lock ne marche dans une app installée qu'à partir d'iOS 18.4. Avant, afficher un conseil : désactiver le verrouillage automatique.
 - **iPhone, installation :** Safari et l'app installée peuvent avoir des stockages séparés. Proposer l'installation avant la saisie des joueurs.
 - **Appui long :** bloquer la sélection de texte et le menu contextuel sur les cartes.
-- **Avatar :** 20 têtes dessinées. L'app en propose une libre ; on la change en ajoutant un joueur, ou plus tard. Pas de photo : les anciennes sont effacées du téléphone.
+- **Avatar :** 32 têtes dessinées. L'app en propose une libre ; on la change en ajoutant un joueur, ou plus tard. Pas de photo : les anciennes sont effacées du téléphone.
 - **Service worker :** la documentation de Serwist ne confirme pas la compatibilité avec `output: 'export'`. Vérifier que `sw.js` et toutes les pages sont bien dans `out/`. Sinon, écrire un petit service worker à la main.
 
 ## 3. Éléments communs

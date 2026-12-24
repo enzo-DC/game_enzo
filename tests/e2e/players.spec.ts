@@ -62,7 +62,7 @@ test("réordonne par glisser, et Échap annule", async ({ page }) => {
 
 test("chacun choisit son avatar en s'ajoutant, puis en change", async ({ page }) => {
   await page.getByRole("button", { name: "Choisir son avatar" }).click();
-  await expect(page.getByRole("group", { name: "Avatars" }).getByRole("button")).toHaveCount(20);
+  await expect(page.getByRole("group", { name: "Avatars" }).getByRole("button")).toHaveCount(32);
   await page.getByRole("button", { name: "Turban" }).click();
   await add(page, "Léa");
   const field = (name: string) => page.locator("li", { hasText: name }).getAttribute("data-field");

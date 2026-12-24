@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { FACE_COUNT } from "@/lib/players";
 import { looks, type Manner } from "@/ui/scenes/manners";
 import { Playing, type Scene } from "@/ui/scenes/Scenes";
 
@@ -9,7 +10,7 @@ const scenes: Record<string, Scene> = {
   crepuscule: { name: "crepuscule" },
   aube: { name: "aube" },
   boum: { name: "boum" },
-  ...Object.fromEntries(manners.map((manner, i): [string, Scene] => [manner, { name: "mort", manner, player: { id: "x", name: "Maximilien", present: true, face: (i * 7 + 4) % 20 } }])),
+  ...Object.fromEntries(manners.map((manner, i): [string, Scene] => [manner, { name: "mort", manner, player: { id: "x", name: "Maximilien", present: true, face: (i * 7 + 4) % FACE_COUNT } }])),
 };
 
 /** Toutes les grandes scènes, une par bouton. Elles restent sur leur dernière image. */
